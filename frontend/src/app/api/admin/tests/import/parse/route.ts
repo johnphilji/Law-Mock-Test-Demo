@@ -2,6 +2,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin, handleAuthError } from "@/lib/auth-server";
 import { extractRawTextFromFile, parseDocumentContent } from "@/lib/importer/documentParser";
 
+// Allow Vercel Serverless Function up to 60 seconds
+export const maxDuration = 60;
+export const dynamic = "force-dynamic";
+
 export async function POST(request: NextRequest) {
   try {
     await requireAdmin();

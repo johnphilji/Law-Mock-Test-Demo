@@ -1,6 +1,5 @@
 import mammoth from "mammoth";
-// @ts-expect-error missing type definitions for pdf-parse internal lib
-import pdfParse from "pdf-parse/lib/pdf-parse.js";
+import { extractText, getDocumentProxy } from "unpdf";
 
 export interface ExtractedOption {
   key: string;
@@ -57,9 +56,10 @@ export async function extractRawTextFromFile(
     const result = await mammoth.extractRawText({ buffer: fileBuffer });
     return result.value || "";
   } else if (extension === "pdf") {
-    const parserFn = typeof pdfParse === "function" ? pdfParse : (pdfParse as any).default;
-    const data = await parserFn(fileBuffer);
-    return data?.text || "";
+    const uint8Array = new Uint8Array(fileBuffer);
+    const pdf = await getDocumentProxy(uint8Array);
+    const { text } = await extractText(pdf, { mergePages: true });
+    return text || "";
   } else {
     throw new Error(`Unsupported file format .${extension}. Please upload a .docx or .pdf file.`);
   }
