@@ -39,7 +39,7 @@ export default function Home() {
         <div className="nav-inner">
           <div className="brand" onClick={() => window.scrollTo(0,0)}>
             <BrandMark size={36} tone="navy" />
-            Panther Law Prep
+            EduAchieve
           </div>
           <div className="nav-links">
             <a onClick={() => window.scrollTo(0,0)}>Home</a>
@@ -92,7 +92,7 @@ export default function Home() {
           </div>
           <div className="docket-card">
             <div className="docket-inner">
-              <div className="docket-row"><span>PANTHER · TEST LIBRARY</span><span style={{ color: "var(--brass)" }}>● LIVE</span></div>
+              <div className="docket-row"><span>EDUACHIEVE · TEST LIBRARY</span><span style={{ color: "var(--brass)" }}>● LIVE</span></div>
               <div className="docket-title">Prepare. Analyze. Achieve.</div>
               <div className="docket-stat"><span>Mock tests (full length)</span><b>{pad(counts?.MOCK)}</b></div>
               <div className="docket-stat"><span>Sectional tests</span><b>{pad(counts?.SECTIONAL)}</b></div>
@@ -177,7 +177,7 @@ export default function Home() {
             </details>
             <details className="faq-item">
               <summary>Is this affiliated with the Bar Council of India?</summary>
-              <p>No. Panther Law Prep is an independent mock-test resource built to the AIBE&apos;s pattern — it isn&apos;t run or endorsed by the Bar Council of India.</p>
+              <p>No. EduAchieve is an independent mock-test resource built to the AIBE&apos;s pattern — it isn&apos;t run or endorsed by the Bar Council of India.</p>
             </details>
             <details className="faq-item">
               <summary>Can I retake a test as many times as I want?</summary>
@@ -196,8 +196,13 @@ export default function Home() {
 
         <footer>
           <BrandMark size={44} tone="navy" className="mx-auto mb-3" />
-          <div>Panther Law Prep is an independent mock-test resource and is not affiliated with the Bar Council of India. © {new Date().getFullYear()}.</div>
-          <div style={{ marginTop: 8, fontSize: 12 }}><a href="/admin/login" style={{ color: "inherit", opacity: 0.6 }}>Staff sign-in</a></div>
+          <div>EduAchieve is an independent mock-test resource and is not affiliated with the Bar Council of India. © {new Date().getFullYear()}.</div>
+          <div style={{ marginTop: 8, fontSize: 12, display: "flex", gap: 16, justifyContent: "center" }}>
+            <a href="/privacy" style={{ color: "inherit", opacity: 0.75 }}>Privacy Policy</a>
+            <a href="/terms" style={{ color: "inherit", opacity: 0.75 }}>Terms of Service</a>
+            <a href="mailto:support@pantherlawprep.com" style={{ color: "inherit", opacity: 0.75 }}>Contact</a>
+            <a href="/admin/login" style={{ color: "inherit", opacity: 0.6 }}>Staff sign-in</a>
+          </div>
         </footer>
       </div>
     </div>

@@ -253,9 +253,11 @@ export default function StudentLayout({
       {/* Footer */}
       <footer className="bg-white border-t border-slate-200/80 mt-auto py-5">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-xs text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <p>© {new Date().getFullYear()} Panther Law Prep. An independent mock-test resource, not affiliated with the Bar Council of India.</p>
+          <p>© {new Date().getFullYear()} EduAchieve. An independent mock-test resource, not affiliated with the Bar Council of India.</p>
           <div className="flex gap-4">
             <Link href="/account" className="hover:text-slate-700">Account</Link>
+            <Link href="/privacy" className="hover:text-slate-700">Privacy</Link>
+            <Link href="/terms" className="hover:text-slate-700">Terms</Link>
             <a href="mailto:support@pantherlawprep.com" className="hover:text-slate-700">Contact support</a>
           </div>
         </div>

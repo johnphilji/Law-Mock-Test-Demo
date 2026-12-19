@@ -3,7 +3,7 @@ import { Scale } from "lucide-react";
 import { cn } from "@/utils/cn";
 
 /**
- * Panther Law Prep brand mark: a scales-of-justice glyph on a tile.
+ * EduAchieve brand mark: a scales-of-justice glyph on a tile.
  * `tone="gold"` is the gold tile used on dark (navy) backgrounds,
  * `tone="navy"` the navy tile used on light backgrounds.
  */
@@ -44,7 +44,7 @@ export function BrandLogo({
       <BrandMark size={size} tone={tone} />
       <span className="flex flex-col leading-none">
         <span className={cn("font-semibold tracking-tight", size >= 36 ? "text-lg" : "text-base", dark ? "text-white" : "text-brand-900")}>
-          Panther Law Prep
+          EduAchieve
         </span>
         {subtitle && (
           <span className={cn("mt-1 text-[10px] font-medium uppercase tracking-[0.14em]", dark ? "text-brand-300" : "text-muted-foreground")}>

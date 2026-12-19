@@ -59,7 +59,7 @@ export default function ExamInstructions({ test, candidateName, resuming, starti
       {/* Header */}
       <header className="flex items-center justify-between px-4 md:px-6 py-3 bg-slate-900 text-white">
         <div className="font-extrabold tracking-tight text-amber-300 text-base md:text-lg">
-          PANTHER LAW PREP{" "}
+          EDUACHIEVE{" "}
           <span className="hidden sm:inline font-medium text-slate-400 text-sm ml-2">| {test.title}</span>
         </div>
         <div className="text-xs text-slate-300 hidden sm:block">Computer Based Test · Candidate Instructions</div>

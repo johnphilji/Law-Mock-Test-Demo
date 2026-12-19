@@ -1,5 +1,5 @@
 /**
- * Server-side scoring service for Panther Law Prep examination engine.
+ * Server-side scoring service for EduAchieve examination engine.
  * Computes scores strictly from AttemptSnapshot and submitted answers.
  */
 

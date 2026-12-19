@@ -1,4 +1,4 @@
-// Prisma Schema — Panther Law Prep
+// Prisma Schema — EduAchieve
 // 
 // Design principles:
 // 1. UUIDs as primary keys (no sequential IDs exposed to clients)

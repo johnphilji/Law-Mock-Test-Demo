@@ -3,7 +3,7 @@
  */
 "use client";
 
-import { forwardRef, type InputHTMLAttributes, type TextareaHTMLAttributes, type SelectHTMLAttributes, useState } from "react";
+import { forwardRef, type InputHTMLAttributes, type ReactNode, type TextareaHTMLAttributes, type SelectHTMLAttributes, useState } from "react";
 import { cn } from "@/utils/cn";
 import { Eye, EyeOff } from "lucide-react";
 
@@ -255,7 +255,7 @@ Select.displayName = "Select";
 // =============================================================================
 
 export interface CheckboxProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "type"> {
-  label: string;
+  label: ReactNode;
   error?: string;
 }
 

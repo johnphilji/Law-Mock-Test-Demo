@@ -73,7 +73,7 @@ function AdminLoginForm() {
           <div className="flex items-center gap-2.5 justify-center mb-3">
             <BrandMark size={36} tone="gold" />
           </div>
-          <h1 className="text-lg font-semibold text-white tracking-tight">Panther Law Prep</h1>
+          <h1 className="text-lg font-semibold text-white tracking-tight">EduAchieve</h1>
           <p className="text-sm text-brand-300 mt-0.5">Administration Portal</p>
         </div>
 

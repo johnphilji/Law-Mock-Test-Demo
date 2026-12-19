@@ -184,7 +184,7 @@ export default function RegisterPage() {
           </div>
           <h2 className="text-lg font-semibold text-foreground">Account Created Successfully</h2>
           <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
-            Welcome to Panther Law Prep, <strong>{formData.name.trim()}</strong>. Your account is ready.
+            Welcome to EduAchieve, <strong>{formData.name.trim()}</strong>. Your account is ready.
             {emailPending && " You can verify your email any time from Account settings."}
           </p>
           <div className="pt-4 flex flex-col gap-2.5">
@@ -211,7 +211,7 @@ export default function RegisterPage() {
         <div>
           <div className="flex items-center gap-3 mb-16">
             <BrandMark size={36} tone="gold" />
-            <span className="text-lg font-semibold tracking-tight">Panther Law Prep</span>
+            <span className="text-lg font-semibold tracking-tight">EduAchieve</span>
           </div>
 
           <div className="space-y-6">
@@ -239,7 +239,7 @@ export default function RegisterPage() {
         </div>
 
         <p className="text-xs text-brand-400">
-          © {new Date().getFullYear()} Panther Law Prep. All rights reserved.
+          © {new Date().getFullYear()} EduAchieve. All rights reserved.
         </p>
       </div>
 
@@ -260,7 +260,7 @@ export default function RegisterPage() {
           {/* Mobile branding */}
           <div className="lg:hidden flex items-center gap-2.5 mb-8">
             <BrandMark size={32} tone="navy" />
-            <span className="text-base font-semibold text-brand-900">Panther Law Prep</span>
+            <span className="text-base font-semibold text-brand-900">EduAchieve</span>
           </div>
 
           <div className="bg-white border border-border rounded-lg p-6 sm:p-8 shadow-sm">
@@ -342,7 +342,18 @@ export default function RegisterPage() {
               <div className="pt-1">
                 <Checkbox
                   id="reg-terms"
-                  label="I agree to the Terms of Service and Privacy Policy"
+                  label={
+                    <>
+                      I agree to the{" "}
+                      <Link href="/terms" target="_blank" className="font-semibold text-brand-700 hover:underline">
+                        Terms of Service
+                      </Link>{" "}
+                      and{" "}
+                      <Link href="/privacy" target="_blank" className="font-semibold text-brand-700 hover:underline">
+                        Privacy Policy
+                      </Link>
+                    </>
+                  }
                   checked={formData.agreeTerms}
                   onChange={(e) => updateField("agreeTerms", e.target.checked)}
                   error={fieldErrors.agreeTerms}

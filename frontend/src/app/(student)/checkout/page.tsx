@@ -97,7 +97,7 @@ export default function PlanAndBillingPage() {
         key: data.keyId,
         amount: data.amount,
         currency: data.currency || "INR",
-        name: "Panther Law Prep",
+        name: "EduAchieve",
         description: `Mock test access — ${billing?.plan.durationDays ?? 30} days`,
         order_id: data.orderId,
         prefill: { name: data.student?.name || "", email: data.student?.email || "" },
