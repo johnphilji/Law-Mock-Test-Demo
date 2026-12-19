@@ -46,6 +46,14 @@ export default function StudentLayout({
         }
       })
       .catch(() => {});
+
+    // Account settings broadcasts name changes so the header updates immediately.
+    const onProfile = (e: Event) => {
+      const name = (e as CustomEvent<{ name?: string }>).detail?.name;
+      if (name) setCurrentUser((u) => (u ? { ...u, name } : u));
+    };
+    window.addEventListener("profile-updated", onProfile);
+    return () => window.removeEventListener("profile-updated", onProfile);
   }, []);
 
   // Close user dropdown when clicking outside
@@ -128,8 +136,8 @@ export default function StudentLayout({
                   onClick={() => setUserMenuOpen(!userMenuOpen)}
                   className="flex items-center gap-2.5 p-1 pl-1.5 sm:pr-2.5 rounded-xl hover:bg-slate-100/80 border border-slate-200/80 transition group"
                 >
-                  <div className="w-7 h-7 rounded-lg bg-gradient-to-tr from-brand-800 to-brand-600 text-white ring-2 ring-accent-400/40 flex items-center justify-center font-bold text-xs shadow-xs">
-                    {currentUser?.name ? currentUser.name.charAt(0).toUpperCase() : <User className="w-3.5 h-3.5" />}
+                  <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-accent-300 to-accent-500 text-brand-900 flex items-center justify-center font-bold text-[10px] shadow-xs">
+                    {currentUser?.name ? currentUser.name.split(" ").filter(Boolean).map((p) => p[0]).join("").slice(0, 2).toUpperCase() : <User className="w-3.5 h-3.5" />}
                   </div>
                   <div className="hidden sm:flex flex-col text-left leading-none">
                     <span className="text-xs font-semibold text-slate-800 max-w-[120px] truncate">
@@ -157,16 +165,16 @@ export default function StudentLayout({
                         className="flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-brand-700 transition"
                       >
                         <User className="w-4 h-4 text-slate-400" />
-                        Account & Profile
+                        Profile & settings
                       </Link>
 
                       <Link
-                        href="/account"
+                        href="/account#verification"
                         onClick={() => setUserMenuOpen(false)}
                         className="flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-brand-700 transition"
                       >
                         <ShieldCheck className="w-4 h-4 text-slate-400" />
-                        Security & Verification
+                        Verification
                       </Link>
                     </div>
 

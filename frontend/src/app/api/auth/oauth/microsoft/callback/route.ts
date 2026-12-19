@@ -101,7 +101,17 @@ export async function GET(req: NextRequest) {
 
     const currentSession = await getCurrentSession();
 
+    if (account && currentSession && account.userId !== currentSession.id) {
+      // This Microsoft account already belongs to someone else: never switch users silently.
+      const accountUrl = new URL("/account", appUrl);
+      accountUrl.searchParams.set("error", "That Microsoft account is already linked to a different Panther Law Prep user.");
+      return NextResponse.redirect(accountUrl);
+    }
+
+    let sessionEmail = normalizedEmail;
+
     if (account) {
+      sessionEmail = account.user.email;
       targetUserId = account.userId;
       userRole = account.user.role as "STUDENT" | "ADMIN";
       userName = account.user.name;
@@ -130,38 +140,32 @@ export async function GET(req: NextRequest) {
           id_token: tokenData.id_token || null,
         },
       });
-      return NextResponse.redirect(new URL("/dashboard?linked=microsoft", appUrl));
+      return NextResponse.redirect(new URL("/account?linked=microsoft", appUrl));
     } else {
       const existingUser = await prisma.user.findUnique({
         where: { email: normalizedEmail },
       });
 
       if (existingUser) {
-        targetUserId = existingUser.id;
-        userRole = existingUser.role as "STUDENT" | "ADMIN";
-        userName = existingUser.name;
+        // Microsoft work/school accounts don't guarantee the email is verified, so
+        // auto-linking by email could hand someone else's account to an attacker.
+        // The owner must sign in first and connect Microsoft from Account settings.
+        const loginUrl = new URL("/login", appUrl);
+        loginUrl.searchParams.set(
+          "error",
+          "An account with this email already exists. Sign in with your password, then connect Microsoft from Account settings."
+        );
+        return NextResponse.redirect(loginUrl);
+      }
 
-        await prisma.account.create({
-          data: {
-            userId: existingUser.id,
-            type: "oauth",
-            provider: "azure-ad",
-            providerAccountId,
-            access_token: tokenData.access_token,
-            refresh_token: tokenData.refresh_token || null,
-            expires_at: tokenData.expires_in ? Math.floor(Date.now() / 1000) + tokenData.expires_in : null,
-            token_type: tokenData.token_type || "Bearer",
-            scope: tokenData.scope || null,
-            id_token: tokenData.id_token || null,
-          },
-        });
-      } else {
+      {
         const newUser = await prisma.user.create({
           data: {
             name,
             email: normalizedEmail,
             role: "STUDENT",
-            isEmailVerified: true,
+            // Microsoft does not guarantee a verified address; ask the student to confirm it.
+            isEmailVerified: false,
             isActive: true,
           },
         });
@@ -189,7 +193,7 @@ export async function GET(req: NextRequest) {
 
     const token = await signSessionToken({
       id: targetUserId,
-      email: normalizedEmail,
+      email: sessionEmail,
       name: userName,
       role: userRole,
     });

@@ -1,5 +1,5 @@
-import { NextResponse } from "next/server";
-import { getCurrentSession } from "@/lib/session";
+import { NextRequest, NextResponse } from "next/server";
+import { getCurrentSession, signSessionToken, setSessionCookie } from "@/lib/session";
 import prisma from "@/lib/db/client";
 
 export async function GET() {
@@ -54,4 +54,39 @@ export async function GET() {
       lastLoginAt: user.lastLoginAt,
     },
   });
+}
+
+/**
+ * PATCH /api/auth/me
+ * Lets a signed-in user change their display name. The session cookie is
+ * re-issued so the new name shows everywhere straight away.
+ */
+export async function PATCH(req: NextRequest) {
+  const session = await getCurrentSession();
+  if (!session) {
+    return NextResponse.json({ error: "Please sign in again." }, { status: 401 });
+  }
+
+  const body = await req.json().catch(() => ({}));
+  const name = typeof body.name === "string" ? body.name.replace(/\s+/g, " ").trim() : "";
+  if (name.length < 2 || name.length > 80) {
+    return NextResponse.json({ error: "Name must be between 2 and 80 characters." }, { status: 400 });
+  }
+  if (!/^[\p{L}\p{M}][\p{L}\p{M} .'-]*$/u.test(name)) {
+    return NextResponse.json({ error: "Name can only contain letters, spaces, dots, hyphens and apostrophes." }, { status: 400 });
+  }
+
+  const user = await prisma.user.findUnique({ where: { id: session.id }, select: { isActive: true } });
+  if (!user?.isActive) {
+    return NextResponse.json({ error: "Account inactive" }, { status: 401 });
+  }
+
+  const updated = await prisma.user.update({
+    where: { id: session.id },
+    data: { name },
+    select: { id: true, name: true, email: true, role: true },
+  });
+  await setSessionCookie(await signSessionToken({ ...session, name: updated.name }));
+
+  return NextResponse.json({ success: true, user: { name: updated.name } });
 }

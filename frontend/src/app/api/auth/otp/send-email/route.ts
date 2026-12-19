@@ -35,7 +35,11 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    return NextResponse.json({ success: true, message: "Verification code sent to your email address." });
+    return NextResponse.json({
+      success: true,
+      message: "Verification email sent.",
+      ...(process.env.APP_ENVIRONMENT === "development" && result.devOtp ? { devOtp: result.devOtp } : {}),
+    });
   } catch (error: unknown) {
     logger.error({ error: error instanceof Error ? error.message : String(error) }, "Error sending email OTP");
     return NextResponse.json({ error: "Failed to send verification code. Please try again." }, { status: 500 });

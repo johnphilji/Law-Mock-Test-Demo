@@ -126,8 +126,10 @@ export async function verifyOtp(
     };
   }
 
-  if (!/^\d{6}$/.test(candidateOtp.trim())) {
-    return { success: false, error: "Please enter a valid 6-digit code." };
+  // Our own codes are 6 digits; Supabase projects can be configured for up to 10.
+  const pattern = options.externalCheck ? /^\d{6,10}$/ : /^\d{6}$/;
+  if (!pattern.test(candidateOtp.trim())) {
+    return { success: false, error: "Please enter the full code from your email." };
   }
 
   let valid = false;

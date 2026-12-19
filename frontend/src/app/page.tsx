@@ -22,7 +22,7 @@ export default function Home() {
       .catch(() => {});
   }, []);
 
-  const pad = (n: number | undefined) => (n === undefined ? "—" : String(n).padStart(2, "0"));
+  const pad = (n: number | undefined) => (n === undefined ? "—" : n === 0 ? "Coming soon" : String(n));
 
   // /checkout is protected: signed-out visitors are sent to sign in and come back here.
   const handlePay = () => {
@@ -149,7 +149,7 @@ export default function Home() {
             <div className="price-card">
               <div className="price-top">
                 <div>
-                  <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: "12px", color: "var(--brass-light)" }}>FULL ACCESS PASS</div>
+                  <div style={{ fontSize: "12px", color: "var(--brass-light)" }}>FULL ACCESS PASS</div>
                   <div className="price-amount">₹49 <span>/ 30 days</span></div>
                 </div>
               </div>

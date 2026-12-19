@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { CheckCircle2, AlertCircle, RefreshCw } from "lucide-react";
+import { useState, useEffect, useRef } from "react";
+import { MailCheck, Smartphone, AlertCircle, CheckCircle2, RefreshCw, X } from "lucide-react";
 
 interface OtpVerificationDialogProps {
   type: "email" | "phone";
@@ -14,6 +14,11 @@ interface OtpVerificationDialogProps {
   initialDevOtp?: string | null;
 }
 
+/**
+ * Code-entry dialog for email / phone verification.
+ * A single field (not one box per digit) so paste and SMS/email autofill work,
+ * and so 6–10 digit codes from Supabase are accepted.
+ */
 export function OtpVerificationDialog({
   type,
   target,
@@ -24,98 +29,68 @@ export function OtpVerificationDialog({
   description,
   initialDevOtp,
 }: OtpVerificationDialogProps) {
-  const [digits, setDigits] = useState(["", "", "", "", "", ""]);
+  const [code, setCode] = useState("");
   const [loading, setLoading] = useState(false);
   const [resending, setResending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [cooldown, setCooldown] = useState(60);
   const [devOtpCode, setDevOtpCode] = useState<string | null>(initialDevOtp || null);
+  const [linkMode, setLinkMode] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
 
-  // Timer cooldown effect
   useEffect(() => {
-    if (!isOpen) return;
-    if (cooldown <= 0) return;
-    const interval = setInterval(() => {
-      setCooldown((c) => (c > 0 ? c - 1 : 0));
-    }, 1000);
+    if (!isOpen || cooldown <= 0) return;
+    const interval = setInterval(() => setCooldown((c) => (c > 0 ? c - 1 : 0)), 1000);
     return () => clearInterval(interval);
   }, [isOpen, cooldown]);
 
+  // Supabase-delivered emails may carry a link instead of (or as well as) a code.
+  useEffect(() => {
+    if (!isOpen || type !== "email") return;
+    let cancelled = false;
+    fetch("/api/auth/capabilities")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((c) => {
+        if (!cancelled && c?.email === "supabase") setLinkMode(true);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, type]);
+
   if (!isOpen) return null;
 
-  const handleDigitChange = (index: number, val: string) => {
-    // Keep only the last character or alphanumeric
-    const char = val.replace(/[^0-9]/g, "").slice(-1);
-    const newDigits = [...digits];
-    newDigits[index] = char;
-    setDigits(newDigits);
-    setError(null);
-
-    // Auto-advance focus to next field if a character was entered
-    if (char && index < 5) {
-      const nextInput = document.getElementById(`otp-input-${index + 1}`);
-      nextInput?.focus();
-    }
-  };
-
-  const handleKeyDown = (index: number, e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "Backspace" && !digits[index] && index > 0) {
-      const prevInput = document.getElementById(`otp-input-${index - 1}`);
-      prevInput?.focus();
-    }
-  };
-
-  const handlePaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
-    e.preventDefault();
-    const pasted = e.clipboardData.getData("text").replace(/[^0-9]/g, "").slice(0, 6);
-    if (!pasted) return;
-
-    const newDigits = [...digits];
-    for (let i = 0; i < 6; i++) {
-      newDigits[i] = pasted[i] || "";
-    }
-    setDigits(newDigits);
-    if (pasted.length === 6) {
-      const lastInput = document.getElementById(`otp-input-5`);
-      lastInput?.focus();
-    }
-  };
+  const minLen = 6;
+  const maxLen = linkMode ? 10 : 6;
+  const valid = code.length >= minLen && code.length <= maxLen;
 
   const handleVerify = async (e?: React.FormEvent) => {
-    if (e) e.preventDefault();
-    const code = digits.join("");
-    if (code.length !== 6) {
-      setError("Please enter all 6 digits of your verification code.");
+    e?.preventDefault();
+    if (!valid) {
+      setError(linkMode ? "Enter the full code from your email." : "Enter all 6 digits of your code.");
       return;
     }
-
     setLoading(true);
     setError(null);
-
     try {
       const endpoint = type === "email" ? "/api/auth/otp/verify-email" : "/api/auth/otp/verify-phone";
       const payload = type === "email" ? { email: target, code } : { phone: target, code };
-
       const res = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         setError(data.error || "Verification failed. Check the code and try again.");
-        setLoading(false);
         return;
       }
-
-      setStatusMessage("Verification successful!");
-      setTimeout(() => {
-        onSuccess();
-      }, 700);
+      setStatusMessage("Verified successfully.");
+      setTimeout(onSuccess, 600);
     } catch {
-      setError("Network error validating code. Please try again.");
+      setError("Network error. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -126,146 +101,151 @@ export function OtpVerificationDialog({
     setResending(true);
     setError(null);
     setStatusMessage(null);
-
     try {
       const endpoint = type === "email" ? "/api/auth/otp/send-email" : "/api/auth/otp/send-phone";
       const payload = type === "email" ? { email: target } : { phone: target };
-
       const res = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setError(data.error || "Failed to resend verification code.");
-        setResending(false);
+        setError(data.error || "Couldn't resend the code.");
+        if (typeof data.cooldownRemaining === "number") setCooldown(data.cooldownRemaining);
         return;
       }
-
       setCooldown(60);
-      setStatusMessage("A fresh 6-digit code has been dispatched.");
-      if (data.devOtp) {
-        setDevOtpCode(data.devOtp);
-      }
-      setDigits(["", "", "", "", "", ""]);
-      const firstInput = document.getElementById("otp-input-0");
-      firstInput?.focus();
+      setCode("");
+      setStatusMessage(type === "email" ? "A new email is on its way." : "A new code has been sent.");
+      if (data.devOtp) setDevOtpCode(data.devOtp);
+      inputRef.current?.focus();
     } catch {
-      setError("Network error resending code. Please try again.");
+      setError("Network error. Please try again.");
     } finally {
       setResending(false);
     }
   };
 
-  const handleFillDevCode = () => {
-    if (!devOtpCode) return;
-    const splitDigits = devOtpCode.split("").slice(0, 6);
-    setDigits(splitDigits);
-  };
+  const Icon = type === "email" ? MailCheck : Smartphone;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-200">
-      <div className="bg-white rounded-xl shadow-xl border border-slate-200 max-w-md w-full p-6 text-center">
-        <div className="w-12 h-12 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-4">
-          <CheckCircle2 className="w-6 h-6" />
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-brand-900/50 p-4 backdrop-blur-sm"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="otp-title"
+    >
+      <div className="relative w-full max-w-md rounded-2xl border border-slate-200/80 bg-white p-6 text-center shadow-2xl sm:p-7">
+        {onClose && (
+          <button
+            type="button"
+            onClick={onClose}
+            className="absolute right-3 top-3 rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+            aria-label="Close"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        )}
+        <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-brand-50 text-brand-700 ring-1 ring-inset ring-brand-100">
+          <Icon className="h-6 w-6" />
         </div>
 
-        <h3 className="text-lg font-bold text-slate-900">
-          {title || (type === "email" ? "Verify Your Email Address" : "Verify Your Mobile Number")}
+        <h3 id="otp-title" className="text-lg font-bold text-slate-900">
+          {title || (type === "email" ? "Verify your email" : "Verify your mobile number")}
         </h3>
-        <p className="text-xs text-slate-500 mt-1.5 leading-relaxed">
+        <p className="mt-1.5 text-sm leading-relaxed text-slate-500">
           {description || (
             <>
-              Enter the 6-digit one-time passcode sent to{" "}
-              <span className="font-semibold text-slate-700">{target}</span>.
+              {linkMode
+                ? "We've emailed "
+                : `Enter the 6-digit code we sent to `}
+              <span className="font-semibold text-slate-700">{target}</span>
+              {linkMode ? ". Click the link in that email, or enter the code if it contains one." : "."}
             </>
           )}
         </p>
 
         {error && (
-          <div className="mt-3 p-2.5 rounded-lg bg-red-50 border border-red-200 flex items-center gap-2 text-xs text-red-700 text-left">
-            <AlertCircle className="w-4 h-4 shrink-0 text-red-600" />
+          <div className="mt-4 flex items-start gap-2 rounded-lg border border-danger-200 bg-danger-50 p-2.5 text-left text-xs text-danger-700">
+            <AlertCircle className="mt-px h-4 w-4 shrink-0" />
             <span>{error}</span>
           </div>
         )}
-
         {statusMessage && (
-          <div className="mt-3 p-2.5 rounded-lg bg-green-50 border border-green-200 text-xs text-green-700">
-            {statusMessage}
+          <div className="mt-4 flex items-center gap-2 rounded-lg border border-success-200 bg-success-50 p-2.5 text-left text-xs text-success-800">
+            <CheckCircle2 className="h-4 w-4 shrink-0" />
+            <span>{statusMessage}</span>
           </div>
         )}
-
         {devOtpCode && (
-          <div className="mt-3 p-2.5 rounded-lg bg-blue-50 border border-blue-200 text-xs text-blue-900 text-left flex items-center justify-between">
+          <div className="mt-4 flex items-center justify-between rounded-lg border border-accent-200 bg-accent-50 p-2.5 text-left text-xs">
             <div>
-              <p className="font-semibold text-[11px] text-blue-700 uppercase tracking-wider">Dev Simulation Active</p>
-              <p className="font-mono text-sm font-bold text-blue-950 mt-0.5">Code: {devOtpCode}</p>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-accent-800">Development mode</p>
+              <p className="mt-0.5 font-mono text-sm font-bold text-slate-900">Code: {devOtpCode}</p>
             </div>
             <button
               type="button"
-              onClick={handleFillDevCode}
-              className="px-2.5 py-1 bg-blue-600 hover:bg-blue-700 text-white font-medium text-xs rounded-md shadow-xs transition"
+              onClick={() => setCode(devOtpCode.slice(0, maxLen))}
+              className="rounded-md bg-brand-800 px-2.5 py-1 text-xs font-semibold text-white hover:bg-brand-900"
             >
-              Auto-fill Code
+              Fill code
             </button>
           </div>
         )}
 
         <form onSubmit={handleVerify} className="mt-5 space-y-4">
-          <div className="flex justify-center gap-2" onPaste={handlePaste}>
-            {digits.map((digit, idx) => (
-              <input
-                key={idx}
-                id={`otp-input-${idx}`}
-                type="text"
-                inputMode="numeric"
-                maxLength={1}
-                value={digit}
-                onChange={(e) => handleDigitChange(idx, e.target.value)}
-                onKeyDown={(e) => handleKeyDown(idx, e)}
-                className="w-11 h-12 text-center text-xl font-bold rounded-lg border border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-100 outline-hidden transition bg-slate-50 focus:bg-white"
-                disabled={loading}
-                autoFocus={idx === 0}
-              />
-            ))}
-          </div>
+          <input
+            ref={inputRef}
+            type="text"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            autoFocus
+            aria-label="Verification code"
+            placeholder={maxLen === 6 ? "••••••" : "Enter code"}
+            value={code}
+            onChange={(e) => {
+              setCode(e.target.value.replace(/\D/g, "").slice(0, maxLen));
+              setError(null);
+            }}
+            disabled={loading}
+            className="h-14 w-full rounded-xl border border-slate-300 bg-slate-50 text-center font-mono text-2xl font-bold tracking-[0.5em] text-slate-900 outline-none transition placeholder:tracking-[0.3em] placeholder:text-slate-300 focus:border-brand-500 focus:bg-white focus:ring-4 focus:ring-brand-100"
+          />
 
-          <div className="flex items-center justify-between text-xs px-1 text-slate-500">
-            <span>Didn&apos;t receive code?</span>
+          <div className="flex items-center justify-between px-1 text-xs text-slate-500">
+            <span>{type === "email" ? "Didn't get the email? Check spam." : "Didn't get the SMS?"}</span>
             {cooldown > 0 ? (
-              <span className="font-medium text-slate-400">Resend in {cooldown}s</span>
+              <span className="font-medium tabular-nums text-slate-400">Resend in {cooldown}s</span>
             ) : (
               <button
                 type="button"
                 onClick={handleResend}
                 disabled={resending}
-                className="font-semibold text-blue-600 hover:text-blue-700 flex items-center gap-1"
+                className="flex items-center gap-1 font-semibold text-brand-700 hover:text-brand-900"
               >
-                {resending && <RefreshCw className="w-3 h-3 animate-spin" />}
-                Resend OTP
+                {resending && <RefreshCw className="h-3 w-3 animate-spin" />}
+                Resend
               </button>
             )}
           </div>
 
-          <div className="flex gap-2 pt-2">
+          <div className="flex gap-2 pt-1">
             {onClose && (
               <button
                 type="button"
                 onClick={onClose}
                 disabled={loading}
-                className="flex-1 py-2.5 px-4 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-lg border border-slate-200 transition"
+                className="flex-1 rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-50"
               >
-                Skip / Later
+                Later
               </button>
             )}
             <button
               type="submit"
-              disabled={loading || digits.join("").length !== 6}
-              className="flex-1 py-2.5 px-4 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed rounded-lg shadow-xs transition"
+              disabled={loading || !valid}
+              className="flex-1 rounded-lg bg-gradient-to-b from-brand-700 to-brand-800 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:from-brand-800 hover:to-brand-900 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {loading ? "Verifying..." : "Verify & Continue"}
+              {loading ? "Verifying…" : "Verify"}
             </button>
           </div>
         </form>

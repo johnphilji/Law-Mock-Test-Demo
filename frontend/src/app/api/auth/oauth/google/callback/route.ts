@@ -103,8 +103,18 @@ export async function GET(req: NextRequest) {
 
     const currentSession = await getCurrentSession();
 
+    if (account && currentSession && account.userId !== currentSession.id) {
+      // This provider account already belongs to someone else: never switch users silently.
+      const accountUrl = new URL("/account", appUrl);
+      accountUrl.searchParams.set("error", "That account is already linked to a different Panther Law Prep user.");
+      return NextResponse.redirect(accountUrl);
+    }
+
+    let sessionEmail = normalizedEmail;
+
     if (account) {
       // Existing linked account: Sign in
+      sessionEmail = account.user.email;
       targetUserId = account.userId;
       userRole = account.user.role as "STUDENT" | "ADMIN";
       userName = account.user.name;
@@ -135,7 +145,10 @@ export async function GET(req: NextRequest) {
         },
       });
       // Redirect to account settings
-      return NextResponse.redirect(new URL("/dashboard?linked=google", appUrl));
+      if (normalizedEmail === currentSession.email.toLowerCase()) {
+        await prisma.user.update({ where: { id: targetUserId }, data: { isEmailVerified: true } });
+      }
+      return NextResponse.redirect(new URL("/account?linked=google", appUrl));
     } else {
       // Check if user exists with matching verified email
       const existingUser = await prisma.user.findUnique({
@@ -204,7 +217,7 @@ export async function GET(req: NextRequest) {
     // 4. Issue authenticated session
     const token = await signSessionToken({
       id: targetUserId,
-      email: normalizedEmail,
+      email: sessionEmail,
       name: userName,
       role: userRole,
     });

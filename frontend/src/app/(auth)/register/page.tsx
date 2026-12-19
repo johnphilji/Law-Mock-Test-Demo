@@ -71,6 +71,7 @@ export default function RegisterPage() {
     agreeTerms: false,
   });
   const [loading, setLoading] = useState(false);
+  const [emailPending, setEmailPending] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
@@ -144,23 +145,28 @@ export default function RegisterPage() {
         return;
       }
 
-      // Automatically request 6-digit email OTP
+      // Send the verification email straight away. If it can't be sent, the account
+      // still exists: show the welcome screen and let them verify later from Account settings.
+      let sent = false;
       try {
         const otpRes = await fetch("/api/auth/otp/send-email", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ email: formData.email.trim() }),
         });
-        const otpData = await otpRes.json();
-        if (otpData.devOtp) {
-          setInitialDevOtp(otpData.devOtp);
-        }
+        const otpData = await otpRes.json().catch(() => ({}));
+        sent = otpRes.ok;
+        if (otpData.devOtp) setInitialDevOtp(otpData.devOtp);
       } catch {
-        // Continue even if immediate trigger has warning
+        sent = false;
       }
 
       setLoading(false);
-      setShowOtpModal(true);
+      if (sent) setShowOtpModal(true);
+      else {
+        setEmailPending(true);
+        setSuccess(true);
+      }
     } catch {
       setError("Network error connecting to the registration service. Please try again.");
       setLoading(false);
@@ -170,7 +176,7 @@ export default function RegisterPage() {
   if (success) {
     return (
       <div className="app-shell app-canvas min-h-screen flex items-center justify-center p-6">
-        <div className="w-full max-w-[420px] bg-white border border-border rounded-lg p-8 shadow-sm text-center">
+        <div className="w-full max-w-[420px] bg-white border border-border rounded-2xl p-8 shadow-card text-center">
           <div className="w-12 h-12 bg-success-100 rounded-full flex items-center justify-center mx-auto mb-4">
             <svg className="w-6 h-6 text-success-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
@@ -178,7 +184,8 @@ export default function RegisterPage() {
           </div>
           <h2 className="text-lg font-semibold text-foreground">Account Created Successfully</h2>
           <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
-            Welcome to Panther Law Prep, <strong>{formData.name}</strong>! Your account has been created and your session is active.
+            Welcome to Panther Law Prep, <strong>{formData.name.trim()}</strong>. Your account is ready.
+            {emailPending && " You can verify your email any time from Account settings."}
           </p>
           <div className="pt-4 flex flex-col gap-2.5">
             <Link href="/dashboard">
@@ -213,7 +220,7 @@ export default function RegisterPage() {
               preparation today
             </h1>
             <p className="text-brand-200 text-base leading-relaxed max-w-sm">
-              Join thousands of law graduates preparing for the All India Bar Examination.
+              Prepare for the All India Bar Examination with full-length mocks that look and feel like the real paper.
               Create your account and start practicing with our comprehensive test series.
             </p>
           </div>
@@ -383,8 +390,7 @@ export default function RegisterPage() {
             setShowOtpModal(false);
             router.push("/dashboard");
           }}
-          title="Verify Your Email Address"
-          description={`We sent a 6-digit confirmation code to ${formData.email}. Complete verification to unlock mock tests.`}
+          title="Verify your email"
         />
       )}
     </div>

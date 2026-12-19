@@ -28,7 +28,16 @@ interface Dashboard {
     correct: number;
     incorrect: number;
   }[];
-  nextTests: { id: string; title: string; examName: string; type: string; durationMinutes: number; totalQuestions: number; totalMarks: number }[];
+  myTests: {
+    id: string;
+    title: string;
+    examName: string;
+    type: string;
+    durationMinutes: number;
+    totalQuestions: number;
+    totalMarks: number;
+    status: "in_progress" | "completed" | "new";
+  }[];
 }
 
 const typeLabel: Record<string, string> = { MOCK: "Full mock", SECTIONAL: "Sectional", TOPIC: "Topic drill" };
@@ -79,6 +88,7 @@ export default function StudentDashboard() {
   }
 
   const { user, plan, stats } = data;
+  const nextNew = data.myTests.find((t) => t.status === "new");
   const firstName = user.name.split(" ")[0] || "there";
   const daysLeft = Math.max(0, plan.daysLeft);
   const trend = [...data.recentResults].reverse();
@@ -122,12 +132,12 @@ export default function StudentDashboard() {
                 >
                   <PlayCircle className="h-4 w-4" /> Resume {data.inProgress.title}
                 </Link>
-              ) : data.nextTests[0] && plan.active ? (
+              ) : nextNew && plan.active ? (
                 <Link
-                  href={`/test/${data.nextTests[0].id}`}
+                  href={`/test/${nextNew.id}`}
                   className="inline-flex items-center gap-2 rounded-lg bg-accent-500 px-4 py-2.5 text-sm font-semibold text-brand-900 transition hover:bg-accent-400"
                 >
-                  <PlayCircle className="h-4 w-4" /> Start {data.nextTests[0].title}
+                  <PlayCircle className="h-4 w-4" /> Start {nextNew.title}
                 </Link>
               ) : !plan.active ? (
                 <Link
@@ -242,43 +252,63 @@ export default function StudentDashboard() {
           )}
         </section>
 
-        {/* Up next */}
+        {/* Your mock tests */}
         <section className="rounded-2xl border border-slate-200/80 bg-white shadow-card lg:col-span-2">
           <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
             <div>
-              <h2 className="text-sm font-semibold text-slate-900">Up next</h2>
-              <p className="text-xs text-slate-500">Tests you haven&apos;t attempted</p>
+              <h2 className="text-sm font-semibold text-slate-900">Your mock tests</h2>
+              <p className="text-xs text-slate-500">
+                {plan.active ? "All tests are unlocked with your plan" : "Get a plan to unlock every test"}
+              </p>
             </div>
             <Link href="/tests" className="inline-flex items-center gap-1 text-xs font-semibold text-brand-700 hover:underline">
-              Catalogue <ChevronRight className="h-3.5 w-3.5" />
+              View all <ChevronRight className="h-3.5 w-3.5" />
             </Link>
           </div>
-          {data.nextTests.length === 0 ? (
-            <p className="px-5 py-12 text-center text-sm text-slate-500">
-              {stats.publishedTests ? "You've attempted every available test. New tests are added regularly." : "Tests are being prepared — check back soon."}
-            </p>
+          {data.myTests.length === 0 ? (
+            <p className="px-5 py-12 text-center text-sm text-slate-500">Tests are being prepared. Check back soon.</p>
           ) : (
             <ul className="divide-y divide-slate-100">
-              {data.nextTests.map((t) => (
-                <li key={t.id} className="flex items-center gap-3 px-5 py-3.5">
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium text-slate-900">{t.title}</p>
-                    <p className="mt-0.5 flex items-center gap-1.5 text-xs text-slate-500">
-                      <span>{typeLabel[t.type] ?? t.type}</span>·<span>{t.totalQuestions} Qs</span>·
-                      <Clock className="h-3 w-3" />
-                      <span>{t.durationMinutes} min</span>
-                    </p>
-                  </div>
-                  <Link
-                    href={plan.active ? `/test/${t.id}` : "/checkout"}
-                    className={`shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-                      plan.active ? "bg-brand-800 text-white hover:bg-brand-900" : "border border-brand-200 text-brand-800 hover:bg-brand-50"
-                    }`}
-                  >
-                    {plan.active ? "Start" : "Unlock"}
-                  </Link>
-                </li>
-              ))}
+              {data.myTests.map((t) => {
+                const locked = !plan.active && t.status !== "in_progress";
+                const label = locked ? "Unlock" : t.status === "in_progress" ? "Resume" : t.status === "completed" ? "Retake" : "Start";
+                return (
+                  <li key={t.id} className="flex items-center gap-3 px-5 py-3.5">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2">
+                        <p className="truncate text-sm font-medium text-slate-900">{t.title}</p>
+                        {t.status === "completed" && (
+                          <span className="shrink-0 rounded-full bg-success-50 px-2 py-0.5 text-[10px] font-semibold text-success-700 ring-1 ring-inset ring-success-200">
+                            Attempted
+                          </span>
+                        )}
+                        {t.status === "in_progress" && (
+                          <span className="shrink-0 rounded-full bg-accent-50 px-2 py-0.5 text-[10px] font-semibold text-accent-800 ring-1 ring-inset ring-accent-200">
+                            In progress
+                          </span>
+                        )}
+                      </div>
+                      <p className="mt-0.5 flex items-center gap-1.5 text-xs text-slate-500">
+                        <span>{typeLabel[t.type] ?? t.type}</span>·<span>{t.totalQuestions} Qs</span>·
+                        <Clock className="h-3 w-3" />
+                        <span>{t.durationMinutes} min</span>
+                      </p>
+                    </div>
+                    <Link
+                      href={locked ? "/checkout" : `/test/${t.id}`}
+                      className={`shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                        locked
+                          ? "border border-brand-200 text-brand-800 hover:bg-brand-50"
+                          : t.status === "completed"
+                            ? "border border-slate-200 text-slate-700 hover:bg-slate-50"
+                            : "bg-brand-800 text-white hover:bg-brand-900"
+                      }`}
+                    >
+                      {label}
+                    </Link>
+                  </li>
+                );
+              })}
             </ul>
           )}
         </section>

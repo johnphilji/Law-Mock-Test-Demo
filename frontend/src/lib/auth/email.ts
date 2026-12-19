@@ -12,6 +12,7 @@ import { Resend } from "resend";
 import { createAndSaveOtp, verifyOtp, type OtpPurpose } from "@/lib/auth/otp";
 import { supabase } from "@/lib/supabase";
 import { emailLogger } from "@/lib/logger";
+import { appUrl } from "@/lib/auth/capabilities";
 
 export type EmailCodePurpose = Extract<OtpPurpose, "email" | "reset">;
 
@@ -44,14 +45,27 @@ function emailHtml(code: string, purpose: EmailCodePurpose): string {
 export async function sendEmailCode(
   email: string,
   purpose: EmailCodePurpose
-): Promise<{ success: boolean; error?: string; cooldownRemaining?: number }> {
+): Promise<{ success: boolean; error?: string; cooldownRemaining?: number; devOtp?: string }> {
   const p = provider();
 
   if (p === "supabase") {
-    const { error } = await supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
+    // Supabase's default templates send a confirmation *link*; templates edited to
+    // include {{ .Token }} send a code. Both are handled: the link lands on
+    // /verify-email/callback, the code goes through verifyEmailCode below.
+    const { error } = await supabase.auth.signInWithOtp({
+      email,
+      options: { shouldCreateUser: true, emailRedirectTo: `${appUrl()}/verify-email/callback` },
+    });
     if (error) {
-      emailLogger.error({ error: error.message }, "Supabase OTP send failed");
-      return { success: false, error: error.message };
+      emailLogger.error({ error: error.message, status: error.status }, "Supabase OTP send failed");
+      const wait = /after (\d+) seconds/i.exec(error.message);
+      if (wait) {
+        return { success: false, error: `Please wait ${wait[1]} seconds before requesting another email.`, cooldownRemaining: Number(wait[1]) };
+      }
+      if (error.status === 429 || /rate limit/i.test(error.message)) {
+        return { success: false, error: "Too many emails have been sent in the last hour. Please try again later." };
+      }
+      return { success: false, error: "We couldn't send the email right now. Please try again shortly." };
     }
     return { success: true };
   }
@@ -69,7 +83,7 @@ export async function sendEmailCode(
 
   if (p === "dev-log") {
     emailLogger.info({ email, purpose, devOtp: otp.otp }, "[DEV ONLY] Email code issued (no email provider configured)");
-    return { success: true };
+    return { success: true, devOtp: otp.otp };
   }
 
   const resend = new Resend(process.env.EMAIL_API_KEY);
@@ -108,4 +122,30 @@ export async function verifyEmailCode(
     return !second.error;
   } });
   return gate;
+}
+
+/**
+ * Resolve the email address proven by a Supabase confirmation link.
+ * Accepts either the implicit-flow access token (default templates) or a
+ * token_hash (templates using {{ .TokenHash }}).
+ */
+export async function emailFromSupabaseLink(input: {
+  accessToken?: string;
+  tokenHash?: string;
+  type?: string;
+}): Promise<string | null> {
+  if (provider() !== "supabase") return null;
+  if (input.tokenHash) {
+    const allowed = ["email", "magiclink", "signup", "invite", "email_change"] as const;
+    const type = (allowed as readonly string[]).includes(input.type ?? "") ? (input.type as (typeof allowed)[number]) : "email";
+    const { data, error } = await supabase.auth.verifyOtp({ token_hash: input.tokenHash, type });
+    if (error || !data.user?.email) return null;
+    return data.user.email.toLowerCase();
+  }
+  if (input.accessToken) {
+    const { data, error } = await supabase.auth.getUser(input.accessToken);
+    if (error || !data.user?.email || !data.user.email_confirmed_at) return null;
+    return data.user.email.toLowerCase();
+  }
+  return null;
 }

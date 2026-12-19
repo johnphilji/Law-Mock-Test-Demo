@@ -16,7 +16,7 @@ import {
   Trash2,
   Upload,
 } from "lucide-react";
-import { Breadcrumbs, Badge, Modal, useToast } from "@/components/ui/components";
+import { Breadcrumbs, Badge, Modal, ConfirmDialog, useToast } from "@/components/ui/components";
 import { Button } from "@/components/ui/button";
 
 interface BuilderQuestion {
@@ -185,9 +185,15 @@ export default function TestBuilderPage({ params }: { params: Promise<{ id: stri
     );
   };
 
-  const remove = async (q: BuilderQuestion) => {
-    if (!confirm(`Remove Q${q.order} from this test? It stays in the question bank.`)) return;
-    await call(`/api/admin/tests/${id}/questions?questionId=${q.questionId}`, { method: "DELETE" }, "Question removed");
+  const [pendingRemove, setPendingRemove] = useState<BuilderQuestion | null>(null);
+  const [removing, setRemoving] = useState(false);
+  const remove = (q: BuilderQuestion) => setPendingRemove(q);
+  const confirmRemove = async () => {
+    if (!pendingRemove) return;
+    setRemoving(true);
+    await call(`/api/admin/tests/${id}/questions?questionId=${pendingRemove.questionId}`, { method: "DELETE" }, "Question removed");
+    setRemoving(false);
+    setPendingRemove(null);
   };
 
   if (loadError) {
@@ -486,6 +492,16 @@ export default function TestBuilderPage({ params }: { params: Promise<{ id: stri
           );
           if (ok) setPickerOpen(false);
         }}
+      />
+
+      <ConfirmDialog
+        open={Boolean(pendingRemove)}
+        onClose={() => setPendingRemove(null)}
+        onConfirm={confirmRemove}
+        loading={removing}
+        title={pendingRemove ? `Remove Q${pendingRemove.order} from this test?` : "Remove question?"}
+        description="It stays in the question bank and can be added back at any time."
+        confirmLabel="Remove"
       />
     </div>
   );

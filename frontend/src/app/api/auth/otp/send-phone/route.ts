@@ -3,6 +3,7 @@ import { getCurrentSession } from "@/lib/session";
 import { prisma } from "@/lib/db/client";
 import { normalizePhoneNumber } from "@/lib/auth/phone";
 import { createAndSaveOtp } from "@/lib/auth/otp";
+import { smsAvailable } from "@/lib/auth/capabilities";
 import logger from "@/lib/logger";
 import { rateLimitOr429 } from "@/lib/rateLimit/guard";
 import { RATE_LIMITS } from "@/lib/rateLimit";
@@ -28,6 +29,13 @@ export async function POST(req: NextRequest) {
     const { valid, normalized, error: phoneError } = normalizePhoneNumber(rawPhone);
     if (!valid || !normalized) {
       return NextResponse.json({ error: phoneError || "Invalid phone number." }, { status: 400 });
+    }
+
+    if (!smsAvailable()) {
+      return NextResponse.json(
+        { error: "Mobile verification isn't available yet. Please use your email address instead." },
+        { status: 503 }
+      );
     }
 
     // Check if phone number is already verified by another account
@@ -74,7 +82,7 @@ export async function POST(req: NextRequest) {
           Body: `Your Panther Law Prep phone verification code is: ${otpResult.otp}. Valid for 10 minutes.`,
         });
 
-        await fetch(`https://api.twilio.com/2010-04-01/Accounts/${twilioSid}/Messages.json`, {
+        const smsRes = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${twilioSid}/Messages.json`, {
           method: "POST",
           headers: {
             Authorization: `Basic ${auth}`,
@@ -82,8 +90,13 @@ export async function POST(req: NextRequest) {
           },
           body: formParams.toString(),
         });
+        if (!smsRes.ok) {
+          logger.error({ status: smsRes.status }, "SMS gateway rejected the message");
+          return NextResponse.json({ error: "We couldn't send the SMS. Please check the number and try again." }, { status: 502 });
+        }
       } catch (smsErr: unknown) {
         logger.error({ error: (smsErr instanceof Error ? smsErr.message : String(smsErr)) }, "SMS gateway dispatch error");
+        return NextResponse.json({ error: "We couldn't send the SMS. Please try again shortly." }, { status: 502 });
       }
     } else {
       logger.info({ phone: normalized, devOtp: otpResult.otp }, "[DEV ONLY] Phone OTP issued (Twilio credentials not configured)");

@@ -46,7 +46,8 @@ export async function POST(req: Request) {
     const deleted = await prisma.account.deleteMany({
       where: {
         userId: session.id,
-        provider: provider.toLowerCase(),
+        // Microsoft links are stored under the "azure-ad" provider id.
+        provider: provider.toLowerCase() === "microsoft" ? "azure-ad" : provider.toLowerCase(),
       },
     });
 

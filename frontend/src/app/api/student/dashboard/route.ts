@@ -84,9 +84,8 @@ export async function GET() {
         correct: a.correctCount ?? 0,
         incorrect: a.incorrectCount ?? 0,
       })),
-      nextTests: publishedTests
-        .filter((t) => !attemptedIds.has(t.id) && t.id !== inProgress?.testId)
-        .slice(0, 4)
+      // Every published test with this student's status on it: running first, then new, then done.
+      myTests: publishedTests
         .map((t) => ({
           id: t.id,
           title: t.title,
@@ -95,7 +94,13 @@ export async function GET() {
           durationMinutes: t.durationMinutes,
           totalQuestions: t._count.questions,
           totalMarks: Number(t.totalMarks),
-        })),
+          status: (t.id === inProgress?.testId ? "in_progress" : attemptedIds.has(t.id) ? "completed" : "new") as
+            | "in_progress"
+            | "completed"
+            | "new",
+        }))
+        .sort((x, y) => ({ in_progress: 0, new: 1, completed: 2 })[x.status] - ({ in_progress: 0, new: 1, completed: 2 })[y.status])
+        .slice(0, 6),
     });
   } catch (error) {
     console.error("Student dashboard API error:", error);

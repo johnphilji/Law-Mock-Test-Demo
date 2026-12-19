@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 
 export function GoogleIcon({ className = "w-5 h-5" }: { className?: string }) {
   return (
@@ -36,6 +36,36 @@ export function MicrosoftIcon({ className = "w-5 h-5" }: { className?: string })
   );
 }
 
+type Caps = { google: boolean; microsoft: boolean };
+
+/** Which OAuth providers are configured on this deployment (cached per page load). */
+let capsPromise: Promise<Caps> | null = null;
+function loadCaps(): Promise<Caps> {
+  if (!capsPromise) {
+    capsPromise = fetch("/api/auth/capabilities")
+      .then((r) => (r.ok ? r.json() : { google: false, microsoft: false }))
+      .catch(() => ({ google: false, microsoft: false }));
+  }
+  return capsPromise;
+}
+
+export function useOAuthCaps(): Caps | null {
+  const [caps, setCaps] = useState<Caps | null>(null);
+  useEffect(() => {
+    let alive = true;
+    loadCaps().then((c) => alive && setCaps({ google: Boolean(c.google), microsoft: Boolean(c.microsoft) }));
+    return () => {
+      alive = false;
+    };
+  }, []);
+  return caps;
+}
+
+const PROVIDERS = [
+  { id: "google", label: "Google", Icon: GoogleIcon, linkedText: "Connected: sign in with one click" },
+  { id: "microsoft", label: "Microsoft", Icon: MicrosoftIcon, linkedText: "Connected: sign in with one click" },
+] as const;
+
 export function OAuthButtons({
   isLinking = false,
   linkedProviders = [],
@@ -47,94 +77,61 @@ export function OAuthButtons({
   onUnlink?: (provider: string) => void;
   disabled?: boolean;
 }) {
-  const [comingSoonMessage, setComingSoonMessage] = useState<string | null>(null);
+  const caps = useOAuthCaps();
 
-  // Full-page navigation: the server route sets PKCE/state cookies and redirects
-  // to the provider. If the provider is not configured, it redirects back to
-  // /login with an explanatory ?error= message.
-  const handleProviderClick = (e: React.MouseEvent, providerName: string) => {
-    e.preventDefault();
-    window.location.href = `/api/auth/oauth/${providerName.toLowerCase()}`;
+  // Full-page navigation: the server route sets PKCE/state cookies and redirects to the provider.
+  const go = (id: string) => {
+    window.location.href = `/api/auth/oauth/${id}`;
   };
-
-  const isGoogleLinked = linkedProviders.includes("google");
-  const isMicrosoftLinked = linkedProviders.includes("microsoft");
 
   if (isLinking) {
     return (
       <div className="space-y-3">
-        {comingSoonMessage && (
-          <div className="p-3 bg-amber-50 border border-amber-200 text-amber-800 rounded-lg text-xs animate-in fade-in duration-200 flex items-center justify-between">
-            <span>{comingSoonMessage}</span>
-            <button
-              onClick={() => setComingSoonMessage(null)}
-              className="text-amber-900 font-bold ml-2 hover:underline"
-            >
-              ✕
-            </button>
-          </div>
-        )}
-
-        <div className="flex items-center justify-between p-3.5 border rounded-lg bg-white border-slate-200">
-          <div className="flex items-center gap-3">
-            <GoogleIcon className="w-5 h-5" />
-            <div>
-              <p className="text-sm font-medium text-slate-900">Google Account</p>
-              <p className="text-xs text-slate-500">
-                {isGoogleLinked ? "Connected for fast one-click login" : "Not connected"}
-              </p>
+        {PROVIDERS.map(({ id, label, Icon, linkedText }) => {
+          const linked = linkedProviders.includes(id);
+          const available = caps ? caps[id] : false;
+          return (
+            <div key={id} className="flex items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-white p-4">
+              <div className="flex items-center gap-3">
+                <span className="grid h-10 w-10 place-items-center rounded-lg border border-slate-200 bg-slate-50">
+                  <Icon className="h-5 w-5" />
+                </span>
+                <div>
+                  <p className="text-sm font-semibold text-slate-900">{label}</p>
+                  <p className="text-xs text-slate-500">
+                    {linked ? linkedText : available ? "Not connected" : caps ? "Not available yet" : "Checking…"}
+                  </p>
+                </div>
+              </div>
+              {linked ? (
+                <button
+                  type="button"
+                  onClick={() => onUnlink?.(id)}
+                  disabled={disabled}
+                  className="rounded-lg border border-danger-200 bg-white px-3 py-1.5 text-xs font-semibold text-danger-700 transition hover:bg-danger-50 disabled:opacity-50"
+                >
+                  Disconnect
+                </button>
+              ) : available ? (
+                <button
+                  type="button"
+                  onClick={() => go(id)}
+                  className="rounded-lg border border-brand-200 bg-brand-50 px-3 py-1.5 text-xs font-semibold text-brand-800 transition hover:bg-brand-100"
+                >
+                  Connect
+                </button>
+              ) : null}
             </div>
-          </div>
-          {isGoogleLinked ? (
-            <button
-              onClick={() => onUnlink && onUnlink("google")}
-              disabled={disabled}
-              className="text-xs font-medium text-red-600 hover:text-red-700 bg-red-50 hover:bg-red-100 px-3 py-1.5 rounded-md transition"
-            >
-              Disconnect
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={(e) => handleProviderClick(e, "Google")}
-              className="text-xs font-medium text-blue-600 hover:text-blue-700 bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-md transition"
-            >
-              Connect
-            </button>
-          )}
-        </div>
-
-        <div className="flex items-center justify-between p-3.5 border rounded-lg bg-white border-slate-200">
-          <div className="flex items-center gap-3">
-            <MicrosoftIcon className="w-5 h-5" />
-            <div>
-              <p className="text-sm font-medium text-slate-900">Microsoft Account</p>
-              <p className="text-xs text-slate-500">
-                {isMicrosoftLinked ? "Connected for Entra ID single sign-on" : "Not connected"}
-              </p>
-            </div>
-          </div>
-          {isMicrosoftLinked ? (
-            <button
-              onClick={() => onUnlink && onUnlink("microsoft")}
-              disabled={disabled}
-              className="text-xs font-medium text-red-600 hover:text-red-700 bg-red-50 hover:bg-red-100 px-3 py-1.5 rounded-md transition"
-            >
-              Disconnect
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={(e) => handleProviderClick(e, "Microsoft")}
-              className="text-xs font-medium text-blue-600 hover:text-blue-700 bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-md transition"
-            >
-              Connect
-            </button>
-          )}
-        </div>
+          );
+        })}
       </div>
     );
   }
+
+  // Sign-in / sign-up: show only providers that are switched on, nothing at all otherwise.
+  if (!caps) return <div className="h-[74px]" aria-hidden />;
+  const enabled = PROVIDERS.filter((p) => caps[p.id]);
+  if (enabled.length === 0) return null;
 
   return (
     <div className="space-y-3">
@@ -143,45 +140,22 @@ export function OAuthButtons({
           <span className="w-full border-t border-slate-200" />
         </div>
         <div className="relative flex justify-center text-xs uppercase">
-          <span className="bg-white px-2 text-slate-400 font-medium tracking-wider">
-            Or continue with
-          </span>
+          <span className="bg-white px-2 font-medium tracking-wider text-slate-400">Or continue with</span>
         </div>
       </div>
-
-      {comingSoonMessage && (
-        <div className="p-3 bg-blue-50 border border-blue-200 text-blue-900 rounded-lg text-xs animate-in fade-in duration-200 flex items-center justify-between shadow-xs">
-          <span>{comingSoonMessage}</span>
+      <div className={enabled.length > 1 ? "grid grid-cols-2 gap-3" : "grid gap-3"}>
+        {enabled.map(({ id, label, Icon }) => (
           <button
-            onClick={() => setComingSoonMessage(null)}
-            className="text-blue-800 font-bold ml-2 hover:underline"
+            key={id}
+            type="button"
+            onClick={() => go(id)}
+            disabled={disabled}
+            className="flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold text-slate-700 shadow-xs transition hover:border-slate-300 hover:bg-slate-50 disabled:opacity-50"
           >
-            ✕
+            <Icon className="h-4 w-4" />
+            <span>{label}</span>
           </button>
-        </div>
-      )}
-
-      <div className="grid grid-cols-2 gap-3">
-        <button
-          type="button"
-          onClick={(e) => handleProviderClick(e, "Google")}
-          className="flex items-center justify-center gap-2 px-3 py-2.5 border border-slate-200 rounded-lg text-sm font-medium text-slate-700 bg-white hover:bg-slate-50 hover:border-slate-300 transition shadow-xs cursor-pointer group"
-        >
-          <div className="flex items-center gap-2">
-            <GoogleIcon className="w-4 h-4" />
-            <span>Google</span>
-          </div>
-        </button>
-        <button
-          type="button"
-          onClick={(e) => handleProviderClick(e, "Microsoft")}
-          className="flex items-center justify-center gap-2 px-3 py-2.5 border border-slate-200 rounded-lg text-sm font-medium text-slate-700 bg-white hover:bg-slate-50 hover:border-slate-300 transition shadow-xs cursor-pointer group"
-        >
-          <div className="flex items-center gap-2">
-            <MicrosoftIcon className="w-4 h-4" />
-            <span>Microsoft</span>
-          </div>
-        </button>
+        ))}
       </div>
     </div>
   );

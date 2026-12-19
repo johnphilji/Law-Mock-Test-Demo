@@ -2,32 +2,51 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireAuth, handleAuthError } from "@/lib/auth-server";
 import { prisma } from "@/lib/db/client";
 
-export async function POST(
-  request: NextRequest,
-  context: { params: Promise<{ testId: string }> }
-) {
+export async function POST(request: NextRequest, context: { params: Promise<{ testId: string }> }) {
   try {
     const user = await requireAuth();
     const { testId } = await context.params;
 
-    // 1. Verify test exists and is published (or allow admin to preview)
-    const test = await prisma.test.findUnique({
-      where: { id: testId },
-      include: {
-        exam: true,
-        questions: {
-          include: {
-            question: { include: { subject: true } },
-            // The version locked into the test when the question was added —
-            // later edits in the question bank must not change a published paper.
-            questionVersion: {
-              include: { options: { orderBy: { displayOrder: "asc" } } },
+    const now = new Date();
+
+    // Load the paper, the student's plan and any unfinished attempt in one round trip.
+    const [test, activeSubscription, existingAttempt] = await Promise.all([
+      prisma.test.findUnique({
+        where: { id: testId },
+        include: {
+          exam: true,
+          questions: {
+            include: {
+              question: { include: { subject: true } },
+              // The version locked into the test when the question was added —
+              // later edits in the question bank must not change a published paper.
+              questionVersion: {
+                include: { options: { orderBy: { displayOrder: "asc" } } },
+              },
             },
+            orderBy: { questionOrder: "asc" },
           },
-          orderBy: { questionOrder: "asc" },
         },
-      },
-    });
+      }),
+      user.role === "ADMIN"
+        ? Promise.resolve(null)
+        : prisma.subscription.findFirst({
+            where: { userId: user.id, status: "ACTIVE", expiresAt: { gt: now } },
+            select: { id: true },
+          }),
+      prisma.attempt.findFirst({
+        where: {
+          userId: user.id,
+          testId,
+          status: "IN_PROGRESS",
+          expiresAt: { gt: now },
+        },
+        include: {
+          snapshot: true,
+          answers: true,
+        },
+      }),
+    ]);
 
     if (!test) {
       return NextResponse.json({ error: "Test not found" }, { status: 404 });
@@ -41,47 +60,14 @@ export async function POST(
       return NextResponse.json({ error: "This test has no questions yet" }, { status: 400 });
     }
 
-    const now = new Date();
-
-    // 2. Access control: Enforce active enrollment or subscription for students
-    if (user.role !== "ADMIN") {
-      const activeSubscription = await prisma.subscription.findFirst({
-        where: {
-          userId: user.id,
-          status: "ACTIVE",
-          expiresAt: { gt: now },
-        },
-      });
-
-      // Also check if user has an existing attempt (e.g. granted free or prior attempt)
-      const priorAttempt = await prisma.attempt.findFirst({
-        where: {
-          userId: user.id,
-          testId: test.id,
-        },
-      });
-
-      if (!activeSubscription && !priorAttempt) {
-        return NextResponse.json(
-          { error: "Enrollment required. You must enroll or subscribe to access this mock test." },
-          { status: 403 }
-        );
-      }
+    // Access: an active plan is needed to start a test. An attempt that is already
+    // running may always be finished, even if the plan lapsed mid-exam.
+    if (user.role !== "ADMIN" && !activeSubscription && !existingAttempt) {
+      return NextResponse.json(
+        { error: "You need an active plan to take this test.", code: "PLAN_REQUIRED" },
+        { status: 403 },
+      );
     }
-
-    // 3. Check if student already has an active (unexpired) attempt for this test
-    const existingAttempt = await prisma.attempt.findFirst({
-      where: {
-        userId: user.id,
-        testId: test.id,
-        status: "IN_PROGRESS",
-        expiresAt: { gt: now },
-      },
-      include: {
-        snapshot: true,
-        answers: true,
-      },
-    });
 
     let attempt = existingAttempt;
 
@@ -183,7 +169,10 @@ export async function POST(
       text: aq.questionVersion.questionText,
       marks: Number(marksById.get(aq.questionId)?.marks ?? 1),
       negativeMarks: Number(marksById.get(aq.questionId)?.negativeMarks ?? 0),
-      options: aq.questionVersion.options.map((opt) => ({ key: opt.optionKey, text: opt.optionText })),
+      options: aq.questionVersion.options.map((opt) => ({
+        key: opt.optionKey,
+        text: opt.optionText,
+      })),
     }));
 
     // Map existing answers if resuming
@@ -202,7 +191,10 @@ export async function POST(
       }
     }
 
-    const remainingSeconds = Math.max(0, Math.floor((attempt.expiresAt.getTime() - Date.now()) / 1000));
+    const remainingSeconds = Math.max(
+      0,
+      Math.floor((attempt.expiresAt.getTime() - Date.now()) / 1000),
+    );
 
     return NextResponse.json({
       attemptId: attempt.id,

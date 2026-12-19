@@ -6,39 +6,38 @@ export async function GET() {
   try {
     const session = await getCurrentSession();
 
-    // Check if the authenticated user has an active subscription
-    let hasActiveSubscription = false;
-    let attemptedTestIds = new Set<string>();
-    let inProgressTestIds = new Set<string>();
-    let expiresAt: Date | null = null;
-
-    if (session) {
-      const activeSub = await prisma.subscription.findFirst({
-        where: {
-          userId: session.id,
-          status: "ACTIVE",
-          expiresAt: { gt: new Date() },
+    // One round trip: all queries run in parallel.
+    const [activeSub, attempts, tests] = await Promise.all([
+      session
+        ? prisma.subscription.findFirst({
+            where: { userId: session.id, status: "ACTIVE", expiresAt: { gt: new Date() } },
+            select: { expiresAt: true },
+            orderBy: { expiresAt: "desc" },
+          })
+        : Promise.resolve(null),
+      session
+        ? prisma.attempt.findMany({ where: { userId: session.id }, select: { testId: true, status: true } })
+        : Promise.resolve([] as { testId: string; status: string }[]),
+      prisma.test.findMany({
+        where: { status: "PUBLISHED" },
+        select: {
+          id: true,
+          title: true,
+          description: true,
+          type: true,
+          durationMinutes: true,
+          totalMarks: true,
+          exam: { select: { name: true } },
+          _count: { select: { questions: true } },
         },
-      });
-      hasActiveSubscription = Boolean(activeSub);
-      expiresAt = activeSub?.expiresAt ?? null;
+        orderBy: { createdAt: "desc" },
+      }),
+    ]);
 
-      const attempts = await prisma.attempt.findMany({
-        where: { userId: session.id },
-        select: { testId: true, status: true },
-      });
-      attemptedTestIds = new Set(attempts.filter((a) => a.status !== "IN_PROGRESS").map((a) => a.testId));
-      inProgressTestIds = new Set(attempts.filter((a) => a.status === "IN_PROGRESS").map((a) => a.testId));
-    }
-
-    const tests = await prisma.test.findMany({
-      where: { status: "PUBLISHED" },
-      include: {
-        exam: true,
-        _count: { select: { questions: true } },
-      },
-      orderBy: { createdAt: "desc" },
-    });
+    const hasActiveSubscription = Boolean(activeSub);
+    const expiresAt = activeSub?.expiresAt ?? null;
+    const attemptedTestIds = new Set(attempts.filter((a) => a.status !== "IN_PROGRESS").map((a) => a.testId));
+    const inProgressTestIds = new Set(attempts.filter((a) => a.status === "IN_PROGRESS").map((a) => a.testId));
 
     const data = tests.map((t) => ({
       id: t.id,

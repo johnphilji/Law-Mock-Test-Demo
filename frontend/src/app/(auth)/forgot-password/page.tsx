@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { BrandMark } from "@/components/ui/brand";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -21,6 +21,12 @@ export default function ForgotPasswordPage() {
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+
+  // Prefill from ?email= (e.g. "Change password" in Account settings).
+  useEffect(() => {
+    const prefill = new URLSearchParams(window.location.search).get("email");
+    if (prefill) void Promise.resolve().then(() => setEmail(prefill));
+  }, []);
 
   const requestCode = async (e?: FormEvent) => {
     e?.preventDefault();
