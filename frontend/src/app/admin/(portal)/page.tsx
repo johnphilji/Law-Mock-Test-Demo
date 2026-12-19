@@ -123,37 +123,45 @@ export default function AdminDashboardPage() {
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-12 font-sans">
-      {/* Header bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-border pb-5">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="text-[11px] font-semibold text-brand-700 bg-brand-50 px-2 py-0.5 rounded border border-brand-200 uppercase tracking-wider">
-              Control Centre
-            </span>
-            <span className="text-xs text-muted-foreground">• Live data</span>
+      {/* Header banner */}
+      <div className="hero-navy overflow-hidden rounded-2xl px-5 py-6 sm:px-7 sm:py-7 text-white shadow-[0_20px_40px_-24px_rgb(16_42_67/0.7)] animate-in-up">
+        <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-5">
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="text-[10px] font-bold text-accent-300 bg-accent-400/10 px-2 py-0.5 rounded-full ring-1 ring-inset ring-accent-400/30 uppercase tracking-[0.14em]">
+                Control Centre
+              </span>
+              <span className="inline-flex items-center gap-1.5 text-xs text-brand-200">
+                <span className="relative flex h-2 w-2">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success-400 opacity-60" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-success-400" />
+                </span>
+                Live data
+              </span>
+            </div>
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white mt-2">Platform Overview</h1>
+            <p className="text-xs text-brand-200 mt-1">{dateFormatted}</p>
           </div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground mt-1">Platform Overview</h1>
-          <p className="text-xs text-muted-foreground mt-0.5">{dateFormatted}</p>
-        </div>
 
-        <div className="flex items-center gap-2.5">
-          <button
-            onClick={fetchDashboard}
-            disabled={loading}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border text-xs font-medium text-slate-700 hover:bg-slate-50 transition disabled:opacity-50"
-            title="Refresh"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin text-brand-600" : "text-slate-500"}`} />
-            <span>Refresh</span>
-          </button>
+          <div className="flex items-center gap-2.5">
+            <button
+              onClick={fetchDashboard}
+              disabled={loading}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white/10 ring-1 ring-inset ring-white/15 text-xs font-medium text-white hover:bg-white/15 transition disabled:opacity-50"
+              title="Refresh"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
+              <span>Refresh</span>
+            </button>
 
-          <Link
-            href="/admin/tests/new"
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-brand-700 hover:bg-brand-800 text-white text-xs font-semibold shadow-xs transition"
-          >
-            <Plus className="w-3.5 h-3.5" />
-            <span>Create Mock Test</span>
-          </Link>
+            <Link
+              href="/admin/tests/new"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-gradient-to-b from-accent-400 to-accent-500 hover:from-accent-300 hover:to-accent-400 text-brand-900 text-xs font-bold shadow-[0_6px_16px_-6px_rgb(240_180_41/0.7)] transition"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>Create Mock Test</span>
+            </Link>
+          </div>
         </div>
       </div>
 
@@ -176,10 +184,10 @@ export default function AdminDashboardPage() {
       {/* KPI Cards Grid */}
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3.5">
         {/* Total Students */}
-        <div className="bg-white p-4 rounded-xl border border-border shadow-2xs space-y-1">
+        <div className="lift bg-white p-4 rounded-xl border border-border/80 shadow-card space-y-1.5">
           <div className="flex items-center justify-between text-muted-foreground">
             <span className="text-[11px] font-medium uppercase tracking-wider">Students</span>
-            <Users className="w-4 h-4 text-brand-500" />
+            <span className="grid place-items-center w-8 h-8 rounded-lg ring-1 ring-inset bg-brand-50 text-brand-700 ring-brand-100"><Users className="w-4 h-4" /></span>
           </div>
           <p className="text-2xl font-bold tracking-tight text-foreground">
             {loading ? <span className="inline-block w-12 h-6 bg-slate-100 animate-pulse rounded" /> : stats?.totalStudents ?? 0}
@@ -190,10 +198,10 @@ export default function AdminDashboardPage() {
         </div>
 
         {/* Published Tests */}
-        <div className="bg-white p-4 rounded-xl border border-border shadow-2xs space-y-1">
+        <div className="lift bg-white p-4 rounded-xl border border-border/80 shadow-card space-y-1.5">
           <div className="flex items-center justify-between text-muted-foreground">
             <span className="text-[11px] font-medium uppercase tracking-wider">Mock Tests</span>
-            <Layers className="w-4 h-4 text-brand-500" />
+            <span className="grid place-items-center w-8 h-8 rounded-lg ring-1 ring-inset bg-accent-50 text-accent-700 ring-accent-100"><Layers className="w-4 h-4" /></span>
           </div>
           <p className="text-2xl font-bold tracking-tight text-foreground">
             {loading ? <span className="inline-block w-12 h-6 bg-slate-100 animate-pulse rounded" /> : stats?.publishedMockTests ?? 0}
@@ -204,10 +212,10 @@ export default function AdminDashboardPage() {
         </div>
 
         {/* Total Exam Attempts */}
-        <div className="bg-white p-4 rounded-xl border border-border shadow-2xs space-y-1">
+        <div className="lift bg-white p-4 rounded-xl border border-border/80 shadow-card space-y-1.5">
           <div className="flex items-center justify-between text-muted-foreground">
             <span className="text-[11px] font-medium uppercase tracking-wider">Total Attempts</span>
-            <PlayCircle className="w-4 h-4 text-brand-500" />
+            <span className="grid place-items-center w-8 h-8 rounded-lg ring-1 ring-inset bg-success-50 text-success-700 ring-success-100"><PlayCircle className="w-4 h-4" /></span>
           </div>
           <p className="text-2xl font-bold tracking-tight text-foreground">
             {loading ? <span className="inline-block w-12 h-6 bg-slate-100 animate-pulse rounded" /> : stats?.totalAttempts ?? 0}
@@ -218,10 +226,10 @@ export default function AdminDashboardPage() {
         </div>
 
         {/* Active Subscriptions */}
-        <div className="bg-white p-4 rounded-xl border border-border shadow-2xs space-y-1">
+        <div className="lift bg-white p-4 rounded-xl border border-border/80 shadow-card space-y-1.5">
           <div className="flex items-center justify-between text-muted-foreground">
             <span className="text-[11px] font-medium uppercase tracking-wider">Active Plans</span>
-            <ShieldCheck className="w-4 h-4 text-brand-500" />
+            <span className="grid place-items-center w-8 h-8 rounded-lg ring-1 ring-inset bg-brand-50 text-brand-700 ring-brand-100"><ShieldCheck className="w-4 h-4" /></span>
           </div>
           <p className="text-2xl font-bold tracking-tight text-foreground">
             {loading ? <span className="inline-block w-12 h-6 bg-slate-100 animate-pulse rounded" /> : stats?.activeSubscriptions ?? 0}
@@ -232,10 +240,10 @@ export default function AdminDashboardPage() {
         </div>
 
         {/* Net Revenue */}
-        <div className="bg-white p-4 rounded-xl border border-border shadow-2xs space-y-1">
+        <div className="lift bg-white p-4 rounded-xl border border-border/80 shadow-card space-y-1.5">
           <div className="flex items-center justify-between text-muted-foreground">
             <span className="text-[11px] font-medium uppercase tracking-wider">Captured Revenue</span>
-            <CreditCard className="w-4 h-4 text-brand-500" />
+            <span className="grid place-items-center w-8 h-8 rounded-lg ring-1 ring-inset bg-accent-50 text-accent-700 ring-accent-100"><CreditCard className="w-4 h-4" /></span>
           </div>
           <p className="text-2xl font-bold tracking-tight text-slate-900">
             {loading ? <span className="inline-block w-16 h-6 bg-slate-100 animate-pulse rounded" /> : formatCurrency(netRevenuePaise)}
@@ -248,10 +256,10 @@ export default function AdminDashboardPage() {
         </div>
 
         {/* Today's Revenue */}
-        <div className="bg-white p-4 rounded-xl border border-border shadow-2xs space-y-1">
+        <div className="lift bg-white p-4 rounded-xl border border-border/80 shadow-card space-y-1.5">
           <div className="flex items-center justify-between text-muted-foreground">
             <span className="text-[11px] font-medium uppercase tracking-wider">Today&apos;s Revenue</span>
-            <TrendingUp className="w-4 h-4 text-brand-500" />
+            <span className="grid place-items-center w-8 h-8 rounded-lg ring-1 ring-inset bg-success-50 text-success-700 ring-success-100"><TrendingUp className="w-4 h-4" /></span>
           </div>
           <p className="text-2xl font-bold tracking-tight text-slate-900">
             {loading ? <span className="inline-block w-14 h-6 bg-slate-100 animate-pulse rounded" /> : formatCurrency(stats?.todayRevenuePaise ?? 0)}
@@ -283,10 +291,10 @@ export default function AdminDashboardPage() {
       {/* Main Two-Column Activity Dashboard */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         {/* Recent Attempts and Results */}
-        <div className="bg-white rounded-xl border border-border shadow-2xs overflow-hidden flex flex-col">
+        <div className="bg-white rounded-xl border border-border/80 shadow-card overflow-hidden flex flex-col">
           <div className="p-4 sm:p-5 border-b border-border flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Award className="w-4 h-4 text-brand-700" />
+              <span className="grid place-items-center w-7 h-7 rounded-md ring-1 ring-inset bg-accent-50 text-accent-700 ring-accent-100"><Award className="w-4 h-4" /></span>
               <h2 className="text-sm font-bold text-foreground">Recent Candidate Attempts</h2>
             </div>
             <Link
@@ -342,10 +350,10 @@ export default function AdminDashboardPage() {
         </div>
 
         {/* Recent Payment Transactions */}
-        <div className="bg-white rounded-xl border border-border shadow-2xs overflow-hidden flex flex-col">
+        <div className="bg-white rounded-xl border border-border/80 shadow-card overflow-hidden flex flex-col">
           <div className="p-4 sm:p-5 border-b border-border flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <CreditCard className="w-4 h-4 text-brand-500" />
+              <span className="grid place-items-center w-7 h-7 rounded-md ring-1 ring-inset bg-brand-50 text-brand-700 ring-brand-100"><CreditCard className="w-4 h-4" /></span>
               <h2 className="text-sm font-bold text-foreground">Recent Transactions</h2>
             </div>
             <Link
@@ -396,10 +404,10 @@ export default function AdminDashboardPage() {
       {/* Bottom Grid: Recent Students & Published Tests */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         {/* Recent Student Registrations */}
-        <div className="bg-white rounded-xl border border-border shadow-2xs overflow-hidden flex flex-col">
+        <div className="bg-white rounded-xl border border-border/80 shadow-card overflow-hidden flex flex-col">
           <div className="p-4 sm:p-5 border-b border-border flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Users className="w-4 h-4 text-brand-500" />
+              <span className="grid place-items-center w-7 h-7 rounded-md ring-1 ring-inset bg-accent-50 text-accent-700 ring-accent-100"><Users className="w-4 h-4" /></span>
               <h2 className="text-sm font-bold text-foreground">Recent Registrations</h2>
             </div>
             <Link
@@ -442,10 +450,10 @@ export default function AdminDashboardPage() {
         </div>
 
         {/* Published Tests Status */}
-        <div className="bg-white rounded-xl border border-border shadow-2xs overflow-hidden flex flex-col">
+        <div className="bg-white rounded-xl border border-border/80 shadow-card overflow-hidden flex flex-col">
           <div className="p-4 sm:p-5 border-b border-border flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <FileText className="w-4 h-4 text-brand-500" />
+              <span className="grid place-items-center w-7 h-7 rounded-md ring-1 ring-inset bg-success-50 text-success-700 ring-success-100"><FileText className="w-4 h-4" /></span>
               <h2 className="text-sm font-bold text-foreground">Mock Test Catalogue</h2>
             </div>
             <Link

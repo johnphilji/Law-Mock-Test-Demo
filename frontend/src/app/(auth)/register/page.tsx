@@ -169,7 +169,7 @@ export default function RegisterPage() {
 
   if (success) {
     return (
-      <div className="min-h-screen flex items-center justify-center p-6 bg-muted">
+      <div className="app-shell app-canvas min-h-screen flex items-center justify-center p-6">
         <div className="w-full max-w-[420px] bg-white border border-border rounded-lg p-8 shadow-sm text-center">
           <div className="w-12 h-12 bg-success-100 rounded-full flex items-center justify-center mx-auto mb-4">
             <svg className="w-6 h-6 text-success-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -198,9 +198,9 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="min-h-screen flex">
+    <div className="app-shell min-h-screen flex">
       {/* Left panel — Branding */}
-      <div className="hidden lg:flex lg:w-[480px] xl:w-[540px] bg-brand-900 text-white flex-col justify-between p-10">
+      <div className="hero-navy overflow-hidden hidden lg:flex lg:w-[480px] xl:w-[540px] text-white flex-col justify-between p-10">
         <div>
           <div className="flex items-center gap-3 mb-16">
             <BrandMark size={36} tone="gold" />

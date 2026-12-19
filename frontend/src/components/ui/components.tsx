@@ -21,7 +21,7 @@ const badgeVariants: Record<string, string> = {
   info: "bg-brand-50 text-brand-600",
   outline: "border border-border text-muted-foreground bg-transparent",
   // Status-specific
-  draft: "bg-gray-100 text-gray-600",
+  draft: "bg-slate-100 text-slate-600",
   published: "bg-success-100 text-success-700",
   archived: "bg-gray-200 text-gray-500",
   active: "bg-success-100 text-success-700",
@@ -50,7 +50,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded px-2 py-0.5 text-xs font-medium",
+        "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ring-1 ring-inset ring-black/5",
         badgeVariants[variant] ?? badgeVariants.default,
         className,
       )}
@@ -83,7 +83,7 @@ export function Card({
   return (
     <div
       className={cn(
-        "bg-white border border-border rounded-md shadow-sm",
+        "bg-white border border-border/80 rounded-xl shadow-card",
         paddings[padding],
         className,
       )}
@@ -133,9 +133,10 @@ export function StatCard({
   className?: string;
 }) {
   return (
-    <Card className={cn("", className)}>
-      <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">{label}</p>
-      <p className="mt-1.5 text-2xl font-semibold text-foreground tabular-nums">{value}</p>
+    <Card className={cn("relative overflow-hidden", className)}>
+      <span aria-hidden className="gold-rule absolute inset-x-0 top-0 h-0.5 opacity-70" />
+      <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">{label}</p>
+      <p className="mt-1.5 text-2xl font-bold text-foreground tabular-nums tracking-tight">{value}</p>
       {trend && (
         <p className="mt-1 text-xs text-muted-foreground">{trend}</p>
       )}
@@ -181,7 +182,7 @@ export function Alert({
   return (
     <div
       className={cn(
-        "flex gap-3 rounded-md border p-3",
+        "flex gap-3 rounded-xl border p-3.5",
         alertStyles[variant],
         className,
       )}
@@ -224,7 +225,11 @@ export function EmptyState({
 }) {
   return (
     <div className={cn("flex flex-col items-center justify-center py-12 px-4 text-center", className)}>
-      {icon && <div className="mb-3 text-muted-foreground">{icon}</div>}
+      {icon && (
+        <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-50 to-brand-100 text-brand-600 ring-1 ring-brand-100 [&_svg]:h-6 [&_svg]:w-6">
+          {icon}
+        </div>
+      )}
       <h3 className="text-sm font-semibold text-foreground">{title}</h3>
       {description && (
         <p className="mt-1 text-sm text-muted-foreground max-w-sm">{description}</p>
@@ -242,7 +247,7 @@ export function Skeleton({ className }: { className?: string }) {
   return (
     <div
       className={cn(
-        "rounded bg-muted animate-pulse",
+        "rounded-lg bg-gradient-to-r from-muted via-brand-50 to-muted bg-[length:200%_100%] animate-[shimmer_1.6s_ease-in-out_infinite]",
         className,
       )}
     />
@@ -314,13 +319,13 @@ export function Modal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
       <div
-        className="absolute inset-0 bg-black/40 backdrop-blur-[2px]"
+        className="absolute inset-0 bg-brand-900/50 backdrop-blur-sm"
         onClick={onClose}
         aria-hidden
       />
       <div
         className={cn(
-          "relative w-full mx-4 bg-white rounded-lg shadow-lg border border-border",
+          "relative w-full mx-4 bg-white rounded-2xl shadow-2xl shadow-brand-900/25 ring-1 ring-black/5",
           "animate-[slideUp_0.2s_ease-out]",
           sizes[size],
           className,
@@ -332,7 +337,7 @@ export function Modal({
         {(title || description) && (
           <div className="px-5 pt-5 pb-0">
             {title && (
-              <h2 id="modal-title" className="text-base font-semibold text-foreground">
+              <h2 id="modal-title" className="text-lg font-bold tracking-tight text-foreground">
                 {title}
               </h2>
             )}
@@ -403,10 +408,10 @@ export interface BreadcrumbItem {
 export function Breadcrumbs({ items }: { items: BreadcrumbItem[] }) {
   return (
     <nav aria-label="Breadcrumb" className="mb-4">
-      <ol className="flex items-center gap-1.5 text-sm text-muted-foreground">
+      <ol className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
         {items.map((item, i) => (
           <li key={i} className="flex items-center gap-1.5">
-            {i > 0 && <span className="text-border-strong">/</span>}
+            {i > 0 && <span className="text-border-strong">›</span>}
             {item.href ? (
               <a href={item.href} className="hover:text-foreground transition-colors">
                 {item.label}
@@ -451,15 +456,22 @@ export function Tabs({
           aria-selected={active === tab.id}
           onClick={() => onChange(tab.id)}
           className={cn(
-            "px-4 py-2 text-sm font-medium transition-colors -mb-px border-b-2",
+            "px-4 py-2.5 text-sm font-semibold transition-colors -mb-px border-b-2",
             active === tab.id
-              ? "border-brand-700 text-brand-800"
-              : "border-transparent text-muted-foreground hover:text-foreground hover:border-border",
+              ? "border-accent-500 text-brand-900"
+              : "border-transparent text-muted-foreground hover:text-foreground hover:border-border-strong",
           )}
         >
           {tab.label}
           {tab.count !== undefined && (
-            <span className="ml-1.5 text-xs text-muted-foreground">({tab.count})</span>
+            <span
+              className={cn(
+                "ml-1.5 rounded-full px-1.5 py-px text-[10px] font-semibold tabular-nums",
+                active === tab.id ? "bg-brand-900 text-white" : "bg-muted text-muted-foreground",
+              )}
+            >
+              {tab.count}
+            </span>
           )}
         </button>
       ))}
@@ -554,10 +566,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const toastColors = {
-    success: "bg-success-700 text-white",
-    error: "bg-danger-700 text-white",
-    info: "bg-brand-700 text-white",
-    warning: "bg-warning-600 text-white",
+    success: "border-success-500",
+    error: "border-danger-500",
+    info: "border-brand-500",
+    warning: "border-warning-500",
   };
 
   return (
@@ -569,11 +581,20 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             <div
               key={t.id}
               className={cn(
-                "flex items-center gap-2 px-4 py-3 rounded-md shadow-lg text-sm font-medium",
+                "flex items-center gap-2.5 rounded-xl border-l-4 bg-brand-900 px-4 py-3 text-sm font-medium text-white shadow-xl shadow-brand-900/20",
                 "animate-[slideUp_0.2s_ease-out]",
                 toastColors[t.variant],
               )}
             >
+              {t.variant === "success" ? (
+                <CheckCircle className="h-4 w-4 shrink-0 text-success-300" />
+              ) : t.variant === "error" ? (
+                <AlertCircle className="h-4 w-4 shrink-0 text-danger-300" />
+              ) : t.variant === "warning" ? (
+                <AlertTriangle className="h-4 w-4 shrink-0 text-warning-300" />
+              ) : (
+                <Info className="h-4 w-4 shrink-0 text-brand-300" />
+              )}
               <span className="flex-1">{t.message}</span>
               <button onClick={() => dismiss(t.id)} className="opacity-80 hover:opacity-100">
                 <X className="h-3.5 w-3.5" />
@@ -620,12 +641,12 @@ export function DataTable<T extends { id?: string }>({
     <div className={cn("overflow-x-auto", className)}>
       <table className="w-full text-sm">
         <thead>
-          <tr className="border-b border-border">
+          <tr className="border-b border-border bg-slate-50/80">
             {columns.map((col) => (
               <th
                 key={col.key}
                 className={cn(
-                  "px-3 py-2.5 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider",
+                  "px-3 py-2.5 text-left text-[11px] font-semibold text-muted-foreground uppercase tracking-wider first:pl-4 last:pr-4",
                   col.className,
                 )}
               >
@@ -638,10 +659,10 @@ export function DataTable<T extends { id?: string }>({
           {data.map((row, i) => (
             <tr
               key={keyExtractor ? keyExtractor(row, i) : row.id ?? String(i)}
-              className="hover:bg-muted/50 transition-colors"
+              className="hover:bg-brand-50/50 transition-colors"
             >
               {columns.map((col) => (
-                <td key={col.key} className={cn("px-3 py-2.5", col.className)}>
+                <td key={col.key} className={cn("px-3 py-3 first:pl-4 last:pr-4", col.className)}>
                   {col.render(row)}
                 </td>
               ))}
@@ -685,7 +706,7 @@ export function SearchInput({
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         className={cn(
-          "h-9 w-full rounded-md border border-border bg-white pl-9 pr-3 text-sm",
+          "h-9 w-full rounded-lg border border-border bg-white pl-9 pr-3 text-sm shadow-[0_1px_2px_rgb(16_42_67/0.04)]",
           "placeholder:text-muted-foreground",
           "focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500",
           "transition-colors",

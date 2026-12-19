@@ -81,9 +81,9 @@ function LoginForm() {
   };
 
   return (
-    <div className="min-h-screen flex">
+    <div className="app-shell min-h-screen flex">
       {/* Left panel — Branding */}
-      <div className="hidden lg:flex lg:w-[480px] xl:w-[540px] bg-brand-900 text-white flex-col justify-between p-10">
+      <div className="hero-navy overflow-hidden hidden lg:flex lg:w-[480px] xl:w-[540px] text-white flex-col justify-between p-10">
         <div>
           <div className="flex items-center gap-3 mb-16">
             <BrandMark size={36} tone="gold" />

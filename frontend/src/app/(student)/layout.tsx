@@ -77,9 +77,9 @@ export default function StudentLayout({
   ];
 
   return (
-    <div className="min-h-screen bg-slate-50/60 text-slate-900 flex flex-col font-sans">
+    <div className="app-shell app-canvas min-h-screen text-slate-900 flex flex-col font-sans">
       {/* Sleek Modern Top Navbar */}
-      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/70 shadow-xs transition-all">
+      <header className="sticky top-0 z-40 bg-white/75 backdrop-blur-xl border-b border-slate-200/70 shadow-[0_4px_16px_-10px_rgb(16_42_67/0.18)] transition-all">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             
@@ -98,11 +98,11 @@ export default function StudentLayout({
                       href={item.href}
                       className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold tracking-wide transition-all ${
                         isActive
-                          ? "bg-white text-brand-800 shadow-xs shadow-slate-200/80 font-bold"
+                          ? "bg-gradient-to-b from-brand-700 to-brand-800 text-white shadow-[0_4px_10px_-4px_rgb(16_42_67/0.55)] font-bold"
                           : "text-slate-600 hover:text-slate-900 hover:bg-white/60"
                       }`}
                     >
-                      <Icon className={`w-3.5 h-3.5 ${isActive ? "text-brand-700" : "text-slate-400"}`} />
+                      <Icon className={`w-3.5 h-3.5 ${isActive ? "text-accent-300" : "text-slate-400"}`} />
                       {item.label}
                     </Link>
                   );
@@ -128,7 +128,7 @@ export default function StudentLayout({
                   onClick={() => setUserMenuOpen(!userMenuOpen)}
                   className="flex items-center gap-2.5 p-1 pl-1.5 sm:pr-2.5 rounded-xl hover:bg-slate-100/80 border border-slate-200/80 transition group"
                 >
-                  <div className="w-7 h-7 rounded-lg bg-gradient-to-tr from-brand-700 to-brand-700 text-white flex items-center justify-center font-bold text-xs shadow-xs">
+                  <div className="w-7 h-7 rounded-lg bg-gradient-to-tr from-brand-800 to-brand-600 text-white ring-2 ring-accent-400/40 flex items-center justify-center font-bold text-xs shadow-xs">
                     {currentUser?.name ? currentUser.name.charAt(0).toUpperCase() : <User className="w-3.5 h-3.5" />}
                   </div>
                   <div className="hidden sm:flex flex-col text-left leading-none">

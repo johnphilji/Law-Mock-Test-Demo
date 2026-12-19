@@ -161,15 +161,15 @@ function NavItemComponent({ item, collapsed }: { item: NavItem; collapsed: boole
         <button
           onClick={() => setOpen((v) => !v)}
           className={cn(
-            "flex items-center gap-2.5 w-full px-3 py-2 rounded text-sm transition-colors",
+            "flex items-center gap-2.5 w-full px-3 py-2 rounded-lg text-sm transition-colors",
             isActive
-              ? "text-sidebar-text-active bg-sidebar-hover"
+              ? "text-white bg-white/[0.06]"
               : "text-sidebar-text hover:text-sidebar-text-active hover:bg-sidebar-hover",
             collapsed && "justify-center px-2",
           )}
           title={collapsed ? item.label : undefined}
         >
-          <span className="shrink-0">{item.icon}</span>
+          <span className={cn("shrink-0", isActive && "text-accent-400")}>{item.icon}</span>
           {!collapsed && (
             <>
               <span className="flex-1 text-left">{item.label}</span>
@@ -187,9 +187,9 @@ function NavItemComponent({ item, collapsed }: { item: NavItem; collapsed: boole
                   href={child.href}
                   onClick={closeMobile}
                   className={cn(
-                    "block px-2.5 py-1.5 rounded text-[13px] transition-colors",
+                    "relative block px-2.5 py-1.5 rounded-md text-[13px] transition-colors",
                     childActive
-                      ? "text-sidebar-text-active bg-sidebar-hover font-medium"
+                      ? "text-white bg-white/[0.08] font-medium before:absolute before:-left-[13px] before:top-1.5 before:bottom-1.5 before:w-0.5 before:rounded-full before:bg-accent-400"
                       : "text-brand-300 hover:text-sidebar-text-active hover:bg-sidebar-hover",
                   )}
                 >
@@ -208,15 +208,15 @@ function NavItemComponent({ item, collapsed }: { item: NavItem; collapsed: boole
       href={item.href!}
       onClick={closeMobile}
       className={cn(
-        "flex items-center gap-2.5 px-3 py-2 rounded text-sm transition-colors",
+        "relative flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm transition-colors",
         isActive
-          ? "text-sidebar-text-active bg-sidebar-hover font-medium"
+          ? "text-white bg-gradient-to-r from-white/[0.12] to-white/[0.03] font-medium shadow-[inset_0_0_0_1px_rgb(255_255_255/0.06)] before:absolute before:left-0 before:top-2 before:bottom-2 before:w-[3px] before:rounded-r-full before:bg-accent-400"
           : "text-sidebar-text hover:text-sidebar-text-active hover:bg-sidebar-hover",
         collapsed && "justify-center px-2",
       )}
       title={collapsed ? item.label : undefined}
     >
-      <span className="shrink-0">{item.icon}</span>
+      <span className={cn("shrink-0", isActive && "text-accent-400")}>{item.icon}</span>
       {!collapsed && <span>{item.label}</span>}
     </Link>
   );
@@ -265,8 +265,8 @@ export function AdminSidebar() {
         <BrandMark size={32} tone="gold" />
         {!collapsed && (
           <div className="min-w-0">
-            <p className="text-sm font-semibold text-white truncate">Panther Law Prep</p>
-            <p className="text-[11px] text-brand-400">Admin Portal</p>
+            <p className="text-sm font-bold tracking-tight text-white truncate">Panther Law Prep</p>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-accent-400/90">Admin Portal</p>
           </div>
         )}
       </div>
@@ -276,7 +276,7 @@ export function AdminSidebar() {
         {navSections.map((section, i) => (
           <div key={i}>
             {section.title && !collapsed && (
-              <p className="px-3 mb-1.5 text-[10px] font-semibold text-brand-500 uppercase tracking-wider">
+              <p className="px-3 mb-1.5 text-[10px] font-semibold text-brand-400/80 uppercase tracking-[0.12em]">
                 {section.title}
               </p>
             )}
@@ -299,8 +299,8 @@ export function AdminSidebar() {
       )}>
         {!collapsed ? (
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-full bg-brand-700 flex items-center justify-center shrink-0">
-              <span className="text-xs font-medium text-white">{initials}</span>
+            <div className="w-8 h-8 rounded-full bg-gradient-to-br from-accent-400 to-accent-600 ring-2 ring-white/10 flex items-center justify-center shrink-0">
+              <span className="text-xs font-bold text-brand-900">{initials}</span>
             </div>
             <div className="min-w-0 flex-1">
               <p className="text-sm font-medium text-white truncate">{displayName}</p>
@@ -344,7 +344,7 @@ export function AdminSidebar() {
       {/* Mobile overlay */}
       {mobileOpen && (
         <div
-          className="fixed inset-0 z-40 bg-black/50 lg:hidden"
+          className="fixed inset-0 z-40 bg-brand-900/50 backdrop-blur-sm lg:hidden"
           onClick={closeMobile}
           aria-hidden
         />
@@ -353,7 +353,7 @@ export function AdminSidebar() {
       {/* Mobile sidebar (drawer) */}
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-50 w-[260px] bg-sidebar-bg lg:hidden",
+          "fixed inset-y-0 left-0 z-50 w-[260px] bg-sidebar-bg bg-gradient-to-b from-[#0c2236] via-sidebar-bg to-[#0a1d2e] lg:hidden",
           "transform transition-transform duration-200 ease-out",
           mobileOpen ? "translate-x-0" : "-translate-x-full",
         )}
@@ -369,7 +369,7 @@ export function AdminSidebar() {
       {/* Desktop sidebar */}
       <aside
         className={cn(
-          "hidden lg:block fixed inset-y-0 left-0 z-30 bg-sidebar-bg border-r border-brand-700/20",
+          "hidden lg:block fixed inset-y-0 left-0 z-30 bg-sidebar-bg bg-gradient-to-b from-[#0c2236] via-sidebar-bg to-[#0a1d2e] border-r border-black/20 shadow-[4px_0_24px_-12px_rgb(16_42_67/0.5)]",
           "transition-[width] duration-200 ease-out",
           collapsed ? "w-[60px]" : "w-[240px]",
         )}
@@ -388,7 +388,7 @@ export function AdminMobileHeader() {
   const { toggleMobileOpen } = useSidebar();
 
   return (
-    <header className="lg:hidden fixed top-0 left-0 right-0 z-30 bg-white border-b border-border h-14 flex items-center px-4 gap-3">
+    <header className="lg:hidden fixed top-0 left-0 right-0 z-30 bg-white/85 backdrop-blur-md border-b border-border/80 h-14 flex items-center px-4 gap-3">
       <button onClick={toggleMobileOpen} className="text-foreground" aria-label="Open menu">
         <Menu className="w-5 h-5" />
       </button>

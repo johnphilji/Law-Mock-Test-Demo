@@ -32,7 +32,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
           id={id}
           type={type}
           className={cn(
-            "flex h-9 w-full rounded-md border bg-white px-3 py-2 text-sm",
+            "flex h-10 w-full rounded-lg border bg-white px-3 py-2 text-sm shadow-[0_1px_2px_rgb(16_42_67/0.04)] transition-[border-color,box-shadow]",
             "placeholder:text-muted-foreground",
             "focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500",
             "disabled:cursor-not-allowed disabled:opacity-50 disabled:bg-muted",
@@ -210,7 +210,7 @@ const Select = forwardRef<HTMLSelectElement, SelectProps>(
           ref={ref}
           id={id}
           className={cn(
-            "flex h-9 w-full rounded-md border bg-white px-3 py-2 text-sm",
+            "flex h-10 w-full rounded-lg border bg-white px-3 py-2 text-sm shadow-[0_1px_2px_rgb(16_42_67/0.04)] transition-[border-color,box-shadow]",
             "focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500",
             "disabled:cursor-not-allowed disabled:opacity-50 disabled:bg-muted",
             "transition-colors duration-150 appearance-none",

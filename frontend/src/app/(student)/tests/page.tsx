@@ -96,7 +96,7 @@ export default function StudentTestsCatalog() {
             </Link>
           </div>
         ) : (
-          <div className="flex flex-col gap-3 rounded-xl border border-brand-200 bg-brand-900 px-5 py-4 text-white sm:flex-row sm:items-center sm:justify-between">
+          <div className="hero-navy overflow-hidden flex flex-col gap-3 rounded-xl px-5 py-4 text-white sm:flex-row sm:items-center sm:justify-between shadow-[0_14px_30px_-20px_rgb(16_42_67/0.7)]">
             <div className="flex items-start gap-3">
               <Sparkles className="mt-0.5 h-5 w-5 shrink-0 text-accent-400" />
               <div>
@@ -114,7 +114,7 @@ export default function StudentTestsCatalog() {
         ))}
 
       {/* Filters */}
-      <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 rounded-xl border border-slate-200/80 bg-white shadow-card p-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex gap-1 overflow-x-auto">
           {TYPES.map((t) => (
             <button
@@ -179,7 +179,7 @@ export default function StudentTestsCatalog() {
           {tests.map((t) => {
             const Icon = typeIcon[t.type] ?? FileText;
             return (
-              <article key={t.id} className="group flex flex-col rounded-2xl border border-slate-200 bg-white shadow-xs transition hover:border-brand-300 hover:shadow-md">
+              <article key={t.id} className="lift group flex flex-col rounded-2xl border border-slate-200/80 bg-white shadow-card transition hover:border-brand-300 hover:shadow-md">
                 <div className="flex-1 p-5">
                   <div className="flex items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 rounded-md bg-brand-50 px-2 py-1 text-[11px] font-semibold uppercase tracking-wide text-brand-700">

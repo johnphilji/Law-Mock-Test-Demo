@@ -100,7 +100,7 @@ export default function StudentDashboard() {
       )}
 
       {/* Hero */}
-      <section className="relative overflow-hidden rounded-2xl bg-brand-900 px-6 py-7 text-white sm:px-8">
+      <section className="hero-navy relative overflow-hidden rounded-2xl px-6 py-7 text-white sm:px-8 shadow-[0_20px_40px_-24px_rgb(16_42_67/0.7)] animate-in-up">
         <div aria-hidden className="pointer-events-none absolute -right-16 -top-24 h-72 w-72 rounded-full bg-brand-700/40 blur-2xl" />
         <div aria-hidden className="pointer-events-none absolute -bottom-28 right-40 h-60 w-60 rounded-full bg-accent-500/10 blur-2xl" />
         <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
@@ -186,7 +186,7 @@ export default function StudentDashboard() {
 
       <div className="grid gap-6 lg:grid-cols-5">
         {/* Recent results */}
-        <section className="rounded-2xl border border-slate-200 bg-white lg:col-span-3">
+        <section className="rounded-2xl border border-slate-200/80 bg-white shadow-card lg:col-span-3">
           <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
             <div>
               <h2 className="text-sm font-semibold text-slate-900">Recent results</h2>
@@ -243,7 +243,7 @@ export default function StudentDashboard() {
         </section>
 
         {/* Up next */}
-        <section className="rounded-2xl border border-slate-200 bg-white lg:col-span-2">
+        <section className="rounded-2xl border border-slate-200/80 bg-white shadow-card lg:col-span-2">
           <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
             <div>
               <h2 className="text-sm font-semibold text-slate-900">Up next</h2>
@@ -289,7 +289,7 @@ export default function StudentDashboard() {
 
 function Stat({ icon: Icon, label, value, hint }: { icon: typeof Award; label: string; value: string; hint: string }) {
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-4">
+    <div className="lift rounded-xl border border-slate-200/80 bg-white shadow-card p-4">
       <div className="flex items-center justify-between">
         <p className="text-xs font-medium uppercase tracking-wide text-slate-500">{label}</p>
         <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-50 text-brand-700">

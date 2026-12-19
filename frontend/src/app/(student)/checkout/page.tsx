@@ -190,8 +190,8 @@ export default function PlanAndBillingPage() {
 
       <div className="grid items-start gap-6 lg:grid-cols-5">
         {/* Plan card */}
-        <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm lg:col-span-3">
-          <div className="bg-brand-900 px-6 py-6 text-white">
+        <section className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-card lg:col-span-3">
+          <div className="hero-navy px-6 py-6 text-white">
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent-400">Full access pass</p>
             <div className="mt-2 flex items-end gap-2">
               <span className="text-4xl font-bold tracking-tight">{inr(plan.pricePaise)}</span>
@@ -218,7 +218,7 @@ export default function PlanAndBillingPage() {
 
         {/* Status + pay */}
         <aside className="space-y-4 lg:col-span-2">
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+          <div className="rounded-2xl border border-slate-200/80 bg-white shadow-card p-6 shadow-sm">
             <h2 className="text-sm font-semibold text-slate-900">Your access</h2>
             {active ? (
               <div className="mt-3 space-y-3">
@@ -283,7 +283,7 @@ export default function PlanAndBillingPage() {
             </p>
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+          <div className="rounded-2xl border border-slate-200/80 bg-white shadow-card p-6 shadow-sm">
             <h2 className="text-sm font-semibold text-slate-900">Payment history</h2>
             {billing.payments.length === 0 ? (
               <p className="mt-3 text-sm text-slate-500">No payments yet.</p>

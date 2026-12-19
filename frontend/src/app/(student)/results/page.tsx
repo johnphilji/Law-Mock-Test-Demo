@@ -133,7 +133,7 @@ function AttemptList() {
           </Link>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+        <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-card">
           <div className="hidden grid-cols-12 gap-4 border-b border-slate-100 bg-slate-50 px-5 py-2.5 text-[11px] font-semibold uppercase tracking-wide text-slate-500 md:grid">
             <span className="col-span-5">Test</span>
             <span className="col-span-2 text-right">Score</span>
@@ -216,7 +216,7 @@ function Scorecard({ attemptId }: { attemptId: string }) {
 
   if (error) {
     return (
-      <div className="mx-auto max-w-lg rounded-2xl border border-slate-200 bg-white p-10 text-center">
+      <div className="mx-auto max-w-lg rounded-2xl border border-slate-200/80 bg-white shadow-card p-10 text-center">
         <AlertCircle className="mx-auto mb-3 h-8 w-8 text-warning-600" />
         <h2 className="text-base font-semibold text-slate-900">Scorecard unavailable</h2>
         <p className="mt-1 text-sm text-slate-500">{error}</p>
@@ -274,9 +274,9 @@ function Scorecard({ attemptId }: { attemptId: string }) {
       </div>
 
       {/* Headline */}
-      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+      <section className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-card">
         <div className="grid md:grid-cols-[280px_1fr]">
-          <div className="flex flex-col items-center justify-center bg-brand-900 px-6 py-8 text-white">
+          <div className="hero-navy flex flex-col items-center justify-center px-6 py-8 text-white">
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent-400">Your score</p>
             <p className="mt-2 text-5xl font-bold tabular-nums tracking-tight">{num(result.score)}</p>
             <p className="mt-1 text-sm text-brand-200">out of {num(result.totalMarks)} marks</p>
@@ -355,7 +355,7 @@ function Scorecard({ attemptId }: { attemptId: string }) {
               )}
             </div>
           )}
-          <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
+          <div className="overflow-x-auto rounded-2xl border border-slate-200/80 bg-white shadow-card">
             <table className="w-full text-sm">
               <thead className="border-b border-slate-100 bg-slate-50 text-left text-[11px] uppercase tracking-wide text-slate-500">
                 <tr>
@@ -444,7 +444,7 @@ function Scorecard({ attemptId }: { attemptId: string }) {
           {shown.length === 0 && <p className="rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">No questions match this filter.</p>}
 
           {shown.map((q) => (
-            <article key={q.questionId} className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
+            <article key={q.questionId} className="rounded-2xl border border-slate-200/80 bg-white shadow-card p-5 sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <span className="rounded-md bg-brand-900 px-2 py-0.5 text-xs font-semibold text-white">Q{q.order}</span>

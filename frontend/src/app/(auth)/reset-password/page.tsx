@@ -161,7 +161,7 @@ function ResetPasswordForm() {
 
 export default function ResetPasswordPage() {
   return (
-    <div className="min-h-screen flex items-center justify-center p-6 bg-muted">
+    <div className="app-shell app-canvas min-h-screen flex items-center justify-center p-6">
       <div className="w-full max-w-[420px]">
         <div className="flex items-center gap-2.5 mb-8 justify-center">
           <BrandMark size={32} tone="navy" />

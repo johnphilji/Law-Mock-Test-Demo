@@ -67,7 +67,7 @@ function AdminLoginForm() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-brand-900 p-6">
+    <div className="hero-navy app-shell min-h-screen flex items-center justify-center p-6">
       <div className="w-full max-w-[400px]">
         <div className="text-center mb-8">
           <div className="flex items-center gap-2.5 justify-center mb-3">
