@@ -197,7 +197,12 @@ export default function Home() {
         <footer>
           <BrandMark size={44} tone="navy" className="mx-auto mb-3" />
           <div>Panther Law Prep is an independent mock-test resource and is not affiliated with the Bar Council of India. © {new Date().getFullYear()}.</div>
-          <div style={{ marginTop: 8, fontSize: 12 }}><a href="/admin/login" style={{ color: "inherit", opacity: 0.6 }}>Staff sign-in</a></div>
+          <div style={{ marginTop: 8, fontSize: 12, display: "flex", gap: 16, justifyContent: "center" }}>
+            <a href="/privacy" style={{ color: "inherit", opacity: 0.75 }}>Privacy Policy</a>
+            <a href="/terms" style={{ color: "inherit", opacity: 0.75 }}>Terms of Service</a>
+            <a href="mailto:support@pantherlawprep.com" style={{ color: "inherit", opacity: 0.75 }}>Contact</a>
+            <a href="/admin/login" style={{ color: "inherit", opacity: 0.6 }}>Staff sign-in</a>
+          </div>
         </footer>
       </div>
     </div>

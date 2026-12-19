@@ -342,7 +342,18 @@ export default function RegisterPage() {
               <div className="pt-1">
                 <Checkbox
                   id="reg-terms"
-                  label="I agree to the Terms of Service and Privacy Policy"
+                  label={
+                    <>
+                      I agree to the{" "}
+                      <Link href="/terms" target="_blank" className="font-semibold text-brand-700 hover:underline">
+                        Terms of Service
+                      </Link>{" "}
+                      and{" "}
+                      <Link href="/privacy" target="_blank" className="font-semibold text-brand-700 hover:underline">
+                        Privacy Policy
+                      </Link>
+                    </>
+                  }
                   checked={formData.agreeTerms}
                   onChange={(e) => updateField("agreeTerms", e.target.checked)}
                   error={fieldErrors.agreeTerms}

@@ -256,6 +256,8 @@ export default function StudentLayout({
           <p>© {new Date().getFullYear()} Panther Law Prep. An independent mock-test resource, not affiliated with the Bar Council of India.</p>
           <div className="flex gap-4">
             <Link href="/account" className="hover:text-slate-700">Account</Link>
+            <Link href="/privacy" className="hover:text-slate-700">Privacy</Link>
+            <Link href="/terms" className="hover:text-slate-700">Terms</Link>
             <a href="mailto:support@pantherlawprep.com" className="hover:text-slate-700">Contact support</a>
           </div>
         </div>
