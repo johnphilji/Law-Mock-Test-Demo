@@ -1,78 +1,45 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentSession } from "@/lib/session";
 import { prisma } from "@/lib/db/client";
-import { supabase } from "@/lib/supabase";
+import { verifyEmailCode } from "@/lib/auth/email";
+import { rateLimitOr429 } from "@/lib/rateLimit/guard";
+import { RATE_LIMITS } from "@/lib/rateLimit";
+import { getClientIp } from "@/lib/request";
 import logger from "@/lib/logger";
 
 /**
  * POST /api/auth/otp/verify-email
- * Verifies the 6-digit OTP using Supabase Auth and marks isEmailVerified: true in Prisma.
+ * Verifies the 6-digit code and marks the matching user's email as verified.
  */
 export async function POST(req: NextRequest) {
   try {
+    const limited = await rateLimitOr429(getClientIp(req), RATE_LIMITS.verifyOtp);
+    if (limited) return limited;
+
     const body = await req.json().catch(() => ({}));
-    const { code } = body;
     let email = body.email ? String(body.email).toLowerCase().trim() : "";
-
-    const session = await getCurrentSession();
-    if (!email && session) {
-      email = session.email;
+    if (!email) {
+      const session = await getCurrentSession();
+      if (session) email = session.email;
     }
-
     if (!email) {
       return NextResponse.json({ error: "Email address is required." }, { status: 400 });
     }
 
-    const token = String(code || "").trim();
-    if (!token || !/^\d{6}$/.test(token)) {
-      return NextResponse.json({ error: "Please enter a valid 6-digit verification code." }, { status: 400 });
+    const result = await verifyEmailCode(email, "email", String(body.code ?? "").trim());
+    if (!result.success) {
+      return NextResponse.json({ error: result.error }, { status: 400 });
     }
 
-    // Try verifying as 'signup' first (for newly created accounts)
-    let { data, error: verifyError } = await supabase.auth.verifyOtp({
-      email,
-      token,
-      type: "signup",
-    });
-
-    // If 'signup' fails, try 'email' (for existing accounts / magic link / signin)
-    if (verifyError) {
-      const retry = await supabase.auth.verifyOtp({
-        email,
-        token,
-        type: "email",
-      });
-
-      if (!retry.error) {
-        verifyError = null;
-        data = retry.data;
-      }
-    }
-
-    if (verifyError) {
-      logger.warn({ email, error: verifyError.message }, "Supabase OTP verification failed");
-      return NextResponse.json({ error: verifyError.message || "Token has expired or is invalid." }, { status: 400 });
-    }
-
-    // Mark user as verified in Prisma database
-    const user = await prisma.user.findUnique({
-      where: { email },
-    });
-
+    const user = await prisma.user.findUnique({ where: { email } });
     if (user) {
-      await prisma.user.update({
-        where: { id: user.id },
-        data: { isEmailVerified: true },
-      });
-      logger.info({ userId: user.id, email }, "User email marked as verified in database");
+      await prisma.user.update({ where: { id: user.id }, data: { isEmailVerified: true } });
+      logger.info({ userId: user.id }, "User email marked as verified");
     }
 
-    return NextResponse.json({
-      success: true,
-      message: "Email verified successfully.",
-    });
-  } catch (error: any) {
-    logger.error({ error: error.message }, "Error verifying email OTP");
+    return NextResponse.json({ success: true, message: "Email verified successfully." });
+  } catch (error: unknown) {
+    logger.error({ error: error instanceof Error ? error.message : String(error) }, "Error verifying email OTP");
     return NextResponse.json({ error: "Verification failed. Please try again." }, { status: 500 });
   }
 }

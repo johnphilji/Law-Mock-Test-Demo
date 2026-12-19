@@ -189,10 +189,16 @@ export async function POST(
 
     // Map existing answers if resuming
     const savedAnswers: Record<string, string> = {};
+    const savedMarked: string[] = [];
+    const visited: string[] = [];
     if (attempt.answers) {
       for (const ans of attempt.answers) {
+        visited.push(ans.questionId);
         if (ans.selectedOptionKey) {
           savedAnswers[ans.questionId] = ans.selectedOptionKey;
+        }
+        if (ans.isMarkedForReview) {
+          savedMarked.push(ans.questionId);
         }
       }
     }
@@ -208,6 +214,8 @@ export async function POST(
       remainingSeconds,
       questions: sanitizedQuestions,
       savedAnswers,
+      savedMarked,
+      visited,
       candidateName: user.name,
     });
   } catch (error) {

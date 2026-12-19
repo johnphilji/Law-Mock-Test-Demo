@@ -47,9 +47,25 @@ export interface ExamEngineProps {
   questions: CbtQuestion[];
   initialAnswers?: Record<string, string>;
   candidateName?: string;
+  /** Question ids the candidate had marked for review (restored on resume). */
+  initialMarked?: string[];
+  /** Question ids the candidate had already opened (restored on resume). */
+  initialVisited?: string[];
 }
 
-export default function ExamEngine({
+export default function ExamEngine(props: ExamEngineProps) {
+  // Guarding here (not inside the engine) keeps every hook in the engine unconditional.
+  if (props.questions.length === 0) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-slate-50 text-slate-600">
+        This paper has no questions yet.
+      </div>
+    );
+  }
+  return <ExamEngineInner {...props} />;
+}
+
+function ExamEngineInner({
   attemptId = "demo-attempt",
   testTitle = "AIBE MOCK TEST 2026",
   examName = "AIBE",
@@ -57,15 +73,24 @@ export default function ExamEngine({
   questions,
   initialAnswers = {},
   candidateName = "Candidate",
+  initialMarked = [],
+  initialVisited = [],
 }: ExamEngineProps) {
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [activeSubject, setActiveSubject] = useState(questions[0]?.subject || "General");
   const [answers, setAnswers] = useState<Record<string, string>>(initialAnswers);
   const [statuses, setStatuses] = useState<Record<string, CbtQuestionStatus>>(() => {
     const init: Record<string, CbtQuestionStatus> = {};
+    const marked = new Set(initialMarked);
+    const visited = new Set(initialVisited);
     for (const q of questions) {
-      if (initialAnswers[q.id]) {
+      const answered = Boolean(initialAnswers[q.id]);
+      if (marked.has(q.id)) {
+        init[q.id] = answered ? "answered_marked" : "marked";
+      } else if (answered) {
         init[q.id] = "answered";
+      } else if (visited.has(q.id)) {
+        init[q.id] = "not_answered";
       }
     }
     if (questions[0] && !init[questions[0].id]) {
@@ -98,18 +123,23 @@ export default function ExamEngine({
   const [objections, setObjections] = useState<Record<string, ObjectionRecord>>({});
 
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const [objectionSending, setObjectionSending] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const submitExamRef = useRef<() => void>(() => {});
 
   // Function to persist answers to PostgreSQL
-  const persistAnswer = async (questionId: string, optionKey: string | null) => {
+  // `undefined` fields are left unchanged on the server.
+  const persistAnswer = async (
+    questionId: string,
+    change: { selectedOptionKey?: string | null; isMarkedForReview?: boolean }
+  ) => {
     if (!attemptId || attemptId === "demo-attempt") return;
     setSaveState("saving");
     try {
       const res = await fetch(`/api/attempts/${attemptId}/answer`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ questionId, selectedOptionKey: optionKey }),
+        body: JSON.stringify({ questionId, ...change }),
       });
       if (res.ok) {
         setSaveState("saved");
@@ -167,9 +197,7 @@ export default function ExamEngine({
     return `${h > 0 ? h + ':' : ''}${m.toString().padStart(2, "0")}:${s.toString().padStart(2, "0")}`;
   };
 
-  const currentQuestion = questions[currentQuestionIndex];
-
-  if (!currentQuestion) return null;
+  const currentQuestion = questions[currentQuestionIndex] ?? questions[0]!;
 
   const handleNavigate = (index: number, currentOverride?: QuestionStatus) => {
     setStatuses((prev) => {
@@ -196,7 +224,7 @@ export default function ExamEngine({
   const handleOptionSelect = (key: string) => {
     if (timeExpired || submitted) return;
     setAnswers(prev => ({ ...prev, [currentQuestion.id]: key }));
-    persistAnswer(currentQuestion.id, key);
+    persistAnswer(currentQuestion.id, { selectedOptionKey: key });
     // Auto-update status to answered when option picked
     setStatuses(prev => {
       const cur = prev[currentQuestion.id];
@@ -251,10 +279,16 @@ export default function ExamEngine({
       setIsSubmitting(false);
     }
   };
-  submitExamRef.current = handleSubmitExam;
+  useEffect(() => {
+    submitExamRef.current = handleSubmitExam;
+  });
 
   const handleSaveAndNext = () => {
     const status: QuestionStatus = answers[currentQuestion.id] ? "answered" : "not_answered";
+    const prevStatus = statuses[currentQuestion.id];
+    if (prevStatus === "marked" || prevStatus === "answered_marked") {
+      persistAnswer(currentQuestion.id, { isMarkedForReview: false });
+    }
     if (currentQuestionIndex < questions.length - 1) {
       handleNavigate(currentQuestionIndex + 1, status);
     } else {
@@ -264,6 +298,7 @@ export default function ExamEngine({
 
   const handleMarkAndNext = () => {
     const status: QuestionStatus = answers[currentQuestion.id] ? "answered_marked" : "marked";
+    persistAnswer(currentQuestion.id, { isMarkedForReview: true });
     if (currentQuestionIndex < questions.length - 1) {
       handleNavigate(currentQuestionIndex + 1, status);
     } else {
@@ -275,7 +310,7 @@ export default function ExamEngine({
     const newAnswers = { ...answers };
     delete newAnswers[currentQuestion.id];
     setAnswers(newAnswers);
-    persistAnswer(currentQuestion.id, null);
+    persistAnswer(currentQuestion.id, { selectedOptionKey: null, isMarkedForReview: false });
     setStatuses((prev) => ({ ...prev, [currentQuestion.id]: "not_answered" }));
   };
 
@@ -313,7 +348,7 @@ export default function ExamEngine({
     }
   };
 
-  const handleSubmitObjection = () => {
+  const handleSubmitObjection = async () => {
     if (objectionText.trim() === "") {
       setObjectionError("Please describe your concern before submitting.");
       return;
@@ -330,6 +365,26 @@ export default function ExamEngine({
       text: objectionText.trim(),
       submittedAt: new Date().toISOString(),
     };
+    if (attemptId && attemptId !== "demo-attempt") {
+      setObjectionSending(true);
+      try {
+        const res = await fetch(`/api/attempts/${attemptId}/objection`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ questionId: currentQuestion.id, text: record.text }),
+        });
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({}));
+          setObjectionError(data.error || "Could not submit your objection. Please try again.");
+          return;
+        }
+      } catch {
+        setObjectionError("Could not submit your objection. Check your connection and try again.");
+        return;
+      } finally {
+        setObjectionSending(false);
+      }
+    }
     setObjections(prev => ({ ...prev, [key]: record }));
     setObjectionSubmitted(true);
     setObjectionError("");
@@ -908,10 +963,10 @@ export default function ExamEngine({
                     <button
                       id="btn-submit-objection"
                       onClick={handleSubmitObjection}
-                      disabled={isOverLimit || objectionText.trim() === ""}
+                      disabled={objectionSending || isOverLimit || objectionText.trim() === ""}
                       className="px-7 py-2.5 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 shadow-[0_4px_12px_rgba(234,88,12,0.3)] transition-all active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed disabled:shadow-none"
                     >
-                      Submit Objection
+                      {objectionSending ? "Submitting…" : "Submit Objection"}
                     </button>
                   </div>
                 </>

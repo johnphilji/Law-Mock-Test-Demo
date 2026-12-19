@@ -2,43 +2,60 @@ import { NextResponse } from "next/server";
 import { verify } from "@node-rs/argon2";
 import prisma from "@/lib/db/client";
 import { LoginSchema } from "@/lib/validation/auth";
+import { normalizePhoneNumber } from "@/lib/auth/phone";
+import { rateLimitOr429 } from "@/lib/rateLimit/guard";
+import { RATE_LIMITS } from "@/lib/rateLimit";
+import { getClientIp } from "@/lib/request";
 import { signSessionToken, setSessionCookie } from "@/lib/session";
 import logger from "@/lib/logger";
 
 export async function POST(req: Request) {
   try {
-    const body = await req.json();
+    const body = await req.json().catch(() => ({}));
+    const identifier = String(body.email ?? body.identifier ?? "").trim();
 
-    // 1. Validate inputs
-    const result = LoginSchema.safeParse(body);
-    if (!result.success) {
+    const limited = await rateLimitOr429(`${getClientIp(req)}:${identifier.toLowerCase()}`, RATE_LIMITS.login);
+    if (limited) return limited;
+
+    // 1. Accept either an email address or a VERIFIED mobile number.
+    const isEmail = identifier.includes("@");
+    const phone = isEmail ? null : normalizePhoneNumber(identifier);
+    const password = String(body.password ?? "");
+
+    if (isEmail) {
+      const result = LoginSchema.safeParse({ email: identifier, password });
+      if (!result.success) {
+        return NextResponse.json({ error: "Invalid email or password format." }, { status: 400 });
+      }
+    } else if (!phone?.valid || !password) {
       return NextResponse.json(
-        { error: "Invalid email or password format." },
+        { error: "Enter a valid email address or 10-digit mobile number." },
         { status: 400 }
       );
     }
 
-    const { email, password } = result.data;
-    const normalizedEmail = email.toLowerCase().trim();
+    const badCredentials = isEmail
+      ? "Invalid email or password."
+      : "Invalid mobile number or password. Mobile sign-in works only after your number is verified in Account Settings.";
 
     // 2. Fetch user from database
-    const user = await prisma.user.findUnique({
-      where: { email: normalizedEmail },
-      select: {
+    const select = {
         id: true,
         name: true,
         email: true,
         passwordHash: true,
         role: true,
         isActive: true,
-      },
-    });
+      } as const;
+    const user = isEmail
+      ? await prisma.user.findUnique({ where: { email: identifier.toLowerCase() }, select })
+      : await prisma.user.findFirst({ where: { phone: phone!.normalized, isPhoneVerified: true }, select });
 
     if (!user) {
       // Delay response slightly to prevent timing attacks
       await new Promise((r) => setTimeout(r, 200));
       return NextResponse.json(
-        { error: "Invalid email or password." },
+        { error: badCredentials },
         { status: 401 }
       );
     }
@@ -65,7 +82,7 @@ export async function POST(req: Request) {
     const isValid = await verify(user.passwordHash, password);
     if (!isValid) {
       return NextResponse.json(
-        { error: "Invalid email or password." },
+        { error: badCredentials },
         { status: 401 }
       );
     }

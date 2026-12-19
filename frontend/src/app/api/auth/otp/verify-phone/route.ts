@@ -4,6 +4,9 @@ import { prisma } from "@/lib/db/client";
 import { normalizePhoneNumber } from "@/lib/auth/phone";
 import { verifyOtp } from "@/lib/auth/otp";
 import logger from "@/lib/logger";
+import { rateLimitOr429 } from "@/lib/rateLimit/guard";
+import { RATE_LIMITS } from "@/lib/rateLimit";
+import { getClientIp } from "@/lib/request";
 
 /**
  * POST /api/auth/otp/verify-phone
@@ -11,6 +14,9 @@ import logger from "@/lib/logger";
  */
 export async function POST(req: NextRequest) {
   try {
+    const limited = await rateLimitOr429(getClientIp(req), RATE_LIMITS.verifyOtp);
+    if (limited) return limited;
+
     const session = await getCurrentSession();
     if (!session) {
       return NextResponse.json({ error: "Authentication required." }, { status: 401 });
@@ -58,8 +64,8 @@ export async function POST(req: NextRequest) {
       success: true,
       message: "Phone number verified successfully.",
     });
-  } catch (error: any) {
-    logger.error({ error: error.message }, "Error verifying phone OTP");
+  } catch (error: unknown) {
+    logger.error({ error: error instanceof Error ? error.message : String(error) }, "Error verifying phone OTP");
     return NextResponse.json({ error: "Failed to verify phone code." }, { status: 500 });
   }
 }

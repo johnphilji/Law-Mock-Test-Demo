@@ -2,8 +2,12 @@ import crypto from "crypto";
 import { prisma } from "@/lib/db/client";
 
 const OTP_EXPIRY_MINUTES = 10;
-const MAX_ATTEMPTS = 5;
+/** Wrong guesses allowed per code before it is burned and a new one must be requested. */
+export const MAX_OTP_ATTEMPTS = 5;
 const RESEND_COOLDOWN_SECONDS = 60;
+
+/** email = email verification, reset = password reset, phone = phone verification. */
+export type OtpPurpose = "email" | "reset" | "phone";
 
 export interface OtpResult {
   success: boolean;
@@ -16,8 +20,7 @@ export interface OtpResult {
  * Generates a cryptographically secure 6-digit numeric OTP.
  */
 export function generateSixDigitOtp(): string {
-  const num = crypto.randomInt(100000, 999999);
-  return num.toString();
+  return crypto.randomInt(100000, 1000000).toString();
 }
 
 /**
@@ -27,28 +30,53 @@ export function hashOtp(otp: string): string {
   return crypto.createHash("sha256").update(otp.trim()).digest("hex");
 }
 
+function keyFor(identifier: string, type: OtpPurpose): string {
+  return `${type}:${identifier.trim().toLowerCase()}`;
+}
+
 /**
- * Issue and persist an OTP for email or phone verification.
- * Enforces resend cooldowns and clears previous unconsumed tokens for the target.
+ * Failed guesses are recorded as rows in verification_tokens under a separate
+ * identifier ("fail:<key>"), so no schema change is needed. They expire with the code.
+ */
+function failKeyFor(tokenKey: string): string {
+  return `fail:${tokenKey}`;
+}
+
+async function recordFailure(tokenKey: string): Promise<number> {
+  const expires = new Date(Date.now() + OTP_EXPIRY_MINUTES * 60 * 1000);
+  await prisma.verificationToken.create({
+    data: { identifier: failKeyFor(tokenKey), token: `fail_${crypto.randomUUID()}`, expires },
+  });
+  return prisma.verificationToken.count({
+    where: { identifier: failKeyFor(tokenKey), expires: { gt: new Date() } },
+  });
+}
+
+async function clearAll(tokenKey: string): Promise<void> {
+  await prisma.verificationToken.deleteMany({
+    where: { identifier: { in: [tokenKey, failKeyFor(tokenKey)] } },
+  });
+}
+
+/**
+ * Issue and persist an OTP for the given identifier and purpose.
+ * Enforces a resend cooldown and replaces any previous code (and its failure count).
  */
 export async function createAndSaveOtp(
   identifier: string,
-  type: "email" | "phone"
+  type: OtpPurpose
 ): Promise<{ success: boolean; otp?: string; error?: string; cooldownRemaining?: number }> {
-  const normalizedIdentifier = identifier.trim().toLowerCase();
-  const tokenKey = `${type}:${normalizedIdentifier}`;
+  const tokenKey = keyFor(identifier, type);
 
-  // Check for active token to enforce resend cooldown
   const existing = await prisma.verificationToken.findFirst({
     where: { identifier: tokenKey },
     orderBy: { expires: "desc" },
   });
 
-  const now = new Date();
   if (existing) {
-    const elapsedSinceCreation = (OTP_EXPIRY_MINUTES * 60 * 1000) - (existing.expires.getTime() - now.getTime());
-    const cooldownRemaining = Math.ceil((RESEND_COOLDOWN_SECONDS * 1000 - elapsedSinceCreation) / 1000);
-    if (cooldownRemaining > 0 && cooldownRemaining <= RESEND_COOLDOWN_SECONDS) {
+    const createdAt = existing.expires.getTime() - OTP_EXPIRY_MINUTES * 60 * 1000;
+    const cooldownRemaining = Math.ceil((createdAt + RESEND_COOLDOWN_SECONDS * 1000 - Date.now()) / 1000);
+    if (cooldownRemaining > 0) {
       return {
         success: false,
         error: `Please wait ${cooldownRemaining} seconds before requesting a new code.`,
@@ -57,21 +85,14 @@ export async function createAndSaveOtp(
     }
   }
 
-  // Delete older tokens for this identifier
-  await prisma.verificationToken.deleteMany({
-    where: { identifier: tokenKey },
-  });
+  await clearAll(tokenKey);
 
   const otp = generateSixDigitOtp();
-  const tokenHash = hashOtp(otp);
-  const expires = new Date(Date.now() + OTP_EXPIRY_MINUTES * 60 * 1000);
-
-  // VerificationToken has unique token column and compound @@id([identifier, token])
   await prisma.verificationToken.create({
     data: {
       identifier: tokenKey,
-      token: tokenHash,
-      expires,
+      token: hashOtp(otp),
+      expires: new Date(Date.now() + OTP_EXPIRY_MINUTES * 60 * 1000),
     },
   });
 
@@ -79,50 +100,66 @@ export async function createAndSaveOtp(
 }
 
 /**
- * Verify a 6-digit OTP against the database record.
- * Deletes token upon successful consumption (one-time use).
+ * Verify a 6-digit OTP. Single use: consumed on success.
+ * After MAX_OTP_ATTEMPTS wrong guesses the code is invalidated.
+ *
+ * `externalCheck` lets a delivery provider that owns the code (Supabase) decide
+ * validity while this function still enforces the attempt cap.
  */
 export async function verifyOtp(
   identifier: string,
-  type: "email" | "phone",
-  candidateOtp: string
+  type: OtpPurpose,
+  candidateOtp: string,
+  options: { externalCheck?: () => Promise<boolean> } = {}
 ): Promise<OtpResult> {
-  const normalizedIdentifier = identifier.trim().toLowerCase();
-  const tokenKey = `${type}:${normalizedIdentifier}`;
-  const candidateHash = hashOtp(candidateOtp);
+  const tokenKey = keyFor(identifier, type);
+  const now = new Date();
 
-  const tokenRecord = await prisma.verificationToken.findFirst({
-    where: {
-      identifier: tokenKey,
-      token: candidateHash,
-    },
+  const failures = await prisma.verificationToken.count({
+    where: { identifier: failKeyFor(tokenKey), expires: { gt: now } },
   });
-
-  if (!tokenRecord) {
+  if (failures >= MAX_OTP_ATTEMPTS) {
+    await prisma.verificationToken.deleteMany({ where: { identifier: tokenKey } });
     return {
       success: false,
-      error: "Invalid verification code. Please check and re-enter.",
+      error: "Too many incorrect attempts. Please request a new code.",
     };
   }
 
-  if (new Date() > tokenRecord.expires) {
-    // Delete expired token
-    await prisma.verificationToken.deleteMany({
+  if (!/^\d{6}$/.test(candidateOtp.trim())) {
+    return { success: false, error: "Please enter a valid 6-digit code." };
+  }
+
+  let valid = false;
+  if (options.externalCheck) {
+    valid = await options.externalCheck();
+  } else {
+    const record = await prisma.verificationToken.findFirst({
       where: { identifier: tokenKey },
     });
+    if (record && record.expires < now) {
+      await clearAll(tokenKey);
+      return { success: false, error: "This code has expired. Please request a new code." };
+    }
+    if (record) {
+      const a = Buffer.from(record.token);
+      const b = Buffer.from(hashOtp(candidateOtp));
+      valid = a.length === b.length && crypto.timingSafeEqual(a, b);
+    }
+  }
+
+  if (!valid) {
+    const count = await recordFailure(tokenKey);
+    const left = MAX_OTP_ATTEMPTS - count;
     return {
       success: false,
-      error: "Verification code has expired. Please request a new code.",
+      error:
+        left > 0
+          ? `Incorrect code. ${left} attempt${left === 1 ? "" : "s"} remaining.`
+          : "Too many incorrect attempts. Please request a new code.",
     };
   }
 
-  // Code is valid: immediately consume the token (single use)
-  await prisma.verificationToken.deleteMany({
-    where: { identifier: tokenKey },
-  });
-
-  return {
-    success: true,
-    message: "Code verified successfully.",
-  };
+  await clearAll(tokenKey);
+  return { success: true, message: "Code verified successfully." };
 }

@@ -4,9 +4,15 @@ import prisma from "@/lib/db/client";
 import { RegisterSchema } from "@/lib/validation/auth";
 import { signSessionToken, setSessionCookie } from "@/lib/session";
 import logger from "@/lib/logger";
+import { rateLimitOr429 } from "@/lib/rateLimit/guard";
+import { RATE_LIMITS } from "@/lib/rateLimit";
+import { getClientIp } from "@/lib/request";
 
 export async function POST(req: Request) {
   try {
+    const limited = await rateLimitOr429(getClientIp(req), RATE_LIMITS.register);
+    if (limited) return limited;
+
     const body = await req.json();
 
     // 1. Server-side schema validation
@@ -54,7 +60,8 @@ export async function POST(req: Request) {
       data: {
         name,
         email: normalizedEmail,
-        phone: phone || null,
+        // Stored in E.164 so it matches numbers verified later via SMS.
+        phone: phone ? `+91${phone}` : null,
         passwordHash,
         role: "STUDENT",
         isEmailVerified: false,

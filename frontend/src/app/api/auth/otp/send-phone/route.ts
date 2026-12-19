@@ -4,6 +4,9 @@ import { prisma } from "@/lib/db/client";
 import { normalizePhoneNumber } from "@/lib/auth/phone";
 import { createAndSaveOtp } from "@/lib/auth/otp";
 import logger from "@/lib/logger";
+import { rateLimitOr429 } from "@/lib/rateLimit/guard";
+import { RATE_LIMITS } from "@/lib/rateLimit";
+import { getClientIp } from "@/lib/request";
 
 /**
  * POST /api/auth/otp/send-phone
@@ -11,6 +14,9 @@ import logger from "@/lib/logger";
  */
 export async function POST(req: NextRequest) {
   try {
+    const limited = await rateLimitOr429(getClientIp(req), RATE_LIMITS.sendOtp);
+    if (limited) return limited;
+
     const session = await getCurrentSession();
     if (!session) {
       return NextResponse.json({ error: "Authentication required to add and verify a phone number." }, { status: 401 });
@@ -76,8 +82,8 @@ export async function POST(req: NextRequest) {
           },
           body: formParams.toString(),
         });
-      } catch (smsErr: any) {
-        logger.error({ error: smsErr.message }, "SMS gateway dispatch error");
+      } catch (smsErr: unknown) {
+        logger.error({ error: (smsErr instanceof Error ? smsErr.message : String(smsErr)) }, "SMS gateway dispatch error");
       }
     } else {
       logger.info({ phone: normalized, devOtp: otpResult.otp }, "[DEV ONLY] Phone OTP issued (Twilio credentials not configured)");
@@ -89,8 +95,8 @@ export async function POST(req: NextRequest) {
       message: `Verification code sent to ${normalized}.`,
       ...(process.env.APP_ENVIRONMENT === "development" ? { devOtp: otpResult.otp } : {}),
     });
-  } catch (error: any) {
-    logger.error({ error: error.message }, "Error sending phone OTP");
+  } catch (error: unknown) {
+    logger.error({ error: error instanceof Error ? error.message : String(error) }, "Error sending phone OTP");
     return NextResponse.json({ error: "Failed to send SMS code. Please try again." }, { status: 500 });
   }
 }

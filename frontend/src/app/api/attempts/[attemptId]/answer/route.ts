@@ -12,6 +12,14 @@ export async function POST(
     const body = await request.json();
     const { questionId, selectedOptionKey, isMarkedForReview } = body;
 
+    if (
+      selectedOptionKey !== undefined &&
+      selectedOptionKey !== null &&
+      (typeof selectedOptionKey !== "string" || selectedOptionKey.length > 2)
+    ) {
+      return NextResponse.json({ error: "Invalid option" }, { status: 400 });
+    }
+
     if (!questionId) {
       return NextResponse.json({ error: "questionId is required" }, { status: 400 });
     }
@@ -59,7 +67,8 @@ export async function POST(
       },
       update: {
         selectedOptionKey: selectedOptionKey !== undefined ? selectedOptionKey : undefined,
-        isMarkedForReview: typeof isMarkedForReview === "boolean" ? isMarkedForReview : false,
+        // Only change the review flag when the client sends it explicitly.
+        isMarkedForReview: typeof isMarkedForReview === "boolean" ? isMarkedForReview : undefined,
         answeredAt: now,
       },
       create: {

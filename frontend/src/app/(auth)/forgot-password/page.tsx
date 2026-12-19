@@ -2,29 +2,82 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { Input, PasswordInput } from "@/components/ui/input";
 import { Alert } from "@/components/ui/components";
 
+type Step = "email" | "reset" | "done";
+
 export default function ForgotPasswordPage() {
+  const router = useRouter();
+  const [step, setStep] = useState<Step>("email");
   const [email, setEmail] = useState("");
+  const [code, setCode] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirm, setConfirm] = useState("");
   const [loading, setLoading] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
-  const [fieldError, setFieldError] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [info, setInfo] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
-  const handleSubmit = async (e: FormEvent) => {
+  const requestCode = async (e?: FormEvent) => {
+    e?.preventDefault();
+    setError(null);
+    setInfo(null);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setFieldErrors({ email: "Enter a valid email address" });
+      return;
+    }
+    setLoading(true);
+    try {
+      const res = await fetch("/api/auth/forgot-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email.trim() }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setError(data.error || "Couldn't send the code. Please try again.");
+        return;
+      }
+      setInfo(data.message);
+      setStep("reset");
+    } catch {
+      setError("Unable to reach the server. Check your connection and try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const resetPassword = async (e: FormEvent) => {
     e.preventDefault();
-    if (!email.trim()) {
-      setFieldError("Email address is required");
-      return;
-    }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      setFieldError("Enter a valid email address");
-      return;
-    }
+    setError(null);
+    const errs: Record<string, string> = {};
+    if (!/^\d{6}$/.test(code.trim())) errs.code = "Enter the 6-digit code from the email";
+    if (password.length < 8) errs.password = "Password must be at least 8 characters";
+    if (password !== confirm) errs.confirm = "Passwords do not match";
+    setFieldErrors(errs);
+    if (Object.keys(errs).length) return;
 
-    // Self-service email delivery is disabled until email provider verification.
-    setFieldError("Self-service reset is temporarily unavailable. Please contact support@pantherlawprep.com.");
+    setLoading(true);
+    try {
+      const res = await fetch("/api/auth/reset-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email.trim(), code: code.trim(), password }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setError(data.error || "Couldn't reset your password. Please try again.");
+        return;
+      }
+      setStep("done");
+    } catch {
+      setError("Unable to reach the server. Check your connection and try again.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -39,52 +92,136 @@ export default function ForgotPasswordPage() {
 
         <div className="bg-white border border-border rounded-lg p-6 sm:p-8 shadow-sm">
           <div className="mb-6">
-            <h2 className="text-xl font-semibold text-foreground">Reset your password</h2>
+            <h2 className="text-xl font-semibold text-foreground">
+              {step === "done" ? "Password updated" : "Reset your password"}
+            </h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              Account recovery and password reset services.
+              {step === "email" && "Enter the email address on your account and we'll send you a 6-digit code."}
+              {step === "reset" && (
+                <>
+                  Enter the code sent to <span className="font-medium text-foreground">{email.trim()}</span> and choose a new password.
+                </>
+              )}
+              {step === "done" && "You can now sign in with your new password."}
             </p>
           </div>
 
-          <div className="mb-6 p-4 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-sm">
-            <p className="font-medium text-amber-900 mb-1">Notice: Password Recovery Pending</p>
-            <p className="text-xs leading-relaxed text-amber-800">
-              Automated self-service password reset via email is currently pending Phase 2 email provider (SMTP/Resend) domain verification.
-            </p>
-            <p className="text-xs mt-2 text-amber-800">
-              If you have lost access to your account, please reach out directly to your institute administrator or email support at{" "}
-              <a href="mailto:support@pantherlawprep.com" className="font-semibold underline">
-                support@pantherlawprep.com
-              </a>.
-            </p>
-          </div>
+          {error && (
+            <Alert variant="error" className="mb-5">
+              {error}
+            </Alert>
+          )}
+          {info && step === "reset" && !error && (
+            <Alert variant="info" className="mb-5">
+              {info}
+            </Alert>
+          )}
 
-          <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-            <Input
-              id="forgot-email"
-              label="Email Address"
-              type="email"
-              placeholder="you@example.com"
-              value={email}
-              onChange={(e) => { setEmail(e.target.value); setFieldError(""); }}
-              error={fieldError}
-              required
-              autoComplete="email"
-              disabled
-            />
+          {step === "email" && (
+            <form onSubmit={requestCode} className="space-y-4" noValidate>
+              <Input
+                id="forgot-email"
+                label="Email Address"
+                type="email"
+                placeholder="you@example.com"
+                value={email}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  setFieldErrors({});
+                }}
+                error={fieldErrors.email}
+                required
+                autoComplete="email"
+                autoFocus
+              />
+              <Button type="submit" className="w-full" size="lg" disabled={loading}>
+                {loading ? "Sending code…" : "Send reset code"}
+              </Button>
+            </form>
+          )}
 
-            <Button type="submit" className="w-full opacity-60 cursor-not-allowed" size="lg" disabled>
-              Send Reset Link (Unavailable)
+          {step === "reset" && (
+            <form onSubmit={resetPassword} className="space-y-4" noValidate>
+              <Input
+                id="reset-code"
+                label="6-digit code"
+                inputMode="numeric"
+                maxLength={6}
+                placeholder="••••••"
+                value={code}
+                onChange={(e) => {
+                  setCode(e.target.value.replace(/\D/g, ""));
+                  setFieldErrors((f) => ({ ...f, code: "" }));
+                }}
+                error={fieldErrors.code}
+                autoComplete="one-time-code"
+                autoFocus
+                className="tracking-[0.5em] text-center font-mono text-lg"
+              />
+              <PasswordInput
+                id="reset-password"
+                label="New password"
+                placeholder="At least 8 characters"
+                value={password}
+                onChange={(e) => {
+                  setPassword(e.target.value);
+                  setFieldErrors((f) => ({ ...f, password: "" }));
+                }}
+                error={fieldErrors.password}
+                autoComplete="new-password"
+              />
+              <PasswordInput
+                id="reset-confirm"
+                label="Confirm new password"
+                placeholder="Re-enter the new password"
+                value={confirm}
+                onChange={(e) => {
+                  setConfirm(e.target.value);
+                  setFieldErrors((f) => ({ ...f, confirm: "" }));
+                }}
+                error={fieldErrors.confirm}
+                autoComplete="new-password"
+              />
+              <Button type="submit" className="w-full" size="lg" disabled={loading}>
+                {loading ? "Updating…" : "Update password"}
+              </Button>
+              <div className="flex justify-between text-sm">
+                <button
+                  type="button"
+                  className="text-brand-700 font-medium hover:text-brand-800"
+                  onClick={() => {
+                    setStep("email");
+                    setCode("");
+                    setError(null);
+                  }}
+                >
+                  Use a different email
+                </button>
+                <button
+                  type="button"
+                  className="text-brand-700 font-medium hover:text-brand-800 disabled:opacity-50"
+                  onClick={() => requestCode()}
+                  disabled={loading}
+                >
+                  Resend code
+                </button>
+              </div>
+            </form>
+          )}
+
+          {step === "done" && (
+            <Button className="w-full" size="lg" onClick={() => router.push("/login")}>
+              Go to Sign In
             </Button>
-          </form>
+          )}
 
-          <div className="mt-6 text-center">
-            <Link
-              href="/login"
-              className="text-sm text-brand-700 font-medium hover:text-brand-800 transition-colors"
-            >
-              Back to Sign In
-            </Link>
-          </div>
+          {step !== "done" && (
+            <div className="mt-6 text-center">
+              <Link href="/login" className="text-sm text-brand-700 font-medium hover:text-brand-800 transition-colors">
+                Back to Sign In
+              </Link>
+            </div>
+          )}
         </div>
       </div>
     </div>

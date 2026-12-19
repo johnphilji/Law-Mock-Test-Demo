@@ -37,6 +37,8 @@ export const SECURITY_SENSITIVE_ENDPOINTS = new Set([
   "auth:login",
   "auth:forgot-password",
   "auth:reset-password",
+  "auth:send-otp",
+  "auth:verify-otp",
   "payment:create-order",
   "payment:verify",
   "admin:any", // All admin endpoints are security-sensitive
@@ -193,14 +195,17 @@ function getLimiter(): RateLimiter {
 
   if (isProduction || isStaging) {
     if (!hasUpstash) {
-      // In production/staging, Redis is mandatory. Fail at startup.
-      throw new Error(
-        "UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN must be set in production/staging. " +
-          "In-memory rate limiting is not safe for multi-instance deployments.",
+      // Upstash is strongly recommended: on serverless each instance has its own
+      // memory, so this fallback only limits per-instance. It is still far better
+      // than no limit, and it keeps login working when Redis isn't configured.
+      rateLimitLogger.error(
+        "UPSTASH_REDIS_REST_URL/TOKEN not set in production/staging — using per-instance in-memory rate limiting.",
       );
+      _limiter = new InMemoryRateLimiter();
+    } else {
+      rateLimitLogger.info("Using Upstash Redis rate limiter");
+      _limiter = new UpstashRateLimiter();
     }
-    rateLimitLogger.info("Using Upstash Redis rate limiter");
-    _limiter = new UpstashRateLimiter();
   } else {
     // Development: in-memory limiter.
     rateLimitLogger.info("Using in-memory rate limiter (development)");
@@ -312,11 +317,25 @@ export const RATE_LIMITS = {
     endpointId: "auth:forgot-password",
   } satisfies RateLimitConfig,
 
-  /** Reset password: 5 per 60 minutes per IP. Security-sensitive. */
+  /** Reset password: 10 per 60 minutes per IP (each code also allows only 5 guesses). */
   resetPassword: {
-    limit: 5,
+    limit: 10,
     windowSeconds: 3600,
     endpointId: "auth:reset-password",
+  } satisfies RateLimitConfig,
+
+  /** Sending an OTP (email or SMS): 5 per 15 minutes per IP. */
+  sendOtp: {
+    limit: 5,
+    windowSeconds: 900,
+    endpointId: "auth:send-otp",
+  } satisfies RateLimitConfig,
+
+  /** Checking an OTP: 20 per 15 minutes per IP (per-code cap is enforced separately). */
+  verifyOtp: {
+    limit: 20,
+    windowSeconds: 900,
+    endpointId: "auth:verify-otp",
   } satisfies RateLimitConfig,
 
   /** Payment order creation: 5 per 10 minutes per user. Security-sensitive. */

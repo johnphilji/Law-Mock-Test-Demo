@@ -33,9 +33,11 @@ function LoginForm() {
 
   const validate = (): boolean => {
     const errors: Record<string, string> = {};
-    if (!email.trim()) errors.email = "Email is required";
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      errors.email = "Enter a valid email address";
+    const id = email.trim();
+    const looksLikePhone = /^(\+?91)?[6-9]\d{9}$/.test(id.replace(/[\s-]/g, ""));
+    if (!id) errors.email = "Email or mobile number is required";
+    else if (!looksLikePhone && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(id)) {
+      errors.email = "Enter a valid email address or 10-digit mobile number";
     }
     if (!password) errors.password = "Password is required";
     setFieldErrors(errors);
@@ -177,7 +179,7 @@ function LoginForm() {
                 id="login-email"
                 label="Email or Mobile Number"
                 type="text"
-                placeholder="you@example.com"
+                placeholder="you@example.com or 98XXXXXXXX"
                 value={email}
                 onChange={(e) => { setEmail(e.target.value); setFieldErrors((f) => ({ ...f, email: "" })); }}
                 error={fieldErrors.email}
