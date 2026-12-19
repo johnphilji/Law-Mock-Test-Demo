@@ -492,7 +492,7 @@ function ExamEngineInner({
       {/* Cinematic Dark Header */}
       <header className="flex justify-between items-center px-4 md:px-6 py-3 bg-slate-900 border-b border-slate-800 shadow-[0_4px_20px_rgba(0,0,0,0.2)] z-30 relative">
         <h1 className="font-extrabold text-base md:text-xl tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-amber-400 to-yellow-200 truncate pr-2">
-          PANTHER LAW PREP <span className="font-medium text-slate-400 text-xs md:text-sm ml-1 md:ml-2 tracking-normal hidden sm:inline">| {testTitle}</span>
+          EDUACHIEVE <span className="font-medium text-slate-400 text-xs md:text-sm ml-1 md:ml-2 tracking-normal hidden sm:inline">| {testTitle}</span>
         </h1>
         <div className="flex gap-2 items-center">
           {/* Font size accessibility controls */}

@@ -6,7 +6,7 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
 const display = Plus_Jakarta_Sans({ subsets: ["latin"], weight: ["500", "600", "700", "800"], variable: "--font-display" });
 
 export const metadata: Metadata = {
-  title: "Panther Law Prep | Prepare. Analyze. Achieve.",
+  title: "EduAchieve | Prepare. Analyze. Achieve.",
   description: "AIBE Mock Test Platform and Online Examination System",
 };
 

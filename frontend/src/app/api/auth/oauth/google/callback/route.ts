@@ -106,7 +106,7 @@ export async function GET(req: NextRequest) {
     if (account && currentSession && account.userId !== currentSession.id) {
       // This provider account already belongs to someone else: never switch users silently.
       const accountUrl = new URL("/account", appUrl);
-      accountUrl.searchParams.set("error", "That account is already linked to a different Panther Law Prep user.");
+      accountUrl.searchParams.set("error", "That account is already linked to a different EduAchieve user.");
       return NextResponse.redirect(accountUrl);
     }
 

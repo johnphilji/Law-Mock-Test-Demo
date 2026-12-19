@@ -1,5 +1,5 @@
 /**
- * Shared TypeScript types for Panther Law Prep.
+ * Shared TypeScript types for EduAchieve.
  *
  * This file re-exports from feature-specific type files and defines
  * cross-cutting types used throughout the application.

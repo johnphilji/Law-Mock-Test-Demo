@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: "Privacy Policy · Panther Law Prep" };
+export const metadata: Metadata = { title: "Privacy Policy · EduAchieve" };
 
 export default function PrivacyPage() {
   return (
@@ -8,7 +8,7 @@ export default function PrivacyPage() {
       <h1>Privacy Policy</h1>
       <p className="text-xs text-slate-400">Last updated: 19 December 2026</p>
       <p>
-        Panther Law Prep (&quot;we&quot;, &quot;us&quot;) runs an online mock-test service for law examinations. This policy
+        EduAchieve (&quot;we&quot;, &quot;us&quot;) runs an online mock-test service for law examinations. This policy
         explains what personal information we collect, why, and the choices you have.
       </p>
 

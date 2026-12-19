@@ -265,7 +265,7 @@ export function AdminSidebar() {
         <BrandMark size={32} tone="gold" />
         {!collapsed && (
           <div className="min-w-0">
-            <p className="text-sm font-bold tracking-tight text-white truncate">Panther Law Prep</p>
+            <p className="text-sm font-bold tracking-tight text-white truncate">EduAchieve</p>
             <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-accent-400/90">Admin Portal</p>
           </div>
         )}

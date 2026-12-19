@@ -28,12 +28,12 @@ function emailHtml(code: string, purpose: EmailCodePurpose): string {
   const heading = purpose === "reset" ? "Reset your password" : "Verify your email address";
   const intro =
     purpose === "reset"
-      ? "Use this code to set a new password for your Panther Law Prep account."
-      : "Use this code to verify your email address on Panther Law Prep.";
+      ? "Use this code to set a new password for your EduAchieve account."
+      : "Use this code to verify your email address on EduAchieve.";
   return `<!doctype html><html><body style="margin:0;background:#f1f5f9;font-family:Arial,Helvetica,sans-serif">
 <table width="100%" cellpadding="0" cellspacing="0" style="padding:32px 0"><tr><td align="center">
 <table width="460" cellpadding="0" cellspacing="0" style="background:#ffffff;border-radius:8px;border:1px solid #e2e8f0">
-<tr><td style="background:#0f2744;color:#ffffff;padding:18px 28px;font-size:16px;font-weight:bold;border-radius:8px 8px 0 0">Panther Law Prep</td></tr>
+<tr><td style="background:#0f2744;color:#ffffff;padding:18px 28px;font-size:16px;font-weight:bold;border-radius:8px 8px 0 0">EduAchieve</td></tr>
 <tr><td style="padding:28px">
 <h1 style="margin:0 0 8px;font-size:20px;color:#0f172a">${heading}</h1>
 <p style="margin:0 0 20px;color:#475569;font-size:14px;line-height:20px">${intro}</p>
@@ -87,16 +87,16 @@ export async function sendEmailCode(
   }
 
   const resend = new Resend(process.env.EMAIL_API_KEY);
-  const fromName = process.env.EMAIL_FROM_NAME || "Panther Law Prep";
+  const fromName = process.env.EMAIL_FROM_NAME || "EduAchieve";
   const { error } = await resend.emails.send({
     from: `${fromName} <${process.env.EMAIL_FROM}>`,
     to: email,
     subject:
       purpose === "reset"
-        ? `${otp.otp} is your Panther Law Prep password reset code`
-        : `${otp.otp} is your Panther Law Prep verification code`,
+        ? `${otp.otp} is your EduAchieve password reset code`
+        : `${otp.otp} is your EduAchieve verification code`,
     html: emailHtml(otp.otp, purpose),
-    text: `Your Panther Law Prep code is ${otp.otp}. It expires in 10 minutes.`,
+    text: `Your EduAchieve code is ${otp.otp}. It expires in 10 minutes.`,
   });
   if (error) {
     emailLogger.error({ error: error.message }, "Resend email send failed");

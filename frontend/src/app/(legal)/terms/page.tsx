@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: "Terms of Service · Panther Law Prep" };
+export const metadata: Metadata = { title: "Terms of Service · EduAchieve" };
 
 export default function TermsPage() {
   return (
@@ -8,12 +8,12 @@ export default function TermsPage() {
       <h1>Terms of Service</h1>
       <p className="text-xs text-slate-400">Last updated: 19 December 2026</p>
       <p>
-        These terms apply when you use Panther Law Prep. By creating an account you agree to them.
+        These terms apply when you use EduAchieve. By creating an account you agree to them.
       </p>
 
       <h2>The service</h2>
       <p>
-        Panther Law Prep provides practice mock tests, sectional tests and drills for law examinations. It is an
+        EduAchieve provides practice mock tests, sectional tests and drills for law examinations. It is an
         independent practice resource and is not affiliated with, or endorsed by, the Bar Council of India or any
         examining body. Practice scores do not predict or guarantee results in any real examination.
       </p>
@@ -45,7 +45,7 @@ export default function TermsPage() {
 
       <h2>Content</h2>
       <p>
-        All questions, explanations and other content belong to Panther Law Prep or its licensors. We work to keep
+        All questions, explanations and other content belong to EduAchieve or its licensors. We work to keep
         questions accurate; if you think an answer is wrong, use the objection option on the question and we will review it.
       </p>
 

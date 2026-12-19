@@ -87,7 +87,7 @@ function LoginForm() {
         <div>
           <div className="flex items-center gap-3 mb-16">
             <BrandMark size={36} tone="gold" />
-            <span className="text-lg font-semibold tracking-tight">Panther Law Prep</span>
+            <span className="text-lg font-semibold tracking-tight">EduAchieve</span>
           </div>
 
           <div className="space-y-6">
@@ -133,7 +133,7 @@ function LoginForm() {
         </div>
 
         <p className="text-xs text-brand-400">
-          © {new Date().getFullYear()} Panther Law Prep. All rights reserved.
+          © {new Date().getFullYear()} EduAchieve. All rights reserved.
         </p>
       </div>
 
@@ -154,7 +154,7 @@ function LoginForm() {
           {/* Mobile branding */}
           <div className="lg:hidden flex items-center gap-2.5 mb-8">
             <BrandMark size={32} tone="navy" />
-            <span className="text-base font-semibold text-brand-900">Panther Law Prep</span>
+            <span className="text-base font-semibold text-brand-900">EduAchieve</span>
           </div>
 
           <div className="bg-white border border-border rounded-lg p-6 sm:p-8 shadow-sm">

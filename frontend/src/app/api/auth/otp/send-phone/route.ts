@@ -79,7 +79,7 @@ export async function POST(req: NextRequest) {
         const formParams = new URLSearchParams({
           To: normalized,
           From: twilioFrom,
-          Body: `Your Panther Law Prep phone verification code is: ${otpResult.otp}. Valid for 10 minutes.`,
+          Body: `Your EduAchieve phone verification code is: ${otpResult.otp}. Valid for 10 minutes.`,
         });
 
         const smsRes = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${twilioSid}/Messages.json`, {

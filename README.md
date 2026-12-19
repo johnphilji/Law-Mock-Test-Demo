@@ -1,4 +1,4 @@
-# PantherPrep — Professional Mock Test & CBT Examination Platform
+# EduAchieve — Professional Mock Test & CBT Examination Platform
 
 A production-grade, full-stack examination and test-series platform designed following authentic **NTA (National Testing Agency)** and **TCS iON CBT (Computer Based Test)** standards. The platform supports multiple mock test enrollments, secure payment gateways (Razorpay, UPI, Stripe), proctored exam simulations, automated server-side evaluation, and a comprehensive Administrative Question Bank & Blueprint Builder.
 

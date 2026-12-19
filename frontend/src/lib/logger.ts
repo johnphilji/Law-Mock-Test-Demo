@@ -1,5 +1,5 @@
 /**
- * Structured logger for Panther Law Prep.
+ * Structured logger for EduAchieve.
  *
  * Uses pino for fast, structured JSON logging.
  *
@@ -58,7 +58,7 @@ const logger = pino({
   // Base fields added to every log entry.
   base: {
     env: process.env.APP_ENVIRONMENT ?? "development",
-    app: "panther-law-prep",
+    app: "eduachieve",
   },
   // Timestamp in ISO 8601 format (not epoch) for human readability in logs.
   timestamp: pino.stdTimeFunctions.isoTime,

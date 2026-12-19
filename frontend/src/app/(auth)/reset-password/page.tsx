@@ -165,7 +165,7 @@ export default function ResetPasswordPage() {
       <div className="w-full max-w-[420px]">
         <div className="flex items-center gap-2.5 mb-8 justify-center">
           <BrandMark size={32} tone="navy" />
-          <span className="text-base font-semibold text-brand-900">Panther Law Prep</span>
+          <span className="text-base font-semibold text-brand-900">EduAchieve</span>
         </div>
 
         <div className="bg-white border border-border rounded-xl p-6 sm:p-8 shadow-sm">
