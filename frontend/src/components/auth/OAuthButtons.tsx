@@ -49,12 +49,12 @@ export function OAuthButtons({
 }) {
   const [comingSoonMessage, setComingSoonMessage] = useState<string | null>(null);
 
+  // Full-page navigation: the server route sets PKCE/state cookies and redirects
+  // to the provider. If the provider is not configured, it redirects back to
+  // /login with an explanatory ?error= message.
   const handleProviderClick = (e: React.MouseEvent, providerName: string) => {
     e.preventDefault();
-    setComingSoonMessage(`${providerName} login is coming soon! For now, please use email verification.`);
-    setTimeout(() => {
-      setComingSoonMessage(null);
-    }, 4500);
+    window.location.href = `/api/auth/oauth/${providerName.toLowerCase()}`;
   };
 
   const isGoogleLinked = linkedProviders.includes("google");
@@ -81,7 +81,7 @@ export function OAuthButtons({
             <div>
               <p className="text-sm font-medium text-slate-900">Google Account</p>
               <p className="text-xs text-slate-500">
-                {isGoogleLinked ? "Connected for fast one-click login" : "Coming soon"}
+                {isGoogleLinked ? "Connected for fast one-click login" : "Not connected"}
               </p>
             </div>
           </div>
@@ -110,7 +110,7 @@ export function OAuthButtons({
             <div>
               <p className="text-sm font-medium text-slate-900">Microsoft Account</p>
               <p className="text-xs text-slate-500">
-                {isMicrosoftLinked ? "Connected for Entra ID single sign-on" : "Coming soon"}
+                {isMicrosoftLinked ? "Connected for Entra ID single sign-on" : "Not connected"}
               </p>
             </div>
           </div>
@@ -165,28 +165,22 @@ export function OAuthButtons({
         <button
           type="button"
           onClick={(e) => handleProviderClick(e, "Google")}
-          className="flex flex-col items-center justify-center gap-1 px-3 py-2 border border-slate-200 rounded-lg text-sm font-medium text-slate-700 bg-white hover:bg-slate-50 hover:border-slate-300 transition shadow-xs cursor-pointer group"
+          className="flex items-center justify-center gap-2 px-3 py-2.5 border border-slate-200 rounded-lg text-sm font-medium text-slate-700 bg-white hover:bg-slate-50 hover:border-slate-300 transition shadow-xs cursor-pointer group"
         >
           <div className="flex items-center gap-2">
             <GoogleIcon className="w-4 h-4" />
             <span>Google</span>
           </div>
-          <span className="text-[10px] text-amber-700 bg-amber-50 px-1.5 py-0.2 rounded font-medium border border-amber-200">
-            Coming Soon
-          </span>
         </button>
         <button
           type="button"
           onClick={(e) => handleProviderClick(e, "Microsoft")}
-          className="flex flex-col items-center justify-center gap-1 px-3 py-2 border border-slate-200 rounded-lg text-sm font-medium text-slate-700 bg-white hover:bg-slate-50 hover:border-slate-300 transition shadow-xs cursor-pointer group"
+          className="flex items-center justify-center gap-2 px-3 py-2.5 border border-slate-200 rounded-lg text-sm font-medium text-slate-700 bg-white hover:bg-slate-50 hover:border-slate-300 transition shadow-xs cursor-pointer group"
         >
           <div className="flex items-center gap-2">
             <MicrosoftIcon className="w-4 h-4" />
             <span>Microsoft</span>
           </div>
-          <span className="text-[10px] text-amber-700 bg-amber-50 px-1.5 py-0.2 rounded font-medium border border-amber-200">
-            Coming Soon
-          </span>
         </button>
       </div>
     </div>

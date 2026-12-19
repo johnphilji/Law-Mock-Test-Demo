@@ -15,6 +15,7 @@ interface AttemptInitData {
   remainingSeconds: number;
   questions: CbtQuestion[];
   savedAnswers: Record<string, string>;
+  candidateName?: string;
 }
 
 export default function TestPage({
@@ -121,6 +122,7 @@ export default function TestPage({
       initialTimeSeconds={data.remainingSeconds}
       questions={data.questions}
       initialAnswers={data.savedAnswers}
+      candidateName={data.candidateName}
     />
   );
 }

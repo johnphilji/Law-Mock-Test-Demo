@@ -136,6 +136,8 @@ export interface CbtQuestion {
   subject: string;
   text: string;
   options: { key: string; text: string }[];
+  marks?: number;
+  negativeMarks?: number;
 }
 
 /**

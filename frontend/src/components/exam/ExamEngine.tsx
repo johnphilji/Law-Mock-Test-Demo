@@ -46,6 +46,7 @@ export interface ExamEngineProps {
   initialTimeSeconds?: number;
   questions: CbtQuestion[];
   initialAnswers?: Record<string, string>;
+  candidateName?: string;
 }
 
 export default function ExamEngine({
@@ -55,6 +56,7 @@ export default function ExamEngine({
   initialTimeSeconds = 177 * 60 + 58,
   questions,
   initialAnswers = {},
+  candidateName = "Candidate",
 }: ExamEngineProps) {
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [activeSubject, setActiveSubject] = useState(questions[0]?.subject || "General");
@@ -96,6 +98,8 @@ export default function ExamEngine({
   const [objections, setObjections] = useState<Record<string, ObjectionRecord>>({});
 
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const submitExamRef = useRef<() => void>(() => {});
 
   // Function to persist answers to PostgreSQL
   const persistAnswer = async (questionId: string, optionKey: string | null) => {
@@ -130,6 +134,24 @@ export default function ExamEngine({
     }, 1000);
     return () => clearInterval(timer);
   }, []);
+
+  // When the clock hits zero the exam is submitted automatically, as in the real CBT.
+  // (The server also refuses answers after expiresAt.)
+  useEffect(() => {
+    if (timeExpired && !submitted) {
+      submitExamRef.current();
+    }
+  }, [timeExpired, submitted]);
+
+  // Warn before accidentally closing/reloading the tab mid-exam.
+  useEffect(() => {
+    if (submitted) return;
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+    };
+    window.addEventListener("beforeunload", onBeforeUnload);
+    return () => window.removeEventListener("beforeunload", onBeforeUnload);
+  }, [submitted]);
 
   // Focus textarea when modal opens
   useEffect(() => {
@@ -202,25 +224,34 @@ export default function ExamEngine({
     const status: QuestionStatus = answers[currentQuestion.id] ? "answered" : "not_answered";
     setStatuses(prev => ({ ...prev, [currentQuestion.id]: status }));
 
+    setSubmitError(null);
     try {
       if (attemptId && attemptId !== "demo-attempt") {
         const res = await fetch(`/api/attempts/${attemptId}/submit`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
         });
-        const data = await res.json();
+        const data = await res.json().catch(() => ({}));
+        // 409 = already submitted (e.g. server auto-submitted on expiry) — treat as done.
+        if (!res.ok && res.status !== 409) {
+          throw new Error(data.error || "Submission failed");
+        }
         if (data.score !== undefined) {
           setSubmittedScore(data.score);
         }
       }
-    } catch (err) {
-      console.error("Submission failed:", err);
-    } finally {
-      setIsSubmitting(false);
       setSubmitted(true);
       setSubmitOpen(false);
+    } catch (err) {
+      console.error("Submission failed:", err);
+      // Do NOT pretend the exam was submitted — let the candidate retry.
+      setSubmitError("Could not submit your exam. Check your connection and press Submit again. Your answers are saved.");
+      setSubmitOpen(true);
+    } finally {
+      setIsSubmitting(false);
     }
   };
+  submitExamRef.current = handleSubmitExam;
 
   const handleSaveAndNext = () => {
     const status: QuestionStatus = answers[currentQuestion.id] ? "answered" : "not_answered";
@@ -480,9 +511,9 @@ export default function ExamEngine({
               Type: <span className="font-bold text-slate-800 bg-slate-100 px-2 sm:px-3 py-0.5 sm:py-1 rounded-md ml-2">MCQ</span>
             </div>
             <div className="text-slate-500 font-medium flex items-center gap-2 sm:gap-3">
-              Marks: <span className="text-emerald-600 font-bold bg-emerald-50 px-2 py-0.5 rounded">+1</span> 
-              <span className="w-px h-4 bg-slate-300"></span> 
-              Negative: <span className="text-red-500 font-bold bg-red-50 px-2 py-0.5 rounded">0</span>
+              Marks: <span className="text-emerald-600 font-bold bg-emerald-50 px-2 py-0.5 rounded">+{currentQuestion.marks ?? 1}</span>
+              <span className="w-px h-4 bg-slate-300"></span>
+              Negative: <span className="text-red-500 font-bold bg-red-50 px-2 py-0.5 rounded">{currentQuestion.negativeMarks ? `-${currentQuestion.negativeMarks}` : "0"}</span>
             </div>
           </div>
 
@@ -645,8 +676,8 @@ export default function ExamEngine({
               <UserCircle2 size={32} className="text-slate-500" />
             </div>
             <div>
-              <div className="font-extrabold text-slate-800 text-lg">John Doe</div>
-              <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider mt-1">AIBE Aspirant</div>
+              <div className="font-extrabold text-slate-800 text-lg">{candidateName}</div>
+              <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider mt-1">{examName} Candidate</div>
             </div>
           </div>
 
@@ -770,11 +801,16 @@ export default function ExamEngine({
                   <div className="text-xs text-purple-700 mt-1 font-semibold">Marked for Review</div>
                 </div>
               </div>
+              {submitError && (
+                <div role="alert" className="mb-4 p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm">
+                  {submitError}
+                </div>
+              )}
               <div className="flex gap-3 justify-end">
                 <button onClick={() => setSubmitOpen(false)} className="px-6 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 bg-white hover:bg-slate-50 transition-colors active:scale-95">
                   Go Back
                 </button>
-                <button onClick={handleSubmitExam} className="px-7 py-2.5 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-slate-700 to-slate-900 hover:from-slate-800 hover:to-black shadow-md transition-all active:scale-95">
+                <button onClick={handleSubmitExam} disabled={isSubmitting} className="disabled:opacity-60 px-7 py-2.5 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-slate-700 to-slate-900 hover:from-slate-800 hover:to-black shadow-md transition-all active:scale-95">
                   Yes, Submit
                 </button>
               </div>

@@ -4,6 +4,12 @@ import { prisma } from "@/lib/db/client";
 
 export async function POST(req: NextRequest) {
   try {
+    // SECURITY: This endpoint grants a subscription WITHOUT payment. It exists only
+    // for local development/demo. In any other environment it must not exist.
+    if (process.env.APP_ENVIRONMENT !== "development") {
+      return NextResponse.json({ error: "Not found" }, { status: 404 });
+    }
+
     const session = await getCurrentSession();
     if (!session) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

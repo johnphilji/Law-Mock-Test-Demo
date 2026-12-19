@@ -208,6 +208,7 @@ export async function POST(
       remainingSeconds,
       questions: sanitizedQuestions,
       savedAnswers,
+      candidateName: user.name,
     });
   } catch (error) {
     return handleAuthError(error);

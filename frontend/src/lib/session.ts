@@ -12,7 +12,15 @@ const SESSION_COOKIE_NAME = "auth_session";
 const SESSION_EXPIRATION_DAYS = 7;
 
 function getEncodedKey(): Uint8Array {
-  const secret = process.env.AUTH_SECRET || "12345678901234567890123456789012";
+  const secret = process.env.AUTH_SECRET;
+  if (!secret || secret.length < 32) {
+    // Never fall back to a hard-coded key outside local development: anyone who
+    // knows it could forge an ADMIN session cookie.
+    if (process.env.NODE_ENV === "production") {
+      throw new Error("AUTH_SECRET must be set to a random string of at least 32 characters.");
+    }
+    return new TextEncoder().encode("dev-only-insecure-secret-change-me-0000");
+  }
   return new TextEncoder().encode(secret);
 }
 
