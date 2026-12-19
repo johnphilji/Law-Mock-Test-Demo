@@ -1,26 +1,27 @@
 @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
 
 :root {
-  --ink: #0A0E1A;
-  --ink-2: #131B2E;
-  --paper: #F8F9FB;
-  --paper-2: #EEF0F4;
-  --sky: #2E9BE6;
-  --sky-deep: #1B4F9C;
-  --violet: #6C3CE0;
-  --violet-deep: #4B2A9E;
-  --amber: #F5A623;
-  --amber-deep: #E8590C;
-  --brass: #F5A623;
-  --brass-light: #FBC978;
-  --maroon: #6C3CE0;
-  --maroon-dark: #4B2A9E;
-  --text: #131B2E;
-  --muted: #636E80;
-  --success: #1F9D6B;
-  --border: #E1E5EC;
-  --danger: #D64545;
-  --arc: linear-gradient(90deg, var(--sky), var(--violet), var(--amber));
+  /* Panther Law Prep brand: deep navy with a muted gold accent */
+  --ink: #102a43;
+  --ink-2: #243b53;
+  --paper: #f8fafc;
+  --paper-2: #eef2f6;
+  --sky: #486581;
+  --sky-deep: #243b53;
+  --violet: #334e68;
+  --violet-deep: #243b53;
+  --amber: #f0b429;
+  --amber-deep: #de911d;
+  --brass: #f0b429;
+  --brass-light: #f7c948;
+  --maroon: #334e68;
+  --maroon-dark: #243b53;
+  --text: #102a43;
+  --muted: #5b6b7f;
+  --success: #2f8132;
+  --border: #dde3ea;
+  --danger: #d64545;
+  --arc: linear-gradient(90deg, #243b53, #486581 55%, #f0b429);
 }
 
 .landing-scope {

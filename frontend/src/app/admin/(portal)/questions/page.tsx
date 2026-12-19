@@ -41,6 +41,11 @@ export default function QuestionsPage() {
   const [search, setSearch] = useState("");
   const [tab, setTab] = useState("all");
   const [subjectFilter, setSubjectFilter] = useState("");
+  // /admin/questions?subjectId=… (linked from the exam page) pre-filters the bank
+  useEffect(() => {
+    const fromUrl = new URLSearchParams(window.location.search).get("subjectId");
+    if (fromUrl) void Promise.resolve().then(() => setSubjectFilter(fromUrl));
+  }, []);
   const [difficultyFilter, setDifficultyFilter] = useState("");
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);

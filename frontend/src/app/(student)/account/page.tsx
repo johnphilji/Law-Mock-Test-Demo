@@ -147,7 +147,7 @@ export default function AccountSettingsPage() {
     return (
       <div className="flex items-center justify-center min-h-[360px]">
         <div className="flex items-center gap-2 text-slate-500 text-sm">
-          <RefreshCw className="w-4 h-4 animate-spin text-blue-600" />
+          <RefreshCw className="w-4 h-4 animate-spin text-brand-700" />
           <span>Loading account credentials...</span>
         </div>
       </div>
@@ -168,9 +168,9 @@ export default function AccountSettingsPage() {
     <div className="max-w-4xl mx-auto space-y-6">
       {/* Title */}
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">Security & Account Settings</h1>
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900">Account settings</h1>
         <p className="text-sm text-slate-500 mt-1">
-          Manage your verified contact methods, single sign-on providers, and multi-factor security.
+          Manage your contact details and the accounts you sign in with.
         </p>
       </div>
 
@@ -191,13 +191,13 @@ export default function AccountSettingsPage() {
       {/* Account Info Card */}
       <div className="bg-white rounded-xl border border-slate-200 shadow-xs p-6 space-y-6">
         <div className="flex items-center gap-4 pb-6 border-b border-slate-100">
-          <div className="w-14 h-14 rounded-full bg-blue-100 flex items-center justify-center text-blue-700 text-xl font-bold">
+          <div className="w-14 h-14 rounded-full bg-brand-100 flex items-center justify-center text-brand-800 text-xl font-bold">
             {profile.name ? profile.name.charAt(0).toUpperCase() : <User className="w-6 h-6" />}
           </div>
           <div>
             <h2 className="text-lg font-bold text-slate-900">{profile.name}</h2>
             <div className="flex items-center gap-2 mt-0.5">
-              <span className="text-xs px-2.5 py-0.5 rounded-full font-semibold bg-blue-50 text-blue-700 border border-blue-200">
+              <span className="text-xs px-2.5 py-0.5 rounded-full font-semibold bg-brand-50 text-brand-800 border border-brand-200">
                 {profile.role}
               </span>
               <span className="text-xs text-slate-400">
@@ -248,7 +248,7 @@ export default function AccountSettingsPage() {
                   <button
                     onClick={handleSendEmailOtp}
                     disabled={sendingEmailOtp}
-                    className="w-full py-2 px-3 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-50 rounded-lg shadow-xs transition flex items-center justify-center gap-1.5"
+                    className="w-full py-2 px-3 text-xs font-semibold text-white bg-brand-700 hover:bg-brand-800 disabled:opacity-50 rounded-lg shadow-xs transition flex items-center justify-center gap-1.5"
                   >
                     {sendingEmailOtp && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
                     Send 6-Digit Email Code
@@ -288,10 +288,10 @@ export default function AccountSettingsPage() {
             <div>
               {profile.isPhoneVerified && !editingPhone ? (
                 <div className="flex items-center justify-between">
-                  <p className="text-xs text-slate-500">Used for exam SMS alerts & 2FA.</p>
+                  <p className="text-xs text-slate-500">You can sign in with this number.</p>
                   <button
                     onClick={() => setEditingPhone(true)}
-                    className="text-xs font-semibold text-blue-600 hover:text-blue-700"
+                    className="text-xs font-semibold text-brand-700 hover:text-brand-800"
                   >
                     Update
                   </button>
@@ -304,13 +304,13 @@ export default function AccountSettingsPage() {
                       placeholder="e.g. 9876543210 or +91..."
                       value={phoneInput}
                       onChange={(e) => setPhoneInput(e.target.value)}
-                      className="flex-1 px-3 py-1.5 text-xs rounded-lg border border-slate-300 focus:border-blue-600 outline-hidden bg-white"
+                      className="flex-1 px-3 py-1.5 text-xs rounded-lg border border-slate-300 focus:border-brand-700 outline-hidden bg-white"
                       required
                     />
                     <button
                       type="submit"
                       disabled={sendingPhoneOtp || !phoneInput.trim()}
-                      className="py-1.5 px-3 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-50 rounded-lg shadow-xs transition shrink-0 flex items-center gap-1"
+                      className="py-1.5 px-3 text-xs font-semibold text-white bg-brand-700 hover:bg-brand-800 disabled:opacity-50 rounded-lg shadow-xs transition shrink-0 flex items-center gap-1"
                     >
                       {sendingPhoneOtp && <RefreshCw className="w-3 h-3 animate-spin" />}
                       Send OTP
@@ -335,7 +335,7 @@ export default function AccountSettingsPage() {
       {/* Linked Single Sign-On Providers */}
       <div className="bg-white rounded-xl border border-slate-200 shadow-xs p-6 space-y-4">
         <div className="flex items-center gap-2.5 pb-2">
-          <KeyRound className="w-5 h-5 text-blue-600" />
+          <KeyRound className="w-5 h-5 text-brand-700" />
           <div>
             <h3 className="text-base font-bold text-slate-900">Connected Authentication Providers</h3>
             <p className="text-xs text-slate-500">

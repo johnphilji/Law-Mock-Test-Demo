@@ -1,231 +1,251 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { 
-  Search, 
-  Clock, 
-  ShoppingCart, 
-  Check, 
-  ShieldCheck, 
-  Zap,
-  BookOpen,
-  ArrowRight
-} from "lucide-react";
+import { ArrowRight, BookOpen, CheckCircle2, Clock, FileText, Lock, PlayCircle, Search, Sparkles, Target } from "lucide-react";
 
 interface TestItem {
   id: string;
   title: string;
+  description: string | null;
   examName: string;
-  type: string;
+  type: "MOCK" | "SECTIONAL" | "TOPIC" | string;
   durationMinutes: number;
   totalQuestions: number;
-  pricePaise: number;
-  discountedPricePaise: number | null;
-  isFree?: boolean;
-  isPurchased?: boolean;
+  totalMarks: number;
+  isPurchased: boolean;
+  attempted: boolean;
+  inProgress: boolean;
+}
+
+interface Catalog {
+  hasActiveSubscription: boolean;
+  planExpiresAt: string | null;
+  tests: TestItem[];
+}
+
+const TYPES = [
+  { id: "ALL", label: "All tests" },
+  { id: "MOCK", label: "Full mocks" },
+  { id: "SECTIONAL", label: "Sectional" },
+  { id: "TOPIC", label: "Topic drills" },
+];
+const typeLabel: Record<string, string> = { MOCK: "Full mock", SECTIONAL: "Sectional", TOPIC: "Topic drill" };
+const typeIcon: Record<string, typeof FileText> = { MOCK: FileText, SECTIONAL: BookOpen, TOPIC: Target };
+
+function formatDuration(min: number) {
+  if (min < 60) return `${min} min`;
+  const h = Math.floor(min / 60);
+  const m = min % 60;
+  return m ? `${h} h ${m} min` : `${h} h`;
 }
 
 export default function StudentTestsCatalog() {
-  const [tests, setTests] = useState<TestItem[]>([]);
-  const [filterType, setFilterType] = useState<string>("ALL");
+  const [data, setData] = useState<Catalog | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [filterType, setFilterType] = useState("ALL");
+  const [exam, setExam] = useState("ALL");
   const [search, setSearch] = useState("");
-  const [cart, setCart] = useState<string[]>([]);
-  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     fetch("/api/tests")
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (data?.tests && Array.isArray(data.tests)) {
-          setTests(data.tests);
-        }
-      })
-      .catch(() => {})
-      .finally(() => setLoading(false));
+      .then((res) => (res.ok ? res.json() : Promise.reject()))
+      .then((d: Catalog) => setData(d))
+      .catch(() => setFailed(true));
   }, []);
 
-  const filteredTests = tests.filter((test) => {
-    if (filterType !== "ALL" && test.type !== filterType) return false;
-    if (search && !test.title.toLowerCase().includes(search.toLowerCase())) return false;
-    return true;
-  });
+  const exams = useMemo(() => [...new Set((data?.tests ?? []).map((t) => t.examName))].sort(), [data]);
+  const tests = useMemo(
+    () =>
+      (data?.tests ?? []).filter((t) => {
+        if (filterType !== "ALL" && t.type !== filterType) return false;
+        if (exam !== "ALL" && t.examName !== exam) return false;
+        if (search && !`${t.title} ${t.examName}`.toLowerCase().includes(search.toLowerCase())) return false;
+        return true;
+      }),
+    [data, filterType, exam, search],
+  );
 
-  const toggleCart = (testId: string) => {
-    setCart((prev) => 
-      prev.includes(testId) ? prev.filter((id) => id !== testId) : [...prev, testId]
-    );
-  };
+  const unlocked = Boolean(data?.hasActiveSubscription);
 
   return (
     <div className="space-y-6">
-      {/* Catalog Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">All India Mock Tests & Test Series</h1>
-          <p className="text-sm text-slate-500 mt-1">
-            Authentic NTA/TCS-iON CBT Computer Based Tests. Choose individual mocks or bundled test series.
-          </p>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Mock tests</h1>
+          <p className="mt-1 text-sm text-slate-500">Full-length papers, sectional tests and topic drills, timed and marked like the real exam.</p>
         </div>
-
-        {cart.length > 0 && (
-          <Link
-            href={`/checkout?cart=${cart.join(",")}`}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm shadow-md transition"
-          >
-            <ShoppingCart className="w-4 h-4" />
-            Proceed to Checkout ({cart.length} item{cart.length > 1 ? "s" : ""})
-          </Link>
-        )}
       </div>
 
-      {/* Filter and Search Bar */}
-      <div className="bg-white p-4 rounded-xl border border-slate-200 flex flex-col sm:flex-row gap-3 items-center justify-between shadow-2xs">
-        <div className="relative w-full sm:w-80">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search mocks by title, exam..."
-            className="w-full pl-9 pr-4 py-2 rounded-lg border border-slate-200 text-sm focus:outline-hidden focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-          />
-        </div>
+      {/* Plan banner */}
+      {data &&
+        (unlocked ? (
+          <div className="flex flex-col gap-2 rounded-xl border border-success-200 bg-success-50 px-4 py-3 text-sm text-success-800 sm:flex-row sm:items-center sm:justify-between">
+            <span className="flex items-center gap-2">
+              <CheckCircle2 className="h-4 w-4 text-success-600" />
+              All tests are unlocked
+              {data.planExpiresAt && (
+                <span className="text-success-700">
+                  {" "}
+                  · access until {new Date(data.planExpiresAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
+                </span>
+              )}
+            </span>
+            <Link href="/checkout" className="text-xs font-semibold text-success-700 hover:underline">
+              Manage plan
+            </Link>
+          </div>
+        ) : (
+          <div className="flex flex-col gap-3 rounded-xl border border-brand-200 bg-brand-900 px-5 py-4 text-white sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-start gap-3">
+              <Sparkles className="mt-0.5 h-5 w-5 shrink-0 text-accent-400" />
+              <div>
+                <p className="font-semibold">Unlock every test for ₹49</p>
+                <p className="text-sm text-brand-200">30 days of access to all {data.tests.length} published tests and any added during that time.</p>
+              </div>
+            </div>
+            <Link
+              href="/checkout"
+              className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-accent-500 px-4 py-2 text-sm font-semibold text-brand-900 transition hover:bg-accent-400"
+            >
+              Get access <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+        ))}
 
-        <div className="flex items-center gap-2 w-full sm:w-auto overflow-x-auto pb-1 sm:pb-0">
-          {["ALL", "MOCK", "SECTIONAL", "TOPIC"].map((t) => (
+      {/* Filters */}
+      <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex gap-1 overflow-x-auto">
+          {TYPES.map((t) => (
             <button
-              key={t}
-              onClick={() => setFilterType(t)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition ${
-                filterType === t
-                  ? "bg-slate-900 text-white"
-                  : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+              key={t.id}
+              onClick={() => setFilterType(t.id)}
+              className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                filterType === t.id ? "bg-brand-800 text-white" : "text-slate-600 hover:bg-slate-100"
               }`}
             >
-              {t === "ALL" ? "All Formats" : t}
+              {t.label}
             </button>
           ))}
         </div>
+        <div className="flex gap-2">
+          {exams.length > 1 && (
+            <select
+              value={exam}
+              onChange={(e) => setExam(e.target.value)}
+              className="h-9 rounded-lg border border-slate-200 bg-white px-2 text-sm text-slate-700 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-200"
+            >
+              <option value="ALL">All exams</option>
+              {exams.map((e) => (
+                <option key={e}>{e}</option>
+              ))}
+            </select>
+          )}
+          <div className="relative w-full sm:w-64">
+            <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+            <input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search tests"
+              className="h-9 w-full rounded-lg border border-slate-200 pl-9 pr-3 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-200"
+            />
+          </div>
+        </div>
       </div>
 
-      {/* Test Series Cards or Empty State */}
-      {filteredTests.length > 0 ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredTests.map((test) => {
-            const inCart = cart.includes(test.id);
-            const price = ((test.discountedPricePaise || test.pricePaise) / 100).toFixed(0);
-            const originalPrice = (test.pricePaise / 100).toFixed(0);
-
-            return (
-              <div 
-                key={test.id}
-                className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs hover:shadow-md transition flex flex-col justify-between overflow-hidden"
-              >
-                <div className="p-6">
-                  <div className="flex items-center justify-between gap-2 mb-3">
-                    <span className="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-100">
-                      {test.type}
-                    </span>
-                    <div className="flex items-center gap-1 text-xs text-slate-500">
-                      <Clock className="w-3.5 h-3.5" />
-                      {test.durationMinutes} mins
-                    </div>
-                  </div>
-
-                  <h3 className="font-bold text-slate-900 text-base leading-snug">
-                    {test.title}
-                  </h3>
-                  <p className="text-xs text-slate-500 mt-1">
-                    Exam: <strong className="text-slate-700 font-semibold">{test.examName}</strong>
-                  </p>
-
-                  <div className="mt-4 space-y-1.5 text-xs text-slate-600 bg-slate-50 p-3 rounded-lg border border-slate-100">
-                    <div className="flex items-center gap-1.5">
-                      <Check className="w-3.5 h-3.5 text-emerald-600" />
-                      <span>{test.totalQuestions} Questions with NTA Marking Scheme</span>
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      <ShieldCheck className="w-3.5 h-3.5 text-blue-600" />
-                      <span>Server-side Instant Evaluation & AIR</span>
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      <Zap className="w-3.5 h-3.5 text-amber-500" />
-                      <span>Unlimited Review with Expert Solutions</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="bg-slate-50/70 p-5 border-t border-slate-100 flex items-center justify-between">
-                  <div>
-                    {test.isPurchased ? (
-                      <div className="flex items-center gap-1.5">
-                        <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                        <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">
-                          Enrolled & Active
-                        </span>
-                      </div>
-                    ) : (
-                      <>
-                        <div className="flex items-baseline gap-1.5">
-                          <span className="text-xl font-extrabold text-slate-900">
-                            {test.isFree ? "FREE" : `₹${price}`}
-                          </span>
-                          {test.discountedPricePaise && (
-                            <span className="text-xs text-slate-400 line-through">₹{originalPrice}</span>
-                          )}
-                        </div>
-                        <span className="text-[10px] text-slate-500 font-medium">Inclusive of all taxes</span>
-                      </>
-                    )}
-                  </div>
-
-                  <div className="flex items-center gap-2">
-                    {test.isPurchased ? (
-                      <Link
-                        href={`/test/${test.id}`}
-                        className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-sm shadow-blue-500/20 transition flex items-center gap-1.5"
-                      >
-                        <span>Start Test</span>
-                        <ArrowRight className="w-3.5 h-3.5" />
-                      </Link>
-                    ) : (
-                      <>
-                        <button
-                          onClick={() => toggleCart(test.id)}
-                          className={`px-3 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition ${
-                            inCart
-                              ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                              : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-100"
-                          }`}
-                        >
-                          <ShoppingCart className="w-3.5 h-3.5" />
-                          {inCart ? "In Cart" : "Add"}
-                        </button>
-
-                        <Link
-                          href={test.isFree ? `/test/${test.id}` : `/checkout?testId=${test.id}`}
-                          className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs shadow-xs transition"
-                        >
-                          {test.isFree ? "Start Test" : "Buy Now"}
-                        </Link>
-                      </>
-                    )}
-                  </div>
-                </div>
-              </div>
-            );
-          })}
+      {/* Grid */}
+      {!data && !failed ? (
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="h-60 animate-pulse rounded-2xl bg-slate-200/70" />
+          ))}
+        </div>
+      ) : failed ? (
+        <div className="rounded-2xl border border-danger-200 bg-danger-50 p-8 text-center text-sm text-danger-700">
+          We couldn&apos;t load the tests. Please refresh the page.
+        </div>
+      ) : tests.length === 0 ? (
+        <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-14 text-center">
+          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-50 text-brand-700">
+            <BookOpen className="h-7 w-7" />
+          </div>
+          <h3 className="text-base font-semibold text-slate-900">{data!.tests.length ? "No tests match your filters" : "Tests are on the way"}</h3>
+          <p className="mx-auto mt-1 max-w-md text-sm text-slate-500">
+            {data!.tests.length ? "Try a different filter or search term." : "New mock tests are being prepared. They'll appear here as soon as they're published."}
+          </p>
         </div>
       ) : (
-        <div className="bg-white rounded-2xl border border-dashed border-slate-200 p-16 text-center">
-          <div className="w-16 h-16 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-4">
-            <BookOpen className="w-8 h-8" />
-          </div>
-          <h3 className="text-lg font-bold text-slate-900">No mock tests available yet</h3>
-          <p className="text-sm text-slate-500 mt-1 max-w-md mx-auto leading-relaxed">
-            There are currently no mock tests published in the catalog. When real tests are created and published from the Admin Portal, they will automatically appear here.
-          </p>
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+          {tests.map((t) => {
+            const Icon = typeIcon[t.type] ?? FileText;
+            return (
+              <article key={t.id} className="group flex flex-col rounded-2xl border border-slate-200 bg-white shadow-xs transition hover:border-brand-300 hover:shadow-md">
+                <div className="flex-1 p-5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 rounded-md bg-brand-50 px-2 py-1 text-[11px] font-semibold uppercase tracking-wide text-brand-700">
+                      <Icon className="h-3.5 w-3.5" />
+                      {typeLabel[t.type] ?? t.type}
+                    </span>
+                    {t.inProgress ? (
+                      <span className="rounded-md bg-warning-50 px-2 py-1 text-[11px] font-semibold text-warning-700">In progress</span>
+                    ) : t.attempted ? (
+                      <span className="inline-flex items-center gap-1 rounded-md bg-success-50 px-2 py-1 text-[11px] font-semibold text-success-700">
+                        <CheckCircle2 className="h-3 w-3" /> Attempted
+                      </span>
+                    ) : null}
+                  </div>
+                  <h3 className="mt-3 text-base font-semibold leading-snug text-slate-900">{t.title}</h3>
+                  <p className="mt-0.5 text-xs font-medium text-slate-500">{t.examName}</p>
+                  {t.description && <p className="mt-2 line-clamp-2 text-sm text-slate-600">{t.description}</p>}
+
+                  <dl className="mt-4 grid grid-cols-3 divide-x divide-slate-100 rounded-xl border border-slate-100 bg-slate-50 text-center">
+                    <div className="px-2 py-2.5">
+                      <dt className="text-[10px] font-medium uppercase tracking-wide text-slate-400">Questions</dt>
+                      <dd className="text-sm font-semibold tabular-nums text-slate-800">{t.totalQuestions}</dd>
+                    </div>
+                    <div className="px-2 py-2.5">
+                      <dt className="text-[10px] font-medium uppercase tracking-wide text-slate-400">Marks</dt>
+                      <dd className="text-sm font-semibold tabular-nums text-slate-800">{t.totalMarks}</dd>
+                    </div>
+                    <div className="px-2 py-2.5">
+                      <dt className="text-[10px] font-medium uppercase tracking-wide text-slate-400">Time</dt>
+                      <dd className="flex items-center justify-center gap-1 text-sm font-semibold text-slate-800">
+                        <Clock className="h-3 w-3 text-slate-400" />
+                        {formatDuration(t.durationMinutes)}
+                      </dd>
+                    </div>
+                  </dl>
+                </div>
+
+                <div className="flex items-center justify-between gap-3 border-t border-slate-100 px-5 py-3.5">
+                  {t.isPurchased ? (
+                    <>
+                      <span className="text-xs text-slate-500">{t.attempted ? "You can take it again" : "Included in your plan"}</span>
+                      <Link
+                        href={`/test/${t.id}`}
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-brand-800 px-4 py-2 text-xs font-semibold text-white transition hover:bg-brand-900"
+                      >
+                        <PlayCircle className="h-4 w-4" />
+                        {t.inProgress ? "Resume" : t.attempted ? "Retake" : "Start test"}
+                      </Link>
+                    </>
+                  ) : (
+                    <>
+                      <span className="inline-flex items-center gap-1.5 text-xs text-slate-500">
+                        <Lock className="h-3.5 w-3.5" /> Needs the ₹49 pass
+                      </span>
+                      <Link
+                        href="/checkout"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-brand-200 px-3 py-2 text-xs font-semibold text-brand-800 transition hover:bg-brand-50"
+                      >
+                        Unlock <ArrowRight className="h-3.5 w-3.5" />
+                      </Link>
+                    </>
+                  )}
+                </div>
+              </article>
+            );
+          })}
         </div>
       )}
     </div>

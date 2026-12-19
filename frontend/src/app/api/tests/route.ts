@@ -9,6 +9,8 @@ export async function GET() {
     // Check if the authenticated user has an active subscription
     let hasActiveSubscription = false;
     let attemptedTestIds = new Set<string>();
+    let inProgressTestIds = new Set<string>();
+    let expiresAt: Date | null = null;
 
     if (session) {
       const activeSub = await prisma.subscription.findFirst({
@@ -19,12 +21,14 @@ export async function GET() {
         },
       });
       hasActiveSubscription = Boolean(activeSub);
+      expiresAt = activeSub?.expiresAt ?? null;
 
       const attempts = await prisma.attempt.findMany({
         where: { userId: session.id },
-        select: { testId: true },
+        select: { testId: true, status: true },
       });
-      attemptedTestIds = new Set(attempts.map((a) => a.testId));
+      attemptedTestIds = new Set(attempts.filter((a) => a.status !== "IN_PROGRESS").map((a) => a.testId));
+      inProgressTestIds = new Set(attempts.filter((a) => a.status === "IN_PROGRESS").map((a) => a.testId));
     }
 
     const tests = await prisma.test.findMany({
@@ -36,21 +40,25 @@ export async function GET() {
       orderBy: { createdAt: "desc" },
     });
 
-    const data = tests.map((t: any) => ({
+    const data = tests.map((t) => ({
       id: t.id,
       title: t.title,
+      description: t.description,
       examName: t.exam?.name ?? "Exam",
       type: t.type,
       durationMinutes: t.durationMinutes,
       totalQuestions: t._count?.questions ?? 0,
-      pricePaise: 4900,
-      discountedPricePaise: null,
-      isFree: false,
-      isPurchased: hasActiveSubscription || attemptedTestIds.has(t.id),
+      totalMarks: Number(t.totalMarks),
+      // Access comes from the flat plan; there is no per-test purchase.
+      isPurchased: hasActiveSubscription,
+      attempted: attemptedTestIds.has(t.id),
+      inProgress: inProgressTestIds.has(t.id),
     }));
 
     return NextResponse.json({
       hasActiveSubscription,
+      planExpiresAt: expiresAt,
+      signedIn: Boolean(session),
       tests: data,
     });
   } catch (error) {

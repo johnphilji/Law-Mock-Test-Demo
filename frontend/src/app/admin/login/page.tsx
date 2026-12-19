@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent, Suspense } from "react";
+import { BrandMark } from "@/components/ui/brand";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input, PasswordInput, Checkbox } from "@/components/ui/input";
@@ -70,9 +71,7 @@ function AdminLoginForm() {
       <div className="w-full max-w-[400px]">
         <div className="text-center mb-8">
           <div className="flex items-center gap-2.5 justify-center mb-3">
-            <div className="w-9 h-9 bg-accent-500 rounded flex items-center justify-center">
-              <span className="text-brand-900 font-bold text-lg">P</span>
-            </div>
+            <BrandMark size={36} tone="gold" />
           </div>
           <h1 className="text-lg font-semibold text-white tracking-tight">Panther Law Prep</h1>
           <p className="text-sm text-brand-300 mt-0.5">Administration Portal</p>
@@ -125,7 +124,7 @@ function AdminLoginForm() {
                 onChange={(e) => setRememberDevice(e.target.checked)}
               />
               <a
-                href="/admin/forgot-password"
+                href="/forgot-password"
                 className="text-sm text-brand-700 hover:text-brand-800 font-medium transition-colors"
               >
                 Forgot password?

@@ -1,8 +1,10 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { Card, Badge, DataTable, Breadcrumbs, Tabs, SearchInput, ConfirmDialog, Modal, Pagination, type Column, type TabItem } from "@/components/ui/components";
+import { Card, Badge, DataTable, Breadcrumbs, Tabs, SearchInput, ConfirmDialog, Pagination, type Column, type TabItem, useToast } from "@/components/ui/components";
 import { formatDate, formatRelative } from "@/utils/formatters";
 import { Eye, UserCheck, UserX, AlertCircle, RefreshCw } from "lucide-react";
 
@@ -22,6 +24,7 @@ interface RealUser {
 }
 
 export default function UsersPage() {
+  const { toast } = useToast();
   const [users, setUsers] = useState<RealUser[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -30,7 +33,7 @@ export default function UsersPage() {
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [counts, setCounts] = useState({ all: 0, active: 0, inactive: 0, unverified: 0 });
-  const [selectedUser, setSelectedUser] = useState<RealUser | null>(null);
+  const router = useRouter();
   const [confirmAction, setConfirmAction] = useState<{ user: RealUser; action: "activate" | "deactivate" } | null>(null);
   const [actionLoading, setActionLoading] = useState(false);
 
@@ -90,7 +93,7 @@ export default function UsersPage() {
       setConfirmAction(null);
       await fetchUsers();
     } catch (err: any) {
-      alert(err.message || "Action failed");
+      toast("error", err.message || "Action failed");
     } finally {
       setActionLoading(false);
     }
@@ -106,7 +109,7 @@ export default function UsersPage() {
   const columns: Column<RealUser>[] = [
     { key: "name", header: "Student", render: (r) => (
       <div>
-        <p className="font-semibold text-foreground text-sm">{r.name}</p>
+        <Link href={`/admin/users/${r.id}`} className="font-semibold text-foreground text-sm hover:text-brand-700 hover:underline">{r.name}</Link>
         <p className="text-xs text-muted-foreground">{r.email}</p>
       </div>
     )},
@@ -143,7 +146,7 @@ export default function UsersPage() {
           variant="ghost"
           size="icon-sm"
           title="View profile & metrics"
-          onClick={() => setSelectedUser(r)}
+          onClick={() => router.push(`/admin/users/${r.id}`)}
         >
           <Eye className="w-3.5 h-3.5" />
         </Button>
@@ -259,59 +262,6 @@ export default function UsersPage() {
         variant={confirmAction?.action === "deactivate" ? "danger" : "primary"}
       />
 
-      {/* Student Profile Quick View Modal */}
-      <Modal
-        open={!!selectedUser}
-        onClose={() => setSelectedUser(null)}
-        title="Student Record & Entitlements"
-        size="md"
-      >
-        {selectedUser && (
-          <div className="space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-border">
-              <div>
-                <h3 className="font-bold text-base text-foreground">{selectedUser.name}</h3>
-                <p className="text-xs text-muted-foreground">{selectedUser.email}</p>
-              </div>
-              <Badge variant={selectedUser.isActive ? "active" : "inactive"}>
-                {selectedUser.isActive ? "Active Account" : "Deactivated"}
-              </Badge>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3 text-xs">
-              <div className="p-3 bg-slate-50 rounded-lg border border-slate-100">
-                <span className="text-muted-foreground">Phone Number</span>
-                <p className="font-semibold text-foreground mt-0.5">{selectedUser.phone || "Not provided"}</p>
-              </div>
-              <div className="p-3 bg-slate-50 rounded-lg border border-slate-100">
-                <span className="text-muted-foreground">Email Verification</span>
-                <p className="font-semibold text-foreground mt-0.5">
-                  {selectedUser.isEmailVerified ? "Verified" : "Pending Verification"}
-                </p>
-              </div>
-              <div className="p-3 bg-slate-50 rounded-lg border border-slate-100">
-                <span className="text-muted-foreground">Exam Attempts</span>
-                <p className="font-semibold text-foreground mt-0.5">{selectedUser.attemptCount} recorded</p>
-              </div>
-              <div className="p-3 bg-slate-50 rounded-lg border border-slate-100">
-                <span className="text-muted-foreground">Active Subscriptions</span>
-                <p className="font-semibold text-foreground mt-0.5">{selectedUser.subscriptionCount} active</p>
-              </div>
-            </div>
-
-            <div className="text-xs text-muted-foreground space-y-1 pt-1">
-              <p>Registered: {formatDate(selectedUser.createdAt)}</p>
-              <p>Last Activity: {selectedUser.lastLoginAt ? formatRelative(selectedUser.lastLoginAt) : "Never signed in"}</p>
-            </div>
-
-            <div className="pt-3 flex justify-end">
-              <Button variant="outline" size="sm" onClick={() => setSelectedUser(null)}>
-                Close
-              </Button>
-            </div>
-          </div>
-        )}
-      </Modal>
     </div>
   );
 }

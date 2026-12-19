@@ -1,95 +1,142 @@
 "use client";
 
-import { Breadcrumbs, Card } from "@/components/ui/components";
-import { Badge } from "@/components/ui/components";
-import { ShieldCheck, Database, Server, Key } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { Breadcrumbs, Card, Skeleton } from "@/components/ui/components";
+import { Button } from "@/components/ui/button";
+import { AlertTriangle, CheckCircle2, CircleDashed, RefreshCw } from "lucide-react";
+
+interface Integration {
+  id: string;
+  group: string;
+  name: string;
+  ok: boolean;
+  detail: string;
+  vars: string[];
+  optional?: boolean;
+}
+
+interface SettingsData {
+  environment: string;
+  appUrl: string | null;
+  plan: { pricePaise: number; durationDays: number };
+  integrations: Integration[];
+}
 
 export default function SettingsPage() {
+  const [data, setData] = useState<SettingsData | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await fetch("/api/admin/settings");
+      if (!res.ok) throw new Error("Couldn't load settings");
+      setData(await res.json());
+      setError(null);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Couldn't load settings");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void Promise.resolve().then(load);
+  }, [load]);
+
+  const groups = data ? [...new Set(data.integrations.map((i) => i.group))] : [];
+  const required = data?.integrations.filter((i) => !i.optional) ?? [];
+  const ready = required.filter((i) => i.ok).length;
+
   return (
-    <div className="space-y-6 max-w-4xl mx-auto pb-12 font-sans">
+    <div className="mx-auto max-w-5xl space-y-5 pb-12">
       <Breadcrumbs items={[{ label: "Admin", href: "/admin" }, { label: "Settings" }]} />
 
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-foreground">System Environment & Configuration</h1>
-        <p className="text-xs text-muted-foreground mt-0.5">
-          Core platform parameters, database connectivity, and proctoring engine settings.
-        </p>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-foreground">Settings &amp; integrations</h1>
+          <p className="mt-0.5 text-sm text-muted-foreground">
+            What this server is connected to. Values are set as environment variables on your host and are never shown here.
+          </p>
+        </div>
+        <Button variant="outline" size="sm" onClick={load} disabled={loading}>
+          <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} /> Re-check
+        </Button>
       </div>
 
-      <div className="space-y-5">
-        <Card>
-          <div className="flex items-center gap-2 pb-3 border-b border-border">
-            <Database className="w-4 h-4 text-brand-700" />
-            <h2 className="text-sm font-bold text-foreground">Database & Infrastructure</h2>
+      {error && <div className="rounded-lg border border-danger-200 bg-danger-50 p-4 text-sm text-danger-700">{error}</div>}
+
+      {!data ? (
+        <div className="space-y-4">
+          <Skeleton className="h-24 w-full" />
+          <Skeleton className="h-64 w-full" />
+        </div>
+      ) : (
+        <>
+          <div className="grid gap-4 sm:grid-cols-3">
+            <Card>
+              <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Readiness</p>
+              <p className="mt-1.5 text-2xl font-semibold tabular-nums text-foreground">
+                {ready} / {required.length}
+              </p>
+              <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted">
+                <div className={`h-full rounded-full ${ready === required.length ? "bg-success-500" : "bg-warning-500"}`} style={{ width: `${(ready / Math.max(1, required.length)) * 100}%` }} />
+              </div>
+              <p className="mt-1.5 text-xs text-muted-foreground">Required integrations configured</p>
+            </Card>
+            <Card>
+              <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Environment</p>
+              <p className="mt-1.5 text-2xl font-semibold capitalize text-foreground">{data.environment}</p>
+              <p className="mt-1 truncate text-xs text-muted-foreground">{data.appUrl ?? "Public URL not set"}</p>
+            </Card>
+            <Card>
+              <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Student plan</p>
+              <p className="mt-1.5 text-2xl font-semibold tabular-nums text-foreground">₹{data.plan.pricePaise / 100}</p>
+              <p className="mt-1 text-xs text-muted-foreground">{data.plan.durationDays} days of access to every published test</p>
+            </Card>
           </div>
 
-          <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-            <div className="p-3 bg-slate-50 rounded-lg border border-slate-100">
-              <span className="text-muted-foreground">Primary Database Engine</span>
-              <p className="font-semibold text-foreground mt-0.5">Supabase PostgreSQL 15</p>
-              <div className="mt-2 flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-                <span className="text-[11px] text-emerald-700 font-medium">Connection Pool Active</span>
+          {groups.map((g) => (
+            <Card key={g} padding="none">
+              <div className="border-b border-border px-5 py-3">
+                <h2 className="text-sm font-semibold text-foreground">{g}</h2>
               </div>
-            </div>
-
-            <div className="p-3 bg-slate-50 rounded-lg border border-slate-100">
-              <span className="text-muted-foreground">ORM & Query Engine</span>
-              <p className="font-semibold text-foreground mt-0.5">Prisma 6.12 (TypeScript Native)</p>
-              <div className="mt-2 flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-blue-500"></span>
-                <span className="text-[11px] text-blue-700 font-medium">Immutable Snapshots Enforced</span>
-              </div>
-            </div>
-
-            <div className="p-3 bg-slate-50 rounded-lg border border-slate-100">
-              <span className="text-muted-foreground">Authentication Protocol</span>
-              <p className="font-semibold text-foreground mt-0.5">Argon2id Session Token Adapter</p>
-              <div className="mt-2 flex items-center gap-1.5">
-                <Badge variant="outline">Strict HttpOnly</Badge>
-              </div>
-            </div>
-
-            <div className="p-3 bg-slate-50 rounded-lg border border-slate-100">
-              <span className="text-muted-foreground">Test Engine Standard</span>
-              <p className="font-semibold text-foreground mt-0.5">NTA / TCS-iON Computer Based Testing</p>
-              <div className="mt-2 flex items-center gap-1.5">
-                <Badge variant="success">Proctored Single-Window</Badge>
-              </div>
-            </div>
-          </div>
-        </Card>
-
-        <Card>
-          <div className="flex items-center gap-2 pb-3 border-b border-border">
-            <Server className="w-4 h-4 text-brand-700" />
-            <h2 className="text-sm font-bold text-foreground">Operational Parameters</h2>
-          </div>
-
-          <div className="mt-4 space-y-3 text-xs">
-            <div className="flex justify-between py-2 border-b border-slate-100">
-              <span className="text-muted-foreground">Platform Name</span>
-              <span className="font-semibold text-foreground">Panther Law Prep</span>
-            </div>
-            <div className="flex justify-between py-2 border-b border-slate-100">
-              <span className="text-muted-foreground">Target Examinations</span>
-              <span className="font-semibold text-foreground">AIBE, CLAT UG/PG, AILET, State Judicial Services</span>
-            </div>
-            <div className="flex justify-between py-2 border-b border-slate-100">
-              <span className="text-muted-foreground">Support Contact</span>
-              <span className="font-semibold text-foreground">support@pantherlawprep.com</span>
-            </div>
-            <div className="flex justify-between py-2 border-b border-slate-100">
-              <span className="text-muted-foreground">Payment Reconciliation Engine</span>
-              <span className="font-semibold text-purple-700">Phase 3 Ready (HMAC-SHA256 Webhook Verification)</span>
-            </div>
-            <div className="flex justify-between py-2">
-              <span className="text-muted-foreground">Question Versioning Integrity</span>
-              <span className="font-semibold text-emerald-700">Strict Immutability Enabled</span>
-            </div>
-          </div>
-        </Card>
-      </div>
+              <ul className="divide-y divide-border">
+                {data.integrations
+                  .filter((i) => i.group === g)
+                  .map((i) => (
+                    <li key={i.id} className="flex flex-col gap-2 px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between">
+                      <div className="flex items-start gap-3">
+                        {i.ok ? (
+                          <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-success-600" aria-label="Configured" />
+                        ) : i.optional ? (
+                          <CircleDashed className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground" aria-label="Optional" />
+                        ) : (
+                          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-warning-600" aria-label="Missing" />
+                        )}
+                        <div>
+                          <p className="text-sm font-medium text-foreground">
+                            {i.name}
+                            {i.optional && <span className="ml-2 text-xs font-normal text-muted-foreground">optional</span>}
+                          </p>
+                          <p className="text-xs text-muted-foreground">{i.detail}</p>
+                        </div>
+                      </div>
+                      <div className="flex flex-wrap gap-1 sm:justify-end">
+                        {i.vars.map((v) => (
+                          <code key={v} className="rounded bg-muted px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground">
+                            {v}
+                          </code>
+                        ))}
+                      </div>
+                    </li>
+                  ))}
+              </ul>
+            </Card>
+          ))}
+        </>
+      )}
     </div>
   );
 }

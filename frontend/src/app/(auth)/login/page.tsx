@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent, Suspense } from "react";
+import { BrandMark } from "@/components/ui/brand";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -85,9 +86,7 @@ function LoginForm() {
       <div className="hidden lg:flex lg:w-[480px] xl:w-[540px] bg-brand-900 text-white flex-col justify-between p-10">
         <div>
           <div className="flex items-center gap-3 mb-16">
-            <div className="w-9 h-9 bg-accent-500 rounded flex items-center justify-center">
-              <span className="text-brand-900 font-bold text-lg">P</span>
-            </div>
+            <BrandMark size={36} tone="gold" />
             <span className="text-lg font-semibold tracking-tight">Panther Law Prep</span>
           </div>
 
@@ -154,9 +153,7 @@ function LoginForm() {
 
           {/* Mobile branding */}
           <div className="lg:hidden flex items-center gap-2.5 mb-8">
-            <div className="w-8 h-8 bg-brand-800 rounded flex items-center justify-center">
-              <span className="text-white font-bold text-sm">P</span>
-            </div>
+            <BrandMark size={32} tone="navy" />
             <span className="text-base font-semibold text-brand-900">Panther Law Prep</span>
           </div>
 

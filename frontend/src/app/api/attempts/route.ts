@@ -1,15 +1,15 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { requireAuth, handleAuthError } from "@/lib/auth-server";
 import { prisma } from "@/lib/db/client";
 
-export async function GET(request: NextRequest) {
+export async function GET() {
   try {
     const user = await requireAuth();
 
     const attempts = await prisma.attempt.findMany({
       where: {
         userId: user.id,
-        status: "SUBMITTED",
+        status: { in: ["SUBMITTED", "AUTO_SUBMITTED"] },
       },
       include: {
         test: {
@@ -19,7 +19,7 @@ export async function GET(request: NextRequest) {
       orderBy: { submittedAt: "desc" },
     });
 
-    const data = attempts.map((a: any) => ({
+    const data = attempts.map((a) => ({
       id: a.id,
       testId: a.testId,
       testTitle: a.test.title,

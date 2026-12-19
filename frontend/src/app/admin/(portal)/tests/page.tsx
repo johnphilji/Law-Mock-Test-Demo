@@ -3,8 +3,8 @@
 import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { Card, Badge, DataTable, Breadcrumbs, Tabs, SearchInput, type Column, type TabItem } from "@/components/ui/components";
-import { Plus, Upload, PlayCircle, RefreshCw, CheckCircle, Archive, AlertCircle } from "lucide-react";
+import { Card, Badge, DataTable, Breadcrumbs, Tabs, SearchInput, type Column, type TabItem, useToast } from "@/components/ui/components";
+import { Plus, Upload, PlayCircle, RefreshCw, CheckCircle, Archive, AlertCircle, Pencil } from "lucide-react";
 
 interface RealTestAdmin {
   id: string;
@@ -25,6 +25,7 @@ interface RealTestAdmin {
 }
 
 export default function TestsPage() {
+  const { toast } = useToast();
   const [tests, setTests] = useState<RealTestAdmin[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -68,7 +69,7 @@ export default function TestsPage() {
 
       await fetchTests();
     } catch (err: any) {
-      alert(err.message || "Failed to update status");
+      toast("error", err.message || "Failed to update status");
     }
   };
 
@@ -92,7 +93,7 @@ export default function TestsPage() {
   const columns: Column<RealTestAdmin>[] = [
     { key: "title", header: "Mock Test", render: (r) => (
       <div>
-        <Link href={`/test/${r.id}`} className="font-semibold text-foreground hover:text-brand-700 transition-colors flex items-center gap-1.5 text-sm">
+        <Link href={`/admin/tests/${r.id}`} className="font-semibold text-foreground hover:text-brand-700 transition-colors flex items-center gap-1.5 text-sm">
           {r.title}
         </Link>
         <div className="flex items-center gap-1.5 mt-0.5">
@@ -118,7 +119,12 @@ export default function TestsPage() {
     }, className: "w-28" },
     { key: "actions", header: "", render: (r) => (
       <div className="flex items-center justify-end gap-1.5">
-        <Link href={`/test/${r.id}`}>
+        <Link href={`/admin/tests/${r.id}`}>
+          <Button variant="ghost" size="sm" className="h-7 text-xs gap-1">
+            <Pencil className="w-3.5 h-3.5" /> Edit
+          </Button>
+        </Link>
+        <Link href={`/test/${r.id}`} target="_blank">
           <Button variant="ghost" size="sm" className="h-7 text-xs gap-1">
             <PlayCircle className="w-3.5 h-3.5" /> Preview
           </Button>

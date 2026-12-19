@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin, handleAuthError } from "@/lib/auth-server";
 import { prisma } from "@/lib/db/client";
+import { publishProblems } from "@/lib/admin/test-builder";
 
 export async function GET() {
   try {
@@ -49,10 +50,11 @@ export async function POST(req: NextRequest) {
       examId,
       type = "MOCK",
       durationMinutes = 120,
-      totalMarks = 100,
       negativeMarking = 0.25,
-      status = "DRAFT",
     } = body;
+    // New tests always start as empty drafts; marks are derived from the
+    // questions added in the builder and publishing is validated there.
+    const status = "DRAFT";
 
     if (!title || !title.trim()) {
       return NextResponse.json({ error: "Title is required" }, { status: 400 });
@@ -99,10 +101,10 @@ export async function POST(req: NextRequest) {
         type: type as any,
         status: status as any,
         durationMinutes: Number(durationMinutes) || 120,
-        totalMarks: Number(totalMarks) || 100,
+        totalMarks: 0,
         negativeMarking: Number(negativeMarking) || 0,
         createdBy: admin.id,
-        publishedAt: status === "PUBLISHED" ? new Date() : null,
+        publishedAt: null,
       },
       include: {
         exam: true,
@@ -133,6 +135,13 @@ export async function PATCH(req: NextRequest) {
 
     if (!id) {
       return NextResponse.json({ error: "Test ID is required" }, { status: 400 });
+    }
+
+    if (status === "PUBLISHED") {
+      const problems = await publishProblems(id);
+      if (problems.length) {
+        return NextResponse.json({ error: `Can't publish: ${problems[0]}`, problems }, { status: 400 });
+      }
     }
 
     const data: any = {};

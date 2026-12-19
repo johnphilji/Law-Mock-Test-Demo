@@ -21,28 +21,17 @@ export async function POST(req: NextRequest) {
   try {
     const student = await requireVerifiedEmail();
     const body = await req.json().catch(() => ({}));
-    const { testIds } = body;
+    // The plan unlocks every published test, so a test selection is optional
+    // and only recorded in the order notes for reference.
+    const testIds: string[] = Array.isArray(body.testIds)
+      ? body.testIds.filter((x: unknown): x is string => typeof x === "string").slice(0, 5)
+      : [];
 
-    if (!Array.isArray(testIds) || testIds.length === 0) {
+    const publishedCount = await prisma.test.count({ where: { status: "PUBLISHED" } });
+    if (publishedCount === 0) {
       return NextResponse.json(
-        { error: "At least one mock test or test series must be selected." },
-        { status: 400 }
-      );
-    }
-
-    // 1. Verify tests exist in the database and are published
-    const tests = await prisma.test.findMany({
-      where: {
-        id: { in: testIds },
-        status: "PUBLISHED",
-      },
-      select: { id: true, title: true },
-    });
-
-    if (tests.length === 0) {
-      return NextResponse.json(
-        { error: "The selected mock tests are not currently available for enrollment." },
-        { status: 404 }
+        { error: "No mock tests are published yet, so the plan can't be purchased right now." },
+        { status: 409 }
       );
     }
 
@@ -66,7 +55,7 @@ export async function POST(req: NextRequest) {
     const keyId = getRazorpayKeyId();
     if (!keyId) {
       return NextResponse.json(
-        { error: "Razorpay payment configuration is missing on the server." },
+        { error: "Online payments aren't switched on yet. Please try again a little later." },
         { status: 503 }
       );
     }

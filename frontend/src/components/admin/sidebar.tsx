@@ -1,13 +1,14 @@
 "use client";
 
 import { useState, useEffect, useCallback, createContext, useContext, type ReactNode } from "react";
+import { BrandMark } from "@/components/ui/brand";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/utils/cn";
 import {
   LayoutDashboard, FileText, BookOpen, ClipboardList,
   Users, CreditCard, Key, AlertCircle, BarChart3,
-  Headphones, Megaphone, Shield, Settings, LogOut,
+  Headphones, Shield, Settings, LogOut,
   ChevronDown, ChevronRight, Menu, X,
   PanelLeftClose, PanelLeft,
 } from "lucide-react";
@@ -132,7 +133,6 @@ const navSections: NavSection[] = [
     title: "SYSTEM",
     items: [
       { label: "Support", href: "/admin/support", icon: <Headphones className="w-4 h-4" /> },
-      { label: "Announcements", href: "/admin/announcements", icon: <Megaphone className="w-4 h-4" /> },
       { label: "Audit Logs", href: "/admin/audit-logs", icon: <Shield className="w-4 h-4" /> },
       { label: "Settings", href: "/admin/settings", icon: <Settings className="w-4 h-4" /> },
     ],
@@ -262,9 +262,7 @@ export function AdminSidebar() {
         "flex items-center gap-2.5 px-4 py-4 border-b border-brand-700/30",
         collapsed && "justify-center px-2",
       )}>
-        <div className="w-8 h-8 bg-accent-500 rounded flex items-center justify-center shrink-0">
-          <span className="text-brand-900 font-bold text-sm">P</span>
-        </div>
+        <BrandMark size={32} tone="gold" />
         {!collapsed && (
           <div className="min-w-0">
             <p className="text-sm font-semibold text-white truncate">Panther Law Prep</p>
@@ -395,9 +393,7 @@ export function AdminMobileHeader() {
         <Menu className="w-5 h-5" />
       </button>
       <div className="flex items-center gap-2">
-        <div className="w-7 h-7 bg-brand-800 rounded flex items-center justify-center">
-          <span className="text-white font-bold text-xs">P</span>
-        </div>
+        <BrandMark size={28} tone="navy" />
         <span className="text-sm font-semibold text-brand-900">Admin</span>
       </div>
     </header>

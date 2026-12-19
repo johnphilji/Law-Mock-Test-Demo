@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { Button } from "@/components/ui/button";
-import { Card, Badge, DataTable, Breadcrumbs, Tabs, Modal, type Column, type TabItem } from "@/components/ui/components";
+import { Card, Badge, DataTable, Breadcrumbs, Tabs, Modal, type Column, type TabItem, useToast } from "@/components/ui/components";
 import { formatDateTime, formatRelative } from "@/utils/formatters";
 import { Eye, CheckCircle2, AlertCircle, RefreshCw, MessageSquare } from "lucide-react";
 
@@ -20,6 +20,7 @@ interface RealObjectionItem {
 }
 
 export default function ObjectionsPage() {
+  const { toast } = useToast();
   const [objections, setObjections] = useState<RealObjectionItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -63,7 +64,7 @@ export default function ObjectionsPage() {
       setSelectedObjection(null);
       await fetchObjections();
     } catch (err: any) {
-      alert(err.message || "Action failed");
+      toast("error", err.message || "Action failed");
     }
   };
 

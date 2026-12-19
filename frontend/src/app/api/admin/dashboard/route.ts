@@ -7,7 +7,13 @@ export async function GET() {
     await requireAdmin();
 
     const startOfToday = new Date();
-    startOfToday.setHours(0, 0, 0, 0);
+    // Midnight in India (IST, UTC+5:30), whatever the server's own time zone is.
+    {
+      const istOffset = 330 * 60 * 1000;
+      const istNow = new Date(Date.now() + istOffset);
+      istNow.setUTCHours(0, 0, 0, 0);
+      startOfToday.setTime(istNow.getTime() - istOffset);
+    }
 
     const [
       totalStudents,
@@ -138,7 +144,36 @@ export async function GET() {
       status: t.status,
     }));
 
+    // Last 14 days (IST calendar days) of captured revenue and completed attempts.
+    const DAYS = 14;
+    const IST_MS = 330 * 60 * 1000;
+    const dayKey = (d: Date) => new Date(d.getTime() + IST_MS).toISOString().slice(0, 10);
+    const todayKey = dayKey(new Date());
+    const since = new Date(Date.parse(todayKey + "T00:00:00Z") - IST_MS - (DAYS - 1) * 86_400_000);
+    const [paidRows, attemptRows] = await Promise.all([
+      prisma.payment.findMany({ where: { status: "CAPTURED", createdAt: { gte: since } }, select: { amountPaise: true, createdAt: true } }),
+      prisma.attempt.findMany({
+        where: { status: { in: ["SUBMITTED", "AUTO_SUBMITTED"] }, submittedAt: { gte: since } },
+        select: { submittedAt: true },
+      }),
+    ]);
+    const daily = Array.from({ length: DAYS }, (_, i) => ({
+      date: dayKey(new Date(since.getTime() + IST_MS / 2 + i * 86_400_000)),
+      revenuePaise: 0,
+      attempts: 0,
+    }));
+    const byDate = new Map(daily.map((d) => [d.date, d]));
+    for (const p of paidRows) {
+      const d = byDate.get(dayKey(p.createdAt));
+      if (d) d.revenuePaise += p.amountPaise;
+    }
+    for (const a of attemptRows) {
+      const d = a.submittedAt && byDate.get(dayKey(a.submittedAt));
+      if (d) d.attempts += 1;
+    }
+
     return NextResponse.json({
+      daily,
       stats: {
         totalStudents,
         activeStudents,

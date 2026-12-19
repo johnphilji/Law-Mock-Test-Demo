@@ -1,8 +1,9 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { Card, Badge, DataTable, Breadcrumbs, Tabs, SearchInput, Modal, type Column, type TabItem } from "@/components/ui/components";
+import { Card, Badge, DataTable, Breadcrumbs, Tabs, SearchInput, Modal, type Column, type TabItem, useToast } from "@/components/ui/components";
 import { Input, Textarea } from "@/components/ui/input";
 import { formatDate } from "@/utils/formatters";
 import { Plus, AlertCircle, RefreshCw, Layers } from "lucide-react";
@@ -20,6 +21,7 @@ interface RealExam {
 }
 
 export default function ExamsPage() {
+  const { toast } = useToast();
   const [exams, setExams] = useState<RealExam[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -109,7 +111,7 @@ export default function ExamsPage() {
 
       await fetchExams();
     } catch (err: any) {
-      alert(err.message || "Action failed");
+      toast("error", err.message || "Action failed");
     }
   };
 
@@ -131,7 +133,7 @@ export default function ExamsPage() {
   const columns: Column<RealExam>[] = [
     { key: "name", header: "Examination", render: (r) => (
       <div>
-        <p className="font-semibold text-foreground text-sm">{r.name}</p>
+        <Link href={`/admin/exams/${r.id}`} className="font-semibold text-foreground text-sm hover:text-brand-700 hover:underline">{r.name}</Link>
         <p className="text-xs text-muted-foreground mt-0.5 font-mono">/{r.slug}</p>
       </div>
     )},
@@ -151,6 +153,9 @@ export default function ExamsPage() {
     ), className: "w-28" },
     { key: "actions", header: "", render: (r) => (
       <div className="flex gap-1 justify-end">
+        <Link href={`/admin/exams/${r.id}`} className="inline-flex h-8 items-center rounded px-3 text-xs font-medium text-foreground hover:bg-muted">
+          Manage
+        </Link>
         <Button
           variant="ghost"
           size="sm"
@@ -160,7 +165,7 @@ export default function ExamsPage() {
           {r.isActive ? "Archive" : "Activate"}
         </Button>
       </div>
-    ), className: "w-24" },
+    ), className: "w-40" },
   ];
 
   return (

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent, Suspense } from "react";
+import { BrandMark } from "@/components/ui/brand";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -163,9 +164,7 @@ export default function ResetPasswordPage() {
     <div className="min-h-screen flex items-center justify-center p-6 bg-muted">
       <div className="w-full max-w-[420px]">
         <div className="flex items-center gap-2.5 mb-8 justify-center">
-          <div className="w-8 h-8 bg-brand-800 rounded flex items-center justify-center">
-            <span className="text-white font-bold text-sm">P</span>
-          </div>
+          <BrandMark size={32} tone="navy" />
           <span className="text-base font-semibold text-brand-900">Panther Law Prep</span>
         </div>
 

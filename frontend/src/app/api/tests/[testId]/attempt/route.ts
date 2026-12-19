@@ -17,19 +17,11 @@ export async function POST(
         exam: true,
         questions: {
           include: {
-            question: {
-              include: {
-                versions: {
-                  orderBy: { version: "desc" },
-                  take: 1,
-                  include: {
-                    options: {
-                      orderBy: { displayOrder: "asc" },
-                    },
-                  },
-                },
-                subject: true,
-              },
+            question: { include: { subject: true } },
+            // The version locked into the test when the question was added —
+            // later edits in the question bank must not change a published paper.
+            questionVersion: {
+              include: { options: { orderBy: { displayOrder: "asc" } } },
             },
           },
           orderBy: { questionOrder: "asc" },
@@ -100,7 +92,7 @@ export async function POST(
 
       // Build questions snapshot (which stores correct answers safely server-side)
       const snapshotQuestions = test.questions.map((tq) => {
-        const v = tq.question.versions[0];
+        const v = tq.questionVersion;
         const opts = v?.options || [];
         return {
           questionId: tq.question.id,
@@ -149,7 +141,7 @@ export async function POST(
           data: test.questions.map((tq, idx) => ({
             attemptId: newAttempt.id,
             questionId: tq.question.id,
-            questionVersionId: tq.question.versions[0]?.id || "",
+            questionVersionId: tq.questionVersionId,
             displayOrder: tq.questionOrder || idx + 1,
           })),
         });
@@ -170,22 +162,29 @@ export async function POST(
 
     // 4. SANITIZE questions before sending to client:
     // Strips correct answers, explanations, and internal IDs
-    const sanitizedQuestions = test.questions.map((tq, idx) => {
-      const v = tq.question.versions[0];
-      const opts = v?.options || [];
-      return {
-        id: tq.question.id,
-        order: tq.questionOrder || idx + 1,
-        subject: tq.question.subject?.name || "General",
-        text: v?.questionText || "",
-        marks: Number(tq.marks),
-        negativeMarks: Number(tq.negativeMarks),
-        options: opts.map((opt) => ({
-          key: opt.optionKey,
-          text: opt.optionText,
-        })),
-      };
+    // Built from this attempt's own question list (fixed when it started), so a
+    // resumed attempt shows the same paper even if the test was edited meanwhile.
+    const attemptQuestions = await prisma.attemptQuestion.findMany({
+      where: { attemptId: attempt.id },
+      orderBy: { displayOrder: "asc" },
+      include: {
+        question: { select: { subject: { select: { name: true } } } },
+        questionVersion: { include: { options: { orderBy: { displayOrder: "asc" } } } },
+      },
     });
+    const snapshot = (attempt.snapshot?.questionsSnapshot ?? { questions: [] }) as {
+      questions: { questionId: string; marks: number; negativeMarks: number }[];
+    };
+    const marksById = new Map(snapshot.questions.map((q) => [q.questionId, q]));
+    const sanitizedQuestions = attemptQuestions.map((aq, idx) => ({
+      id: aq.questionId,
+      order: idx + 1,
+      subject: aq.question.subject?.name || "General",
+      text: aq.questionVersion.questionText,
+      marks: Number(marksById.get(aq.questionId)?.marks ?? 1),
+      negativeMarks: Number(marksById.get(aq.questionId)?.negativeMarks ?? 0),
+      options: aq.questionVersion.options.map((opt) => ({ key: opt.optionKey, text: opt.optionText })),
+    }));
 
     // Map existing answers if resuming
     const savedAnswers: Record<string, string> = {};

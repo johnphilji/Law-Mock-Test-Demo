@@ -1,368 +1,173 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { 
-  ArrowLeft, 
-  Save, 
-  Plus, 
-  Trash2, 
-  Settings, 
-  FileCheck, 
-  Award,
-  AlertCircle,
-  Loader2
-} from "lucide-react";
+import { ArrowLeft, ArrowRight, FileUp, Info } from "lucide-react";
+import { Breadcrumbs } from "@/components/ui/components";
+import { Button } from "@/components/ui/button";
 
-export default function NewTestBuilderPage() {
+interface ExamOption {
+  id: string;
+  name: string;
+  isActive: boolean;
+}
+
+export default function NewTestPage() {
   const router = useRouter();
-  
-  // Test paper metadata
-  const [title, setTitle] = useState("");
-  const [examName, setExamName] = useState("All India Bar Examination (AIBE) XXI");
-  const [type, setType] = useState<"MOCK" | "SECTIONAL" | "TOPIC">("MOCK");
-  const [durationMinutes, setDurationMinutes] = useState(210);
-  const [priceRupees, setPriceRupees] = useState(299);
-  const [discountRupees, setDiscountRupees] = useState(199);
-  const [isFree, setIsFree] = useState(false);
-  
-  // Marking scheme
-  const [correctMarks, setCorrectMarks] = useState(1.0);
-  const [negativeMarks, setNegativeMarks] = useState(0.0);
-
-  // Sections Blueprint
-  const [sections, setSections] = useState([
-    { id: "sec_1", name: "Section A: Constitutional Law & IPC", questionCount: 30 },
-    { id: "sec_2", name: "Section B: CrPC, Evidence & CPC", questionCount: 30 },
-    { id: "sec_3", name: "Section C: Commercial & Special Laws", questionCount: 40 },
-  ]);
-
+  const [exams, setExams] = useState<ExamOption[]>([]);
+  const [form, setForm] = useState({
+    title: "",
+    examId: "",
+    type: "MOCK",
+    durationMinutes: 210,
+    negativeMarking: 0,
+    instructions: "",
+  });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const handleAddSection = () => {
-    const nextIdx = sections.length + 1;
-    setSections([
-      ...sections,
-      { id: `sec_${Date.now()}`, name: `Section ${String.fromCharCode(64 + nextIdx)}: New Section`, questionCount: 20 }
-    ]);
-  };
+  useEffect(() => {
+    fetch("/api/admin/exams")
+      .then((r) => (r.ok ? r.json() : { exams: [] }))
+      .then((d) => {
+        const list: ExamOption[] = (d.exams ?? []).filter((e: ExamOption) => e.isActive);
+        setExams(list);
+        // /admin/tests/new?examId=… preselects the exam (linked from the exam page)
+        const wanted = new URLSearchParams(window.location.search).get("examId");
+        const initial = list.find((e) => e.id === wanted) ?? list[0];
+        if (initial) setForm((f) => ({ ...f, examId: f.examId || initial.id }));
+      })
+      .catch(() => {});
+  }, []);
 
-  const handleRemoveSection = (id: string) => {
-    setSections(sections.filter(s => s.id !== id));
-  };
-
-  const totalQuestions = sections.reduce((acc, curr) => acc + Number(curr.questionCount || 0), 0);
-  const maxMarks = totalQuestions * correctMarks;
-
-  const handleSave = async (publishDirectly: boolean) => {
-    if (!title.trim()) {
-      setError("Please provide a Title for the mock test.");
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!form.title.trim()) {
+      setError("Give the test a title.");
       return;
     }
-
+    if (!form.examId) {
+      setError("Create an exam first (Exams → Create Exam), then come back.");
+      return;
+    }
     setSaving(true);
     setError(null);
-
     try {
       const res = await fetch("/api/admin/tests", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          title: title.trim(),
-          examName: examName.trim(),
-          type,
-          durationMinutes: Number(durationMinutes) || 120,
-          totalMarks: maxMarks,
-          negativeMarking: Number(negativeMarks) || 0,
-          status: publishDirectly ? "PUBLISHED" : "DRAFT",
-        }),
+        body: JSON.stringify({ ...form, totalMarks: 0, status: "DRAFT" }),
       });
-
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || "Failed to create test blueprint in database");
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Could not create the test");
+      if (form.instructions.trim()) {
+        await fetch(`/api/admin/tests/${data.test.id}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ instructions: form.instructions }),
+        });
       }
-
-      router.push("/admin/tests");
-    } catch (err: any) {
-      setError(err.message || "Failed to save test blueprint");
+      router.push(`/admin/tests/${data.test.id}`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not create the test");
       setSaving(false);
     }
   };
 
   return (
-    <div className="space-y-6 max-w-5xl mx-auto pb-16 font-sans">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-4">
+    <div className="mx-auto max-w-3xl space-y-6 pb-16">
+      <Breadcrumbs items={[{ label: "Admin", href: "/admin" }, { label: "Mock Tests", href: "/admin/tests" }, { label: "Create Test" }]} />
+
+      <div className="flex items-start justify-between gap-4">
         <div>
-          <Link href="/admin/tests" className="text-xs font-semibold text-slate-500 hover:text-slate-800 flex items-center gap-1">
-            <ArrowLeft className="w-3.5 h-3.5" /> Back to Test Management
+          <Link href="/admin/tests" className="flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground">
+            <ArrowLeft className="h-3.5 w-3.5" /> Back to Mock Tests
           </Link>
-          <h1 className="text-2xl font-bold text-slate-900 mt-1">CBT Mock Test Blueprint Builder</h1>
-          <p className="text-xs text-slate-500">Configure exam parameters, section breakdown, duration, and save directly to PostgreSQL.</p>
+          <h1 className="mt-1 text-2xl font-bold text-foreground">Create a mock test</h1>
+          <p className="text-sm text-muted-foreground">Set up the paper, then add questions in the next step.</p>
         </div>
-
-        <div className="flex items-center gap-2.5">
-          <button
-            onClick={() => router.push("/admin/tests")}
-            disabled={saving}
-            className="px-4 py-2 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition"
-          >
-            Cancel
-          </button>
-          <button
-            onClick={() => handleSave(false)}
-            disabled={saving}
-            className="px-4 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-semibold shadow-xs transition"
-          >
-            Save as Draft
-          </button>
-          <button
-            onClick={() => handleSave(true)}
-            disabled={saving}
-            className="px-5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white text-xs font-semibold shadow-xs flex items-center gap-1.5 transition"
-          >
-            {saving ? (
-              <>
-                <Loader2 className="w-4 h-4 animate-spin" /> Saving to Database...
-              </>
-            ) : (
-              <>
-                <Save className="w-4 h-4" /> Save & Publish Test
-              </>
-            )}
-          </button>
-        </div>
+        <Link href="/admin/tests/import">
+          <Button variant="outline">
+            <FileUp className="h-4 w-4" /> Import from document
+          </Button>
+        </Link>
       </div>
 
-      {error && (
-        <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs flex items-start gap-2.5">
-          <AlertCircle className="w-4 h-4 text-red-500 shrink-0 mt-0.5" />
-          <span>{error}</span>
-        </div>
-      )}
+      <ol className="flex items-center gap-3 text-xs font-medium">
+        <li className="flex items-center gap-2 text-brand-800">
+          <span className="flex h-6 w-6 items-center justify-center rounded-full bg-brand-800 text-white">1</span> Paper details
+        </li>
+        <li className="h-px w-10 bg-border-strong" />
+        <li className="flex items-center gap-2 text-muted-foreground">
+          <span className="flex h-6 w-6 items-center justify-center rounded-full border border-border-strong">2</span> Add questions
+        </li>
+        <li className="h-px w-10 bg-border-strong" />
+        <li className="flex items-center gap-2 text-muted-foreground">
+          <span className="flex h-6 w-6 items-center justify-center rounded-full border border-border-strong">3</span> Publish
+        </li>
+      </ol>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Main Configuration (2 cols) */}
-        <div className="lg:col-span-2 space-y-6">
-          {/* General Information */}
-          <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-2xs space-y-4">
-            <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
-              <FileCheck className="w-4 h-4 text-blue-600" /> General Test Details
-            </h2>
+      <form onSubmit={submit} className="space-y-5 rounded-xl border border-border bg-white p-6 shadow-sm">
+        {error && <div className="rounded-lg border border-danger-200 bg-danger-50 p-3 text-sm text-danger-700">{error}</div>}
 
-            <div className="space-y-3">
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Mock Test Title *</label>
-                <input
-                  type="text"
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  placeholder="e.g. AIBE XXI All-India Grand Mock Test #01"
-                  className="w-full px-3.5 py-2 rounded-lg border border-slate-200 text-sm focus:outline-hidden focus:ring-2 focus:ring-blue-500"
-                />
-              </div>
+        <label className="block">
+          <span className="mb-1 block text-sm font-medium text-foreground">
+            Test title <span className="text-danger-500">*</span>
+          </span>
+          <input autoFocus className="input" placeholder="e.g. AIBE XXI Full Mock Test 1" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
+        </label>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Target Examination</label>
-                  <input
-                    type="text"
-                    value={examName}
-                    onChange={(e) => setExamName(e.target.value)}
-                    placeholder="e.g. All India Bar Examination (AIBE) XXI"
-                    className="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs bg-white"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Test Type</label>
-                  <select
-                    value={type}
-                    onChange={(e) => setType(e.target.value as any)}
-                    className="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs bg-white"
-                  >
-                    <option value="MOCK">Full Mock Test</option>
-                    <option value="SECTIONAL">Sectional Test</option>
-                    <option value="TOPIC">Topic Mastery Test</option>
-                  </select>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Duration (Minutes)</label>
-                  <input
-                    type="number"
-                    value={durationMinutes}
-                    onChange={(e) => setDurationMinutes(Number(e.target.value))}
-                    className="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Examination Mode</label>
-                  <div className="px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-600 font-medium">
-                    Strict Proctored (NTA CBT Full Window)
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Section Blueprinting */}
-          <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-2xs space-y-4">
-            <div className="flex items-center justify-between">
-              <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
-                <Settings className="w-4 h-4 text-blue-600" /> Sections & Question Allocation
-              </h2>
-              <button
-                type="button"
-                onClick={handleAddSection}
-                className="text-xs text-blue-600 font-semibold hover:text-blue-800 flex items-center gap-1"
-              >
-                <Plus className="w-3.5 h-3.5" /> Add Section
-              </button>
-            </div>
-
-            <div className="space-y-3">
-              {sections.map((sec, idx) => (
-                <div key={sec.id} className="p-4 rounded-xl border border-slate-200 bg-slate-50/50 flex flex-col sm:flex-row gap-3 items-center justify-between">
-                  <div className="flex-1 w-full">
-                    <input
-                      type="text"
-                      value={sec.name}
-                      onChange={(e) => {
-                        const copy = [...sections];
-                        copy[idx]!.name = e.target.value;
-                        setSections(copy);
-                      }}
-                      className="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold bg-white"
-                    />
-                  </div>
-
-                  <div className="flex items-center gap-3 w-full sm:w-auto">
-                    <div className="flex items-center gap-1.5">
-                      <span className="text-[11px] text-slate-500 whitespace-nowrap">Questions:</span>
-                      <input
-                        type="number"
-                        value={sec.questionCount}
-                        onChange={(e) => {
-                          const copy = [...sections];
-                          copy[idx]!.questionCount = Number(e.target.value);
-                          setSections(copy);
-                        }}
-                        className="w-16 px-2 py-1 rounded border border-slate-200 text-xs text-center bg-white"
-                      />
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => handleRemoveSection(sec.id)}
-                      disabled={sections.length <= 1}
-                      className="p-1.5 text-slate-400 hover:text-red-600 disabled:opacity-30 transition"
-                      title="Remove section"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  </div>
-                </div>
+        <div className="grid gap-5 sm:grid-cols-2">
+          <label className="block">
+            <span className="mb-1 block text-sm font-medium text-foreground">Exam</span>
+            <select className="input" value={form.examId} onChange={(e) => setForm({ ...form, examId: e.target.value })}>
+              {exams.length === 0 && <option value="">No active exams — create one first</option>}
+              {exams.map((e) => (
+                <option key={e.id} value={e.id}>
+                  {e.name}
+                </option>
               ))}
-            </div>
-          </div>
+            </select>
+          </label>
+          <label className="block">
+            <span className="mb-1 block text-sm font-medium text-foreground">Test type</span>
+            <select className="input" value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })}>
+              <option value="MOCK">Full-length mock</option>
+              <option value="SECTIONAL">Sectional test</option>
+              <option value="TOPIC">Topic drill</option>
+            </select>
+          </label>
+          <label className="block">
+            <span className="mb-1 block text-sm font-medium text-foreground">Duration (minutes)</span>
+            <input type="number" min={1} max={600} className="input" value={form.durationMinutes} onChange={(e) => setForm({ ...form, durationMinutes: Number(e.target.value) })} />
+          </label>
+          <label className="block">
+            <span className="mb-1 block text-sm font-medium text-foreground">Negative marks per wrong answer</span>
+            <input type="number" min={0} step={0.25} className="input" value={form.negativeMarking} onChange={(e) => setForm({ ...form, negativeMarking: Number(e.target.value) })} />
+            <span className="mt-1 block text-xs text-muted-foreground">AIBE has no negative marking (0). CLAT uses 0.25.</span>
+          </label>
         </div>
 
-        {/* Sidebar Summary & Marking Rules (1 col) */}
-        <div className="space-y-6">
-          {/* Marking Rules */}
-          <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-2xs space-y-4">
-            <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-              <Award className="w-4 h-4 text-purple-600" /> NTA Marking Scheme
-            </h2>
+        <label className="block">
+          <span className="mb-1 block text-sm font-medium text-foreground">Paper instructions (optional)</span>
+          <textarea rows={4} className="input h-auto py-2" placeholder="Shown to candidates on the instructions screen, e.g. 'Bare Acts without notes are permitted.'" value={form.instructions} onChange={(e) => setForm({ ...form, instructions: e.target.value })} />
+        </label>
 
-            <div className="space-y-3 text-xs">
-              <div>
-                <label className="block text-slate-700 font-semibold mb-1">Marks for Correct Answer</label>
-                <input
-                  type="number"
-                  step="0.5"
-                  value={correctMarks}
-                  onChange={(e) => setCorrectMarks(Number(e.target.value))}
-                  className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white"
-                />
-              </div>
-
-              <div>
-                <label className="block text-slate-700 font-semibold mb-1">Negative Marks for Incorrect</label>
-                <input
-                  type="number"
-                  step="0.05"
-                  value={negativeMarks}
-                  onChange={(e) => setNegativeMarks(Number(e.target.value))}
-                  className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white"
-                />
-              </div>
-
-              <div className="p-3 bg-slate-50 rounded-lg border border-slate-100 space-y-1 text-slate-600">
-                <div className="flex justify-between">
-                  <span>Total Questions:</span>
-                  <strong className="text-slate-800">{totalQuestions}</strong>
-                </div>
-                <div className="flex justify-between">
-                  <span>Maximum Marks:</span>
-                  <strong className="text-slate-800">{maxMarks.toFixed(1)}</strong>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Commercials */}
-          <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-2xs space-y-4">
-            <h2 className="text-sm font-bold text-slate-900">Commercials & Access Tier</h2>
-
-            <div className="space-y-3 text-xs">
-              <div className="flex items-center gap-2">
-                <input
-                  type="checkbox"
-                  id="isFree"
-                  checked={isFree}
-                  onChange={(e) => setIsFree(e.target.checked)}
-                  className="rounded text-blue-600"
-                />
-                <label htmlFor="isFree" className="text-slate-700 font-medium cursor-pointer">
-                  Make this test Free (Open Demo Mock)
-                </label>
-              </div>
-
-              {!isFree && (
-                <>
-                  <div>
-                    <label className="block text-slate-700 font-semibold mb-1">Listing Price (₹)</label>
-                    <input
-                      type="number"
-                      value={priceRupees}
-                      onChange={(e) => setPriceRupees(Number(e.target.value))}
-                      className="w-full px-3 py-2 rounded-lg border border-slate-200"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-slate-700 font-semibold mb-1">Discounted Offer Price (₹)</label>
-                    <input
-                      type="number"
-                      value={discountRupees}
-                      onChange={(e) => setDiscountRupees(Number(e.target.value))}
-                      className="w-full px-3 py-2 rounded-lg border border-slate-200"
-                    />
-                  </div>
-                </>
-              )}
-            </div>
-          </div>
+        <div className="flex items-start gap-2 rounded-lg bg-muted p-3 text-xs text-muted-foreground">
+          <Info className="mt-0.5 h-4 w-4 shrink-0" />
+          The test is saved as a draft. Students only see it after you add questions and publish it. Access is included in the student plan — there is no per-test price.
         </div>
-      </div>
+
+        <div className="flex justify-end gap-2 border-t border-border pt-5">
+          <Button type="button" variant="outline" onClick={() => router.push("/admin/tests")} disabled={saving}>
+            Cancel
+          </Button>
+          <Button type="submit" loading={saving} disabled={saving}>
+            Continue to questions <ArrowRight className="h-4 w-4" />
+          </Button>
+        </div>
+      </form>
     </div>
   );
 }

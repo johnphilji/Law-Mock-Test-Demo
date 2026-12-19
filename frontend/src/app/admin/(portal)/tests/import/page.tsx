@@ -71,7 +71,7 @@ export default function ImportMockTestPage() {
     totalMarks: 100,
     positiveMarks: 1,
     negativeMarks: 0,
-    instructions: ["Standard NTA CBT Computer-Based Examination Rules Apply."],
+    instructions: ["Standard computer-based examination rules apply."],
   });
 
   // Extracted questions & filter

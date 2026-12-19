@@ -23,6 +23,7 @@ import { formatCurrency, formatRelative } from "@/utils/formatters";
 import { Badge } from "@/components/ui/components";
 
 interface DashboardData {
+  daily: { date: string; revenuePaise: number; attempts: number }[];
   stats: {
     totalStudents: number;
     activeStudents: number;
@@ -103,7 +104,7 @@ export default function AdminDashboardPage() {
   };
 
   useEffect(() => {
-    fetchDashboard();
+    void Promise.resolve().then(fetchDashboard);
   }, []);
 
   const now = new Date();
@@ -129,7 +130,7 @@ export default function AdminDashboardPage() {
             <span className="text-[11px] font-semibold text-brand-700 bg-brand-50 px-2 py-0.5 rounded border border-brand-200 uppercase tracking-wider">
               Control Centre
             </span>
-            <span className="text-xs text-muted-foreground">• Live Supabase Database</span>
+            <span className="text-xs text-muted-foreground">• Live data</span>
           </div>
           <h1 className="text-2xl font-bold tracking-tight text-foreground mt-1">Platform Overview</h1>
           <p className="text-xs text-muted-foreground mt-0.5">{dateFormatted}</p>
@@ -140,10 +141,10 @@ export default function AdminDashboardPage() {
             onClick={fetchDashboard}
             disabled={loading}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border text-xs font-medium text-slate-700 hover:bg-slate-50 transition disabled:opacity-50"
-            title="Refresh database metrics"
+            title="Refresh"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin text-brand-600" : "text-slate-500"}`} />
-            <span>Sync Data</span>
+            <span>Refresh</span>
           </button>
 
           <Link
@@ -178,7 +179,7 @@ export default function AdminDashboardPage() {
         <div className="bg-white p-4 rounded-xl border border-border shadow-2xs space-y-1">
           <div className="flex items-center justify-between text-muted-foreground">
             <span className="text-[11px] font-medium uppercase tracking-wider">Students</span>
-            <Users className="w-4 h-4 text-blue-600" />
+            <Users className="w-4 h-4 text-brand-500" />
           </div>
           <p className="text-2xl font-bold tracking-tight text-foreground">
             {loading ? <span className="inline-block w-12 h-6 bg-slate-100 animate-pulse rounded" /> : stats?.totalStudents ?? 0}
@@ -192,13 +193,13 @@ export default function AdminDashboardPage() {
         <div className="bg-white p-4 rounded-xl border border-border shadow-2xs space-y-1">
           <div className="flex items-center justify-between text-muted-foreground">
             <span className="text-[11px] font-medium uppercase tracking-wider">Mock Tests</span>
-            <Layers className="w-4 h-4 text-indigo-600" />
+            <Layers className="w-4 h-4 text-brand-500" />
           </div>
           <p className="text-2xl font-bold tracking-tight text-foreground">
             {loading ? <span className="inline-block w-12 h-6 bg-slate-100 animate-pulse rounded" /> : stats?.publishedMockTests ?? 0}
           </p>
           <p className="text-[11px] text-muted-foreground">
-            {stats ? `${stats.draftMockTests} drafts in prep` : "—"}
+            {stats ? `${stats.draftMockTests} draft${stats.draftMockTests === 1 ? "" : "s"} in progress` : "—"}
           </p>
         </div>
 
@@ -206,7 +207,7 @@ export default function AdminDashboardPage() {
         <div className="bg-white p-4 rounded-xl border border-border shadow-2xs space-y-1">
           <div className="flex items-center justify-between text-muted-foreground">
             <span className="text-[11px] font-medium uppercase tracking-wider">Total Attempts</span>
-            <PlayCircle className="w-4 h-4 text-emerald-600" />
+            <PlayCircle className="w-4 h-4 text-brand-500" />
           </div>
           <p className="text-2xl font-bold tracking-tight text-foreground">
             {loading ? <span className="inline-block w-12 h-6 bg-slate-100 animate-pulse rounded" /> : stats?.totalAttempts ?? 0}
@@ -220,7 +221,7 @@ export default function AdminDashboardPage() {
         <div className="bg-white p-4 rounded-xl border border-border shadow-2xs space-y-1">
           <div className="flex items-center justify-between text-muted-foreground">
             <span className="text-[11px] font-medium uppercase tracking-wider">Active Plans</span>
-            <ShieldCheck className="w-4 h-4 text-purple-600" />
+            <ShieldCheck className="w-4 h-4 text-brand-500" />
           </div>
           <p className="text-2xl font-bold tracking-tight text-foreground">
             {loading ? <span className="inline-block w-12 h-6 bg-slate-100 animate-pulse rounded" /> : stats?.activeSubscriptions ?? 0}
@@ -234,7 +235,7 @@ export default function AdminDashboardPage() {
         <div className="bg-white p-4 rounded-xl border border-border shadow-2xs space-y-1">
           <div className="flex items-center justify-between text-muted-foreground">
             <span className="text-[11px] font-medium uppercase tracking-wider">Captured Revenue</span>
-            <CreditCard className="w-4 h-4 text-emerald-600" />
+            <CreditCard className="w-4 h-4 text-brand-500" />
           </div>
           <p className="text-2xl font-bold tracking-tight text-slate-900">
             {loading ? <span className="inline-block w-16 h-6 bg-slate-100 animate-pulse rounded" /> : formatCurrency(netRevenuePaise)}
@@ -249,17 +250,35 @@ export default function AdminDashboardPage() {
         {/* Today's Revenue */}
         <div className="bg-white p-4 rounded-xl border border-border shadow-2xs space-y-1">
           <div className="flex items-center justify-between text-muted-foreground">
-            <span className="text-[11px] font-medium uppercase tracking-wider">Today's Revenue</span>
-            <TrendingUp className="w-4 h-4 text-blue-600" />
+            <span className="text-[11px] font-medium uppercase tracking-wider">Today&apos;s Revenue</span>
+            <TrendingUp className="w-4 h-4 text-brand-500" />
           </div>
           <p className="text-2xl font-bold tracking-tight text-slate-900">
             {loading ? <span className="inline-block w-14 h-6 bg-slate-100 animate-pulse rounded" /> : formatCurrency(stats?.todayRevenuePaise ?? 0)}
           </p>
           <p className="text-[11px] text-muted-foreground">
-            Since 00:00 UTC today
+            Since midnight IST
           </p>
         </div>
       </div>
+
+      {/* 14-day trends: two single-series charts (never one dual-axis chart) */}
+      {data?.daily && (
+        <div className="grid gap-5 lg:grid-cols-2">
+          <TrendChart
+            title="Revenue"
+            subtitle="Captured payments per day, last 14 days"
+            points={data.daily.map((d) => ({ date: d.date, value: d.revenuePaise / 100 }))}
+            format={(v) => `₹${v.toLocaleString("en-IN")}`}
+          />
+          <TrendChart
+            title="Completed attempts"
+            subtitle="Tests submitted per day, last 14 days"
+            points={data.daily.map((d) => ({ date: d.date, value: d.attempts }))}
+            format={(v) => `${v}`}
+          />
+        </div>
+      )}
 
       {/* Main Two-Column Activity Dashboard */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
@@ -326,7 +345,7 @@ export default function AdminDashboardPage() {
         <div className="bg-white rounded-xl border border-border shadow-2xs overflow-hidden flex flex-col">
           <div className="p-4 sm:p-5 border-b border-border flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <CreditCard className="w-4 h-4 text-emerald-600" />
+              <CreditCard className="w-4 h-4 text-brand-500" />
               <h2 className="text-sm font-bold text-foreground">Recent Transactions</h2>
             </div>
             <Link
@@ -380,7 +399,7 @@ export default function AdminDashboardPage() {
         <div className="bg-white rounded-xl border border-border shadow-2xs overflow-hidden flex flex-col">
           <div className="p-4 sm:p-5 border-b border-border flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Users className="w-4 h-4 text-blue-600" />
+              <Users className="w-4 h-4 text-brand-500" />
               <h2 className="text-sm font-bold text-foreground">Recent Registrations</h2>
             </div>
             <Link
@@ -401,7 +420,7 @@ export default function AdminDashboardPage() {
               data.recentStudents.map((s) => (
                 <div key={s.id} className="p-3.5 sm:px-5 flex items-center justify-between gap-3 hover:bg-slate-50/60 transition">
                   <div className="min-w-0 flex-1">
-                    <p className="text-xs font-bold text-foreground truncate">{s.name}</p>
+                    <Link href={`/admin/users/${s.id}`} className="text-xs font-bold text-foreground hover:text-brand-700 hover:underline truncate block">{s.name}</Link>
                     <p className="text-[11px] text-muted-foreground truncate">{s.email}</p>
                   </div>
                   <div className="flex items-center gap-2">
@@ -426,7 +445,7 @@ export default function AdminDashboardPage() {
         <div className="bg-white rounded-xl border border-border shadow-2xs overflow-hidden flex flex-col">
           <div className="p-4 sm:p-5 border-b border-border flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <FileText className="w-4 h-4 text-indigo-600" />
+              <FileText className="w-4 h-4 text-brand-500" />
               <h2 className="text-sm font-bold text-foreground">Mock Test Catalogue</h2>
             </div>
             <Link
@@ -447,7 +466,7 @@ export default function AdminDashboardPage() {
               data.recentTests.map((t) => (
                 <div key={t.id} className="p-3.5 sm:px-5 flex items-center justify-between gap-3 hover:bg-slate-50/60 transition">
                   <div className="min-w-0 flex-1">
-                    <Link href={`/test/${t.id}`} className="text-xs font-bold text-foreground hover:text-brand-700 transition truncate block">
+                    <Link href={`/admin/tests/${t.id}`} className="text-xs font-bold text-foreground hover:text-brand-700 hover:underline transition truncate block">
                       {t.title}
                     </Link>
                     <p className="text-[11px] text-muted-foreground truncate">
@@ -484,6 +503,94 @@ export default function AdminDashboardPage() {
           </div>
         </div>
       </div>
+    </div>
+  );
+}
+
+// Single-series daily bar chart: one hue, 4px rounded tops on a shared baseline,
+// 2px gaps, recessive gridlines, per-bar hover tooltip and a screen-reader table.
+function TrendChart({
+  title,
+  subtitle,
+  points,
+  format,
+}: {
+  title: string;
+  subtitle: string;
+  points: { date: string; value: number }[];
+  format: (v: number) => string;
+}) {
+  const [hover, setHover] = useState<number | null>(null);
+  const total = points.reduce((s, p) => s + p.value, 0);
+  const rawMax = Math.max(0, ...points.map((p) => p.value));
+  // Round the axis top to a friendly number so the two gridlines read cleanly.
+  const step = rawMax <= 4 ? 1 : Math.pow(10, Math.floor(Math.log10(rawMax)));
+  const max = Math.max(step, Math.ceil(rawMax / step) * step);
+  const label = (d: string) => new Date(d + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+  const active = hover === null ? null : points[hover];
+
+  return (
+    <div className="rounded-xl border border-border bg-white p-5">
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <h2 className="text-sm font-semibold text-foreground">{title}</h2>
+          <p className="text-xs text-muted-foreground">{subtitle}</p>
+        </div>
+        <div className="text-right">
+          <p className="text-xl font-semibold tabular-nums text-foreground">{format(active ? active.value : total)}</p>
+          <p className="text-[11px] text-muted-foreground">{active ? label(active.date) : "14-day total"}</p>
+        </div>
+      </div>
+
+      <div className="relative mt-4 h-40 pl-10">
+        {[1, 0.5, 0].map((f) => (
+          <div key={f} className="absolute left-10 right-0 flex items-center" style={{ bottom: `${f * 100}%` }}>
+            {Number.isInteger(max * f) && (
+              <span className="absolute -left-10 w-8 -translate-y-1/2 text-right text-[10px] tabular-nums text-muted-foreground">
+                {format(max * f)}
+              </span>
+            )}
+            <div className={`h-px w-full ${f === 0 ? "bg-border-strong" : "bg-border"}`} />
+          </div>
+        ))}
+        <div className="absolute inset-0 left-10 flex items-end gap-[2px]" onMouseLeave={() => setHover(null)}>
+          {points.map((p, i) => (
+            <div
+              key={p.date}
+              className="group relative flex h-full flex-1 cursor-default items-end"
+              onMouseEnter={() => setHover(i)}
+              aria-hidden
+            >
+              <div
+                className={`w-full rounded-t-[4px] transition-colors ${hover === i ? "bg-brand-800" : "bg-brand-600"}`}
+                style={{ height: p.value ? `${(p.value / max) * 100}%` : "0%", minHeight: p.value ? 3 : 0 }}
+              />
+              {hover === i && (
+                <div className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-1 -translate-x-1/2 whitespace-nowrap rounded-md bg-brand-900 px-2 py-1 text-[11px] text-white shadow">
+                  <span className="font-semibold tabular-nums">{format(p.value)}</span> · {label(p.date)}
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="mt-1.5 flex justify-between pl-10 text-[10px] text-muted-foreground">
+        <span>{label(points[0]?.date ?? "")}</span>
+        <span>{label(points[Math.floor(points.length / 2)]?.date ?? "")}</span>
+        <span>Today</span>
+      </div>
+
+      <table className="sr-only">
+        <caption>{title} by day</caption>
+        <tbody>
+          {points.map((p) => (
+            <tr key={p.date}>
+              <th scope="row">{label(p.date)}</th>
+              <td>{format(p.value)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { Breadcrumbs, Card, Badge, DataTable, Tabs, type Column, type TabItem } from "@/components/ui/components";
+import { Breadcrumbs, Card, Badge, DataTable, Tabs, type Column, type TabItem, useToast } from "@/components/ui/components";
 import { formatRelative, formatDateTime } from "@/utils/formatters";
 import { Headphones, AlertCircle, RefreshCw, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -21,6 +21,7 @@ interface RealSupportTicket {
 }
 
 export default function SupportPage() {
+  const { toast } = useToast();
   const [tickets, setTickets] = useState<RealSupportTicket[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -70,7 +71,7 @@ export default function SupportPage() {
 
       await fetchTickets();
     } catch (err: any) {
-      alert(err.message || "Failed to resolve ticket");
+      toast("error", err.message || "Failed to resolve ticket");
     }
   };
 
