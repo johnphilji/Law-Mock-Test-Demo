@@ -60,7 +60,7 @@ export default function PrivacyPage() {
         <li>You can disconnect Google or Microsoft sign-in in Account settings.</li>
         <li>
           You can ask for a copy of your data, a correction, or deletion of your account by emailing{" "}
-          <a href="mailto:support@pantherlawprep.com" className="font-semibold text-brand-700">support@pantherlawprep.com</a>.
+          <a href="mailto:support@eduachieve.com" className="font-semibold text-brand-700">support@eduachieve.com</a>.
         </li>
       </ul>
 
@@ -75,7 +75,7 @@ export default function PrivacyPage() {
 
       <h2>Contact</h2>
       <p>
-        Questions about privacy: <a href="mailto:support@pantherlawprep.com" className="font-semibold text-brand-700">support@pantherlawprep.com</a>
+        Questions about privacy: <a href="mailto:support@eduachieve.com" className="font-semibold text-brand-700">support@eduachieve.com</a>
       </p>
     </>
   );

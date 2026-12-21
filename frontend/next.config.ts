@@ -24,7 +24,7 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       {
         protocol: "https",
-        hostname: "**.pantherlawprep.com",
+        hostname: "**.eduachieve.com",
       },
     ],
     // Modern formats for better performance.

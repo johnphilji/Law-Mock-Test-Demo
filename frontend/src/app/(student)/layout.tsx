@@ -258,7 +258,7 @@ export default function StudentLayout({
             <Link href="/account" className="hover:text-slate-700">Account</Link>
             <Link href="/privacy" className="hover:text-slate-700">Privacy</Link>
             <Link href="/terms" className="hover:text-slate-700">Terms</Link>
-            <a href="mailto:support@pantherlawprep.com" className="hover:text-slate-700">Contact support</a>
+            <a href="mailto:support@eduachieve.com" className="hover:text-slate-700">Contact support</a>
           </div>
         </div>
       </footer>

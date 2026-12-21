@@ -313,7 +313,7 @@ export default function PlanAndBillingPage() {
 
           <p className="flex items-start gap-2 px-1 text-xs text-slate-500">
             <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
-            Questions about a payment? Email support@pantherlawprep.com with your payment ID.
+            Questions about a payment? Email support@eduachieve.com with your payment ID.
           </p>
         </aside>
       </div>

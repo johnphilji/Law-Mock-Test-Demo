@@ -60,7 +60,7 @@ export default function TermsPage() {
 
       <h2>Contact</h2>
       <p>
-        <a href="mailto:support@pantherlawprep.com" className="font-semibold text-brand-700">support@pantherlawprep.com</a>
+        <a href="mailto:support@eduachieve.com" className="font-semibold text-brand-700">support@eduachieve.com</a>
       </p>
     </>
   );

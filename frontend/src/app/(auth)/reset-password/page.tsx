@@ -72,7 +72,7 @@ function ResetPasswordForm() {
         </div>
         <h2 className="text-lg font-semibold text-foreground">Password Reset Link Missing</h2>
         <p className="text-xs text-muted-foreground leading-relaxed">
-          A secure reset token is required to set a new password. Please check your email or contact support at support@pantherlawprep.com.
+          A secure reset token is required to set a new password. Please check your email or contact support at support@eduachieve.com.
         </p>
         <div className="pt-2">
           <Link href="/login">
