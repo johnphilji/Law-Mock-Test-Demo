@@ -96,7 +96,7 @@ function AdminLoginForm() {
               id="admin-email"
               label="Admin Email"
               type="email"
-              placeholder="admin@pantherlawprep.com"
+              placeholder="admin@eduachieve.com"
               value={email}
               onChange={(e) => { setEmail(e.target.value); setFieldErrors((f) => ({ ...f, email: "" })); }}
               error={fieldErrors.email}

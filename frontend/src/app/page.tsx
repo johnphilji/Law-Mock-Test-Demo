@@ -200,7 +200,7 @@ export default function Home() {
           <div style={{ marginTop: 8, fontSize: 12, display: "flex", gap: 16, justifyContent: "center" }}>
             <a href="/privacy" style={{ color: "inherit", opacity: 0.75 }}>Privacy Policy</a>
             <a href="/terms" style={{ color: "inherit", opacity: 0.75 }}>Terms of Service</a>
-            <a href="mailto:support@pantherlawprep.com" style={{ color: "inherit", opacity: 0.75 }}>Contact</a>
+            <a href="mailto:support@eduachieve.com" style={{ color: "inherit", opacity: 0.75 }}>Contact</a>
             <a href="/admin/login" style={{ color: "inherit", opacity: 0.6 }}>Staff sign-in</a>
           </div>
         </footer>
