@@ -110,7 +110,7 @@ export default function ObjectionsPage() {
 
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground">Question Objections</h1>
+          <h1 className="text-[1.75rem] font-semibold leading-tight text-brand-950">Question Objections</h1>
           <p className="text-xs text-muted-foreground mt-0.5">
             Review student challenges against test answer keys, question validity, and drafting discrepancies.
           </p>

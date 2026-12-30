@@ -100,7 +100,7 @@ export default function SubscriptionsPage() {
 
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground">Subscriptions & Entitlements</h1>
+          <h1 className="text-[1.75rem] font-semibold leading-tight text-brand-950">Subscriptions & Entitlements</h1>
           <p className="text-xs text-muted-foreground mt-0.5">
             Audit student test series subscriptions, active validity periods, and linked payment references.
           </p>

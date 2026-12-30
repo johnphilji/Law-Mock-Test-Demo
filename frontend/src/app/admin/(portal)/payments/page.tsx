@@ -131,7 +131,7 @@ export default function PaymentsPage() {
 
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground">Payment Records</h1>
+          <h1 className="text-[1.75rem] font-semibold leading-tight text-brand-950">Payment Records</h1>
           <p className="text-xs text-muted-foreground mt-0.5">
             Audit candidate transactions, verified revenue receipts, and payment status history.
           </p>
@@ -162,21 +162,21 @@ export default function PaymentsPage() {
       )}
 
       {/* Summary Stat */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-white p-4 rounded-xl border border-border shadow-2xs">
-          <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">Total Captured Volume</span>
-          <p className="text-2xl font-bold text-slate-900 mt-1">{formatCurrency(totalRevenuePaise)}</p>
-          <span className="text-[11px] text-muted-foreground">Persisted in PostgreSQL</span>
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-px overflow-hidden rounded-xl border border-border bg-border">
+        <div className="bg-white px-5 py-5">
+          <span className="block text-[13px] text-muted-foreground">Total Captured Volume</span>
+          <p className="mt-2 font-display text-[1.9rem] font-semibold leading-none text-brand-950 tabular-nums">{formatCurrency(totalRevenuePaise)}</p>
+          <span className="mt-2 block text-xs text-muted-foreground">Persisted in PostgreSQL</span>
         </div>
-        <div className="bg-white p-4 rounded-xl border border-border shadow-2xs">
-          <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">Total Transactions</span>
-          <p className="text-2xl font-bold text-slate-900 mt-1">{counts.all}</p>
-          <span className="text-[11px] text-muted-foreground">{counts.captured} successful orders</span>
+        <div className="bg-white px-5 py-5">
+          <span className="block text-[13px] text-muted-foreground">Total Transactions</span>
+          <p className="mt-2 font-display text-[1.9rem] font-semibold leading-none text-brand-950 tabular-nums">{counts.all}</p>
+          <span className="mt-2 block text-xs text-muted-foreground">{counts.captured} successful orders</span>
         </div>
-        <div className="bg-white p-4 rounded-xl border border-border shadow-2xs">
-          <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">Failed / Refunded</span>
-          <p className="text-2xl font-bold text-slate-900 mt-1">{counts.failed + counts.refunded}</p>
-          <span className="text-[11px] text-muted-foreground">{counts.refunded} refunded</span>
+        <div className="bg-white px-5 py-5">
+          <span className="block text-[13px] text-muted-foreground">Failed / Refunded</span>
+          <p className="mt-2 font-display text-[1.9rem] font-semibold leading-none text-brand-950 tabular-nums">{counts.failed + counts.refunded}</p>
+          <span className="mt-2 block text-xs text-muted-foreground">{counts.refunded} refunded</span>
         </div>
       </div>
 

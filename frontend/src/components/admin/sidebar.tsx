@@ -161,24 +161,24 @@ function NavItemComponent({ item, collapsed }: { item: NavItem; collapsed: boole
         <button
           onClick={() => setOpen((v) => !v)}
           className={cn(
-            "flex items-center gap-2.5 w-full px-3 py-2 rounded-lg text-sm transition-colors",
+            "flex items-center gap-3 w-full px-3 py-[7px] rounded-md text-[13.5px] transition-colors",
             isActive
-              ? "text-white bg-white/[0.06]"
+              ? "text-white"
               : "text-sidebar-text hover:text-sidebar-text-active hover:bg-sidebar-hover",
             collapsed && "justify-center px-2",
           )}
           title={collapsed ? item.label : undefined}
         >
-          <span className={cn("shrink-0", isActive && "text-accent-400")}>{item.icon}</span>
+          <span className={cn("shrink-0 opacity-80", isActive && "text-accent-400 opacity-100")}>{item.icon}</span>
           {!collapsed && (
             <>
               <span className="flex-1 text-left">{item.label}</span>
-              {open ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
+              {open ? <ChevronDown className="w-3.5 h-3.5 opacity-60" /> : <ChevronRight className="w-3.5 h-3.5 opacity-60" />}
             </>
           )}
         </button>
         {!collapsed && open && (
-          <div className="ml-[26px] mt-0.5 space-y-0.5 border-l border-brand-700/40 pl-3">
+          <div className="ml-[22px] mt-0.5 mb-1 space-y-0.5 border-l border-white/10 pl-3">
             {item.children.map((child) => {
               const childActive = pathname === child.href || pathname.startsWith(child.href + "/");
               return (
@@ -189,8 +189,8 @@ function NavItemComponent({ item, collapsed }: { item: NavItem; collapsed: boole
                   className={cn(
                     "relative block px-2.5 py-1.5 rounded-md text-[13px] transition-colors",
                     childActive
-                      ? "text-white bg-white/[0.08] font-medium before:absolute before:-left-[13px] before:top-1.5 before:bottom-1.5 before:w-0.5 before:rounded-full before:bg-accent-400"
-                      : "text-brand-300 hover:text-sidebar-text-active hover:bg-sidebar-hover",
+                      ? "text-white font-medium before:absolute before:-left-[13px] before:top-1 before:bottom-1 before:w-0.5 before:rounded-full before:bg-accent-400"
+                      : "text-white/55 hover:text-white",
                   )}
                 >
                   {child.label}
@@ -208,15 +208,15 @@ function NavItemComponent({ item, collapsed }: { item: NavItem; collapsed: boole
       href={item.href!}
       onClick={closeMobile}
       className={cn(
-        "relative flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm transition-colors",
+        "relative flex items-center gap-3 px-3 py-[7px] rounded-md text-[13.5px] transition-colors",
         isActive
-          ? "text-white bg-white/[0.08] font-medium shadow-[inset_0_0_0_1px_rgb(255_255_255/0.06)] before:absolute before:left-0 before:top-2 before:bottom-2 before:w-[3px] before:rounded-r-full before:bg-accent-400"
+          ? "text-white bg-white/[0.07] font-medium before:absolute before:-left-2 before:top-1.5 before:bottom-1.5 before:w-[3px] before:rounded-r-full before:bg-accent-400"
           : "text-sidebar-text hover:text-sidebar-text-active hover:bg-sidebar-hover",
         collapsed && "justify-center px-2",
       )}
       title={collapsed ? item.label : undefined}
     >
-      <span className={cn("shrink-0", isActive && "text-accent-400")}>{item.icon}</span>
+      <span className={cn("shrink-0 opacity-80", isActive && "text-accent-400 opacity-100")}>{item.icon}</span>
       {!collapsed && <span>{item.label}</span>}
     </Link>
   );
@@ -259,29 +259,29 @@ export function AdminSidebar() {
     <div className="flex flex-col h-full">
       {/* Header */}
       <div className={cn(
-        "flex items-center gap-2.5 px-4 py-4 border-b border-brand-700/30",
+        "flex items-center gap-2.5 px-4 h-[68px] border-b border-white/[0.07]",
         collapsed && "justify-center px-2",
       )}>
         <BrandMark size={32} tone="gold" />
         {!collapsed && (
           <div className="min-w-0">
             <p className="truncate text-lg leading-none"><Wordmark dark /></p>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-accent-400/90">Admin Portal</p>
+            <p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-white/45">Admin Portal</p>
           </div>
         )}
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 overflow-y-auto py-3 px-2 space-y-4">
+      <nav className="flex-1 overflow-y-auto py-4 px-2 space-y-5 [scrollbar-width:thin] [scrollbar-color:rgb(255_255_255/0.15)_transparent]">
         {navSections.map((section, i) => (
           <div key={i}>
             {section.title && !collapsed && (
-              <p className="px-3 mb-1.5 text-[10px] font-semibold text-brand-400/80 uppercase tracking-[0.12em]">
+              <p className="px-3 mb-1.5 text-[10.5px] font-medium text-white/35 uppercase tracking-[0.14em]">
                 {section.title}
               </p>
             )}
             {collapsed && section.title && (
-              <div className="h-px bg-brand-700/30 mx-2 my-2" />
+              <div className="h-px bg-white/[0.07] mx-2 my-2" />
             )}
             <div className="space-y-0.5">
               {section.items.map((item) => (
@@ -294,17 +294,17 @@ export function AdminSidebar() {
 
       {/* Footer */}
       <div className={cn(
-        "border-t border-brand-700/30 px-3 py-3",
+        "border-t border-white/[0.07] px-3 py-3",
         collapsed && "px-2",
       )}>
         {!collapsed ? (
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-full bg-accent-500 ring-2 ring-white/10 flex items-center justify-center shrink-0">
-              <span className="text-xs font-bold text-brand-900">{initials}</span>
+            <div className="w-8 h-8 rounded-full bg-accent-500 flex items-center justify-center shrink-0">
+              <span className="text-[11px] font-semibold text-white">{initials}</span>
             </div>
             <div className="min-w-0 flex-1">
               <p className="text-sm font-medium text-white truncate">{displayName}</p>
-              <p className="text-[11px] text-brand-400 truncate">{user?.email || "Administrator"}</p>
+              <p className="text-[11px] text-white/45 truncate">{user?.email || "Administrator"}</p>
             </div>
             <button
               onClick={handleSignOut}
@@ -326,7 +326,7 @@ export function AdminSidebar() {
       </div>
 
       {/* Collapse toggle (desktop only) */}
-      <div className="hidden lg:block border-t border-brand-700/30 px-2 py-2">
+      <div className="hidden lg:block border-t border-white/[0.07] px-2 py-2">
         <button
           onClick={toggleCollapsed}
           className="w-full flex items-center justify-center gap-2 px-2 py-1.5 rounded text-xs text-brand-400 hover:text-white hover:bg-sidebar-hover transition-colors"
@@ -369,7 +369,7 @@ export function AdminSidebar() {
       {/* Desktop sidebar */}
       <aside
         className={cn(
-          "hidden lg:block fixed inset-y-0 left-0 z-30 bg-sidebar-bg border-r border-black/20 shadow-[4px_0_24px_-12px_rgb(49_1_72/0.5)]",
+          "hidden lg:block fixed inset-y-0 left-0 z-30 bg-sidebar-bg",
           "transition-[width] duration-200 ease-out",
           collapsed ? "w-[60px]" : "w-[240px]",
         )}
@@ -388,7 +388,7 @@ export function AdminMobileHeader() {
   const { toggleMobileOpen } = useSidebar();
 
   return (
-    <header className="lg:hidden fixed top-0 left-0 right-0 z-30 bg-white/85 backdrop-blur-md border-b border-border/80 h-14 flex items-center px-4 gap-3">
+    <header className="lg:hidden fixed top-0 left-0 right-0 z-30 bg-white border-b border-border h-14 flex items-center px-4 gap-3">
       <button onClick={toggleMobileOpen} className="text-foreground" aria-label="Open menu">
         <Menu className="w-5 h-5" />
       </button>

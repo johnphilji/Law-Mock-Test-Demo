@@ -86,7 +86,7 @@ export default function Home() {
     n === undefined ? "\u00a0" : n === 0 ? "Coming soon" : `${n} test${n === 1 ? "" : "s"} available`;
 
   return (
-    <div className="min-h-screen bg-white text-[#1f0b2e] antialiased">
+    <div className="min-h-screen bg-white text-[#1f1a14] antialiased">
       {/* ------------------------------------------------------------------ NAV */}
       <header className="sticky top-0 z-50 border-b border-[#ebe7e1] bg-white/95 backdrop-blur">
         <div className="mx-auto flex h-[68px] max-w-6xl items-center justify-between gap-6 px-5 sm:px-8">
@@ -171,7 +171,7 @@ export default function Home() {
                 <div key={k} className={`pt-5 ${i % 2 ? "pl-5" : ""} ${i > 0 ? "sm:border-l sm:border-[#e2ddd5] sm:pl-5" : ""}`}>
                   <dt className="sr-only">{k}</dt>
                   <dd className="font-display text-2xl font-semibold text-brand-950">{v}</dd>
-                  <dd className="mt-1 text-[13px] text-[#6b5f77]">{k}</dd>
+                  <dd className="mt-1 text-[13px] text-[#6b6255]">{k}</dd>
                 </div>
               ))}
             </dl>
@@ -212,7 +212,7 @@ export default function Home() {
               <div key={f.n} className={`py-9 md:px-9 ${i === 0 ? "md:pl-0" : "md:border-l md:border-[#e2ddd5]"} ${i < 2 ? "border-b border-[#e2ddd5] md:border-b-0" : ""}`}>
                 <div className="font-display text-[15px] font-semibold text-accent-600">{f.n}</div>
                 <h3 className="mt-3 font-display text-[1.6rem] font-semibold text-brand-950">{f.title}</h3>
-                <p className="mt-3 leading-[1.7] text-[#5b4f67]">{f.text}</p>
+                <p className="mt-3 leading-[1.7] text-[#5a5145]">{f.text}</p>
                 <p className="mt-6 text-[13px] font-semibold text-brand-700">{f.count}</p>
               </div>
             ))}
@@ -242,7 +242,7 @@ export default function Home() {
       </section>
 
       {/* ------------------------------------------------------------ EXAM SCREEN */}
-      <section id="exam" className="scroll-mt-20 bg-[#2a0140] py-20 text-white sm:py-28">
+      <section id="exam" className="scroll-mt-20 bg-[#1f1912] py-20 text-white sm:py-28">
         <div className="mx-auto grid max-w-6xl items-center gap-16 px-5 sm:px-8 lg:grid-cols-2">
           <div>
             <p className="text-[13px] font-semibold uppercase tracking-[0.14em] text-accent-300">The exam screen</p>
@@ -298,7 +298,7 @@ export default function Home() {
                 <div className="text-[13px] font-semibold uppercase tracking-[0.14em] text-accent-600">Full access</div>
                 <div className="mt-3 flex items-baseline gap-2">
                   <span className="font-display text-[3.6rem] font-semibold leading-none text-brand-950">₹49</span>
-                  <span className="text-[#6b5f77]">/ 30 days</span>
+                  <span className="text-[#6b6255]">/ 30 days</span>
                 </div>
               </div>
               <span className="rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-800">One-time</span>
@@ -319,7 +319,7 @@ export default function Home() {
             <Link href="/checkout" className="btn-brand mt-9 flex w-full items-center justify-center gap-2 rounded-md py-3.5 text-[15px] font-semibold">
               Get access <ArrowRight className="h-4 w-4" />
             </Link>
-            <p className="mt-4 text-center text-[13px] text-[#6b5f77]">
+            <p className="mt-4 text-center text-[13px] text-[#6b6255]">
               New here?{" "}
               <Link href="/register" className="font-semibold text-brand-800 underline-offset-2 hover:underline">
                 Create a free account first
@@ -334,7 +334,7 @@ export default function Home() {
         <div className="mx-auto grid max-w-6xl gap-12 px-5 sm:px-8 lg:grid-cols-[0.8fr_1.6fr]">
           <div>
             <SectionHead label="FAQ" title="Questions, answered." />
-            <p className="mt-5 text-[15px] leading-relaxed text-[#5b4f67]">
+            <p className="mt-5 text-[15px] leading-relaxed text-[#5a5145]">
               Something else? Write to{" "}
               <a href="mailto:support@educhase.com" className="font-semibold text-brand-800 underline underline-offset-2">
                 support@educhase.com
@@ -347,9 +347,9 @@ export default function Home() {
               <details key={f.q} className="group border-b border-[#e2ddd5]">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-left text-[17px] font-semibold text-brand-950 [&::-webkit-details-marker]:hidden">
                   {f.q}
-                  <ChevronDown className="h-5 w-5 shrink-0 text-[#8a7f94] transition-transform duration-200 group-open:rotate-180" />
+                  <ChevronDown className="h-5 w-5 shrink-0 text-[#8c8273] transition-transform duration-200 group-open:rotate-180" />
                 </summary>
-                <p className="max-w-2xl pb-6 text-[15px] leading-[1.75] text-[#5b4f67]">{f.a}</p>
+                <p className="max-w-2xl pb-6 text-[15px] leading-[1.75] text-[#5a5145]">{f.a}</p>
               </details>
             ))}
           </div>
@@ -357,7 +357,7 @@ export default function Home() {
       </section>
 
       {/* ---------------------------------------------------------------- FOOTER */}
-      <footer className="bg-[#1e002e] text-brand-100/80">
+      <footer className="bg-[#15110b] text-brand-100/80">
         <div className="mx-auto grid max-w-6xl gap-10 px-5 py-16 sm:px-8 md:grid-cols-[1.5fr_1fr_1fr_1fr]">
           <div>
             <BrandLogo href="/" size={34} dark />
@@ -403,7 +403,7 @@ function SectionHead({ label, title, text }: { label: string; title: string; tex
     <div className="max-w-2xl">
       <p className="text-[13px] font-semibold uppercase tracking-[0.14em] text-accent-600">{label}</p>
       <h2 className="mt-4 text-balance font-display text-4xl font-semibold leading-[1.12] tracking-[-0.015em] text-brand-950 sm:text-[2.9rem]">{title}</h2>
-      {text && <p className="mt-5 text-[17px] leading-[1.7] text-[#5b4f67]">{text}</p>}
+      {text && <p className="mt-5 text-[17px] leading-[1.7] text-[#5a5145]">{text}</p>}
     </div>
   );
 }
@@ -449,7 +449,7 @@ function ExamPreview() {
         </div>
         <div className="grid grid-cols-[1fr_140px] sm:grid-cols-[1fr_168px]">
           <div className="border-r border-[#ebe7e1] p-4 sm:p-5">
-            <div className="flex items-center justify-between gap-2 text-[11px] text-[#6b5f77]">
+            <div className="flex items-center justify-between gap-2 text-[11px] text-[#6b6255]">
               <span className="font-semibold text-brand-800">Constitutional Law</span>
               <span>Question 15 of 100</span>
             </div>
@@ -477,7 +477,7 @@ function ExamPreview() {
             </div>
           </div>
           <div className="bg-[#faf9f7] p-3 sm:p-4">
-            <div className="text-[10px] font-semibold uppercase tracking-wider text-[#6b5f77]">Questions</div>
+            <div className="text-[10px] font-semibold uppercase tracking-wider text-[#6b6255]">Questions</div>
             <div className="mt-2.5 grid grid-cols-5 gap-1.5">
               {palette.map((p, i) => (
                 <span key={i} className={`flex aspect-square items-center justify-center rounded-sm text-[10px] font-bold ${cls[p]}`}>
@@ -485,7 +485,7 @@ function ExamPreview() {
                 </span>
               ))}
             </div>
-            <div className="mt-3 space-y-1 text-[9.5px] text-[#6b5f77]">
+            <div className="mt-3 space-y-1 text-[9.5px] text-[#6b6255]">
               <div className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-sm bg-success-500" />Answered</div>
               <div className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-sm bg-danger-500" />Not answered</div>
               <div className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-status-marked" />Marked for review</div>
@@ -510,7 +510,7 @@ function ResultPreview() {
     <div aria-hidden className="mx-auto w-full max-w-[500px] rounded-lg bg-white p-7 text-brand-950 shadow-[0_40px_80px_-40px_rgb(0_0_0/0.6)] sm:p-8">
       <div className="flex items-start justify-between gap-4 border-b border-[#ebe7e1] pb-6">
         <div>
-          <div className="text-[12px] font-semibold uppercase tracking-[0.12em] text-[#6b5f77]">Result</div>
+          <div className="text-[12px] font-semibold uppercase tracking-[0.12em] text-[#6b6255]">Result</div>
           <div className="mt-1 font-display text-xl font-semibold">AIBE Full Mock · Paper 3</div>
         </div>
         <span className="rounded-full bg-success-50 px-2.5 py-1 text-xs font-semibold text-success-700">Pass</span>
@@ -523,7 +523,7 @@ function ResultPreview() {
         ].map(([v, k]) => (
           <div key={k}>
             <div className="whitespace-nowrap font-display text-[1.45rem] font-semibold leading-none sm:text-[1.9rem]">{v}</div>
-            <div className="mt-1.5 text-xs text-[#6b5f77]">{k}</div>
+            <div className="mt-1.5 text-xs text-[#6b6255]">{k}</div>
           </div>
         ))}
       </div>

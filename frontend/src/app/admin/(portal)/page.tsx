@@ -2,23 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { 
-  Users, 
-  FileText, 
-  CheckCircle2, 
-  CreditCard, 
-  TrendingUp, 
-  AlertCircle, 
-  PlayCircle, 
-  Plus, 
-  ArrowUpRight, 
-  Clock, 
-  Layers, 
-  ShieldCheck, 
-  RefreshCw,
-  Award,
-  ChevronRight
-} from "lucide-react";
+import { AlertCircle, Plus, RefreshCw, ChevronRight } from "lucide-react";
 import { formatCurrency, formatRelative } from "@/utils/formatters";
 import { Badge } from "@/components/ui/components";
 
@@ -179,73 +163,68 @@ export default function AdminDashboardPage() {
       )}
 
       {/* KPI Cards Grid */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3.5">
+      <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-border bg-border md:grid-cols-3 lg:grid-cols-6">
         {/* Total Students */}
-        <div className="lift bg-white p-4 rounded-xl border border-border/80 shadow-card space-y-1.5">
-          <div className="flex items-center justify-between text-muted-foreground">
-            <span className="text-[11px] font-medium uppercase tracking-wider">Students</span>
-            <span className="grid place-items-center w-8 h-8 rounded-lg ring-1 ring-inset bg-brand-50 text-brand-700 ring-brand-100"><Users className="w-4 h-4" /></span>
+        <div className="bg-white px-5 py-5">
+          <div className="text-muted-foreground">
+            <span className="text-[13px]">Students</span>
           </div>
-          <p className="text-2xl font-bold tracking-tight text-foreground">
+          <p className="mt-2 font-display text-[1.9rem] font-semibold leading-none text-brand-950 tabular-nums">
             {loading ? <span className="inline-block w-12 h-6 bg-slate-100 animate-pulse rounded" /> : stats?.totalStudents ?? 0}
           </p>
-          <p className="text-[11px] text-muted-foreground">
+          <p className="mt-2 text-xs text-muted-foreground">
             {stats ? `${stats.activeStudents} active accounts` : "—"}
           </p>
         </div>
 
         {/* Published Tests */}
-        <div className="lift bg-white p-4 rounded-xl border border-border/80 shadow-card space-y-1.5">
-          <div className="flex items-center justify-between text-muted-foreground">
-            <span className="text-[11px] font-medium uppercase tracking-wider">Mock Tests</span>
-            <span className="grid place-items-center w-8 h-8 rounded-lg ring-1 ring-inset bg-accent-50 text-accent-700 ring-accent-100"><Layers className="w-4 h-4" /></span>
+        <div className="bg-white px-5 py-5">
+          <div className="text-muted-foreground">
+            <span className="text-[13px]">Mock Tests</span>
           </div>
-          <p className="text-2xl font-bold tracking-tight text-foreground">
+          <p className="mt-2 font-display text-[1.9rem] font-semibold leading-none text-brand-950 tabular-nums">
             {loading ? <span className="inline-block w-12 h-6 bg-slate-100 animate-pulse rounded" /> : stats?.publishedMockTests ?? 0}
           </p>
-          <p className="text-[11px] text-muted-foreground">
+          <p className="mt-2 text-xs text-muted-foreground">
             {stats ? `${stats.draftMockTests} draft${stats.draftMockTests === 1 ? "" : "s"} in progress` : "—"}
           </p>
         </div>
 
         {/* Total Exam Attempts */}
-        <div className="lift bg-white p-4 rounded-xl border border-border/80 shadow-card space-y-1.5">
-          <div className="flex items-center justify-between text-muted-foreground">
-            <span className="text-[11px] font-medium uppercase tracking-wider">Total Attempts</span>
-            <span className="grid place-items-center w-8 h-8 rounded-lg ring-1 ring-inset bg-success-50 text-success-700 ring-success-100"><PlayCircle className="w-4 h-4" /></span>
+        <div className="bg-white px-5 py-5">
+          <div className="text-muted-foreground">
+            <span className="text-[13px]">Total Attempts</span>
           </div>
-          <p className="text-2xl font-bold tracking-tight text-foreground">
+          <p className="mt-2 font-display text-[1.9rem] font-semibold leading-none text-brand-950 tabular-nums">
             {loading ? <span className="inline-block w-12 h-6 bg-slate-100 animate-pulse rounded" /> : stats?.totalAttempts ?? 0}
           </p>
-          <p className="text-[11px] text-emerald-700 font-medium">
+          <p className="mt-2 text-xs font-medium text-success-700">
             {stats ? `${stats.completedAttempts} completed (${completionRate}%)` : "—"}
           </p>
         </div>
 
         {/* Active Subscriptions */}
-        <div className="lift bg-white p-4 rounded-xl border border-border/80 shadow-card space-y-1.5">
-          <div className="flex items-center justify-between text-muted-foreground">
-            <span className="text-[11px] font-medium uppercase tracking-wider">Active Plans</span>
-            <span className="grid place-items-center w-8 h-8 rounded-lg ring-1 ring-inset bg-brand-50 text-brand-700 ring-brand-100"><ShieldCheck className="w-4 h-4" /></span>
+        <div className="bg-white px-5 py-5">
+          <div className="text-muted-foreground">
+            <span className="text-[13px]">Active Plans</span>
           </div>
-          <p className="text-2xl font-bold tracking-tight text-foreground">
+          <p className="mt-2 font-display text-[1.9rem] font-semibold leading-none text-brand-950 tabular-nums">
             {loading ? <span className="inline-block w-12 h-6 bg-slate-100 animate-pulse rounded" /> : stats?.activeSubscriptions ?? 0}
           </p>
-          <p className="text-[11px] text-muted-foreground">
+          <p className="mt-2 text-xs text-muted-foreground">
             Verified student entitlements
           </p>
         </div>
 
         {/* Net Revenue */}
-        <div className="lift bg-white p-4 rounded-xl border border-border/80 shadow-card space-y-1.5">
-          <div className="flex items-center justify-between text-muted-foreground">
-            <span className="text-[11px] font-medium uppercase tracking-wider">Captured Revenue</span>
-            <span className="grid place-items-center w-8 h-8 rounded-lg ring-1 ring-inset bg-accent-50 text-accent-700 ring-accent-100"><CreditCard className="w-4 h-4" /></span>
+        <div className="bg-white px-5 py-5">
+          <div className="text-muted-foreground">
+            <span className="text-[13px]">Captured Revenue</span>
           </div>
-          <p className="text-2xl font-bold tracking-tight text-slate-900">
+          <p className="mt-2 font-display text-[1.9rem] font-semibold leading-none text-brand-950 tabular-nums">
             {loading ? <span className="inline-block w-16 h-6 bg-slate-100 animate-pulse rounded" /> : formatCurrency(netRevenuePaise)}
           </p>
-          <p className="text-[11px] text-muted-foreground">
+          <p className="mt-2 text-xs text-muted-foreground">
             {stats && stats.refundedRevenuePaise > 0 
               ? `Gross: ${formatCurrency(stats.totalRevenuePaise)} (-${formatCurrency(stats.refundedRevenuePaise)})`
               : "Reconciled transactions"}
@@ -253,15 +232,14 @@ export default function AdminDashboardPage() {
         </div>
 
         {/* Today's Revenue */}
-        <div className="lift bg-white p-4 rounded-xl border border-border/80 shadow-card space-y-1.5">
-          <div className="flex items-center justify-between text-muted-foreground">
-            <span className="text-[11px] font-medium uppercase tracking-wider">Today&apos;s Revenue</span>
-            <span className="grid place-items-center w-8 h-8 rounded-lg ring-1 ring-inset bg-success-50 text-success-700 ring-success-100"><TrendingUp className="w-4 h-4" /></span>
+        <div className="bg-white px-5 py-5">
+          <div className="text-muted-foreground">
+            <span className="text-[13px]">Today&apos;s Revenue</span>
           </div>
-          <p className="text-2xl font-bold tracking-tight text-slate-900">
+          <p className="mt-2 font-display text-[1.9rem] font-semibold leading-none text-brand-950 tabular-nums">
             {loading ? <span className="inline-block w-14 h-6 bg-slate-100 animate-pulse rounded" /> : formatCurrency(stats?.todayRevenuePaise ?? 0)}
           </p>
-          <p className="text-[11px] text-muted-foreground">
+          <p className="mt-2 text-xs text-muted-foreground">
             Since midnight IST
           </p>
         </div>
@@ -288,11 +266,10 @@ export default function AdminDashboardPage() {
       {/* Main Two-Column Activity Dashboard */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         {/* Recent Attempts and Results */}
-        <div className="bg-white rounded-xl border border-border/80 shadow-card overflow-hidden flex flex-col">
-          <div className="p-4 sm:p-5 border-b border-border flex items-center justify-between">
+        <div className="bg-white rounded-xl border border-border shadow-card overflow-hidden flex flex-col">
+          <div className="px-5 py-4 border-b border-border flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <span className="grid place-items-center w-7 h-7 rounded-md ring-1 ring-inset bg-accent-50 text-accent-700 ring-accent-100"><Award className="w-4 h-4" /></span>
-              <h2 className="text-sm font-bold text-foreground">Recent Candidate Attempts</h2>
+              <h2 className="text-[15px] font-semibold text-brand-950">Recent Candidate Attempts</h2>
             </div>
             <Link
               href="/admin/results"
@@ -347,11 +324,10 @@ export default function AdminDashboardPage() {
         </div>
 
         {/* Recent Payment Transactions */}
-        <div className="bg-white rounded-xl border border-border/80 shadow-card overflow-hidden flex flex-col">
-          <div className="p-4 sm:p-5 border-b border-border flex items-center justify-between">
+        <div className="bg-white rounded-xl border border-border shadow-card overflow-hidden flex flex-col">
+          <div className="px-5 py-4 border-b border-border flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <span className="grid place-items-center w-7 h-7 rounded-md ring-1 ring-inset bg-brand-50 text-brand-700 ring-brand-100"><CreditCard className="w-4 h-4" /></span>
-              <h2 className="text-sm font-bold text-foreground">Recent Transactions</h2>
+              <h2 className="text-[15px] font-semibold text-brand-950">Recent Transactions</h2>
             </div>
             <Link
               href="/admin/payments"
@@ -401,11 +377,10 @@ export default function AdminDashboardPage() {
       {/* Bottom Grid: Recent Students & Published Tests */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         {/* Recent Student Registrations */}
-        <div className="bg-white rounded-xl border border-border/80 shadow-card overflow-hidden flex flex-col">
-          <div className="p-4 sm:p-5 border-b border-border flex items-center justify-between">
+        <div className="bg-white rounded-xl border border-border shadow-card overflow-hidden flex flex-col">
+          <div className="px-5 py-4 border-b border-border flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <span className="grid place-items-center w-7 h-7 rounded-md ring-1 ring-inset bg-accent-50 text-accent-700 ring-accent-100"><Users className="w-4 h-4" /></span>
-              <h2 className="text-sm font-bold text-foreground">Recent Registrations</h2>
+              <h2 className="text-[15px] font-semibold text-brand-950">Recent Registrations</h2>
             </div>
             <Link
               href="/admin/users"
@@ -447,11 +422,10 @@ export default function AdminDashboardPage() {
         </div>
 
         {/* Published Tests Status */}
-        <div className="bg-white rounded-xl border border-border/80 shadow-card overflow-hidden flex flex-col">
-          <div className="p-4 sm:p-5 border-b border-border flex items-center justify-between">
+        <div className="bg-white rounded-xl border border-border shadow-card overflow-hidden flex flex-col">
+          <div className="px-5 py-4 border-b border-border flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <span className="grid place-items-center w-7 h-7 rounded-md ring-1 ring-inset bg-success-50 text-success-700 ring-success-100"><FileText className="w-4 h-4" /></span>
-              <h2 className="text-sm font-bold text-foreground">Mock Test Catalogue</h2>
+              <h2 className="text-[15px] font-semibold text-brand-950">Mock Test Catalogue</h2>
             </div>
             <Link
               href="/admin/tests"
@@ -567,7 +541,7 @@ function TrendChart({
               aria-hidden
             >
               <div
-                className={`w-full rounded-t-[4px] transition-colors ${hover === i ? "bg-brand-800" : "bg-brand-600"}`}
+                className={`w-full rounded-t-[4px] transition-colors ${hover === i ? "bg-accent-600" : "bg-accent-400"}`}
                 style={{ height: p.value ? `${(p.value / max) * 100}%` : "0%", minHeight: p.value ? 3 : 0 }}
               />
               {hover === i && (

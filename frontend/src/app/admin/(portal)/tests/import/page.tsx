@@ -236,7 +236,7 @@ export default function ImportMockTestPage() {
               <ArrowLeft className="w-3.5 h-3.5" /> Back to Tests
             </Link>
           </div>
-          <h1 className="text-2xl font-bold text-foreground mt-1">Import Mock Test from Document</h1>
+          <h1 className="mt-1 text-[1.75rem] font-semibold leading-tight text-brand-950">Import Mock Test from Document</h1>
           <p className="text-xs text-muted-foreground mt-0.5">
             Upload a .docx or .pdf mock test to automatically extract questions, options, answer keys, and explanations.
           </p>
@@ -366,17 +366,17 @@ export default function ImportMockTestPage() {
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div className="bg-white p-4 rounded-xl border border-border shadow-2xs">
               <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Total Questions</span>
-              <p className="text-2xl font-bold text-foreground mt-1">{questions.length}</p>
+              <p className="mt-2 font-display text-[1.9rem] font-semibold leading-none text-brand-950 tabular-nums">{questions.length}</p>
             </div>
             <div className="bg-white p-4 rounded-xl border border-border shadow-2xs">
               <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Answer Key Matched</span>
-              <p className="text-2xl font-bold text-emerald-600 mt-1">
+              <p className="mt-2 font-display text-[1.9rem] font-semibold leading-none text-success-700 tabular-nums">
                 {questions.filter((q) => q.correctOptionKey !== null).length}
               </p>
             </div>
             <div className="bg-white p-4 rounded-xl border border-border shadow-2xs">
               <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Explanations Found</span>
-              <p className="text-2xl font-bold text-blue-600 mt-1">
+              <p className="mt-2 font-display text-[1.9rem] font-semibold leading-none text-brand-950 tabular-nums">
                 {questions.filter((q) => q.explanation.length > 0).length}
               </p>
             </div>
@@ -558,7 +558,7 @@ export default function ImportMockTestPage() {
           <div className="w-16 h-16 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto mb-2 border-2 border-emerald-200">
             <CheckCircle2 className="w-8 h-8" />
           </div>
-          <h2 className="text-2xl font-bold text-foreground">Mock Test Successfully Imported!</h2>
+          <h2 className="text-2xl font-semibold text-brand-950">Mock Test Successfully Imported!</h2>
           <p className="text-sm text-muted-foreground leading-relaxed">
             The mock test <strong>{createdTest.title}</strong> has been saved with all {questions.length} questions, answer keys, and scoring rules into PostgreSQL.
           </p>

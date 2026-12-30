@@ -84,7 +84,7 @@ export default function NewTestPage() {
           <Link href="/admin/tests" className="flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground">
             <ArrowLeft className="h-3.5 w-3.5" /> Back to Mock Tests
           </Link>
-          <h1 className="mt-1 text-2xl font-bold text-foreground">Create a mock test</h1>
+          <h1 className="mt-1 text-[1.75rem] font-semibold leading-tight text-brand-950">Create a mock test</h1>
           <p className="text-sm text-muted-foreground">Set up the paper, then add questions in the next step.</p>
         </div>
         <Link href="/admin/tests/import">
