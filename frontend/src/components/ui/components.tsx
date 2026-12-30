@@ -226,7 +226,7 @@ export function EmptyState({
   return (
     <div className={cn("flex flex-col items-center justify-center py-12 px-4 text-center", className)}>
       {icon && (
-        <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-50 to-brand-100 text-brand-600 ring-1 ring-brand-100 [&_svg]:h-6 [&_svg]:w-6">
+        <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-50 text-brand-600 ring-1 ring-brand-100 [&_svg]:h-6 [&_svg]:w-6">
           {icon}
         </div>
       )}
@@ -706,7 +706,7 @@ export function SearchInput({
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         className={cn(
-          "h-9 w-full rounded-lg border border-border bg-white pl-9 pr-3 text-sm shadow-[0_1px_2px_rgb(16_42_67/0.04)]",
+          "h-9 w-full rounded-lg border border-border bg-white pl-9 pr-3 text-sm shadow-[0_1px_2px_rgb(49_1_72/0.04)]",
           "placeholder:text-muted-foreground",
           "focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500",
           "transition-colors",

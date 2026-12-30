@@ -124,22 +124,19 @@ export default function AdminDashboardPage() {
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-12 font-sans">
       {/* Header banner */}
-      <div className="hero-navy overflow-hidden rounded-2xl px-5 py-6 sm:px-7 sm:py-7 text-white shadow-[0_20px_40px_-24px_rgb(16_42_67/0.7)] animate-in-up">
+      <div className="hero-navy overflow-hidden rounded-2xl px-5 py-6 sm:px-7 sm:py-7 text-white">
         <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-5">
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-[10px] font-bold text-accent-300 bg-accent-400/10 px-2 py-0.5 rounded-full ring-1 ring-inset ring-accent-400/30 uppercase tracking-[0.14em]">
-                Control Centre
-              </span>
+              <span className="text-[12px] font-semibold uppercase tracking-[0.14em] text-accent-300">Admin</span>
               <span className="inline-flex items-center gap-1.5 text-xs text-brand-200">
                 <span className="relative flex h-2 w-2">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success-400 opacity-60" />
-                  <span className="relative inline-flex h-2 w-2 rounded-full bg-success-400" />
+                                    <span className="relative inline-flex h-2 w-2 rounded-full bg-success-400" />
                 </span>
                 Live data
               </span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white mt-2">Platform Overview</h1>
+            <h1 className="mt-2 text-3xl font-semibold text-white sm:text-[2.1rem]">Platform Overview</h1>
             <p className="text-xs text-brand-200 mt-1">{dateFormatted}</p>
           </div>
 
@@ -156,7 +153,7 @@ export default function AdminDashboardPage() {
 
             <Link
               href="/admin/tests/new"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-gradient-to-b from-accent-400 to-accent-500 hover:from-accent-300 hover:to-accent-400 text-brand-900 text-xs font-bold shadow-[0_6px_16px_-6px_rgb(240_180_41/0.7)] transition"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg btn-teal text-xs font-semibold"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Create Mock Test</span>

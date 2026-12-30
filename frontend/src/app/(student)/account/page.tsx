@@ -267,7 +267,7 @@ export default function AccountSettingsPage() {
       <section className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-card">
         <div className="hero-navy px-6 py-6 text-white sm:px-8">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
-            <div className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-accent-300 to-accent-500 text-xl font-bold text-brand-900 shadow-lg ring-4 ring-white/10">
+            <div className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-accent-500 text-xl font-bold text-brand-900 shadow-lg ring-4 ring-white/10">
               {initials || "?"}
             </div>
             <div className="min-w-0 flex-1">

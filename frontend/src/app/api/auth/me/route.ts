@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentSession, signSessionToken, setSessionCookie } from "@/lib/session";
 import prisma from "@/lib/db/client";
+import { cleanName, isPlaceholderName, isValidName } from "@/lib/names";
 
 export async function GET() {
   const session = await getCurrentSession();
@@ -40,6 +41,7 @@ export async function GET() {
     user: {
       id: user.id,
       name: user.name,
+      needsName: isPlaceholderName(user.name),
       email: user.email,
       phone: user.phone,
       role: user.role,
@@ -68,12 +70,15 @@ export async function PATCH(req: NextRequest) {
   }
 
   const body = await req.json().catch(() => ({}));
-  const name = typeof body.name === "string" ? body.name.replace(/\s+/g, " ").trim() : "";
+  const name = typeof body.name === "string" ? cleanName(body.name) : "";
   if (name.length < 2 || name.length > 80) {
     return NextResponse.json({ error: "Name must be between 2 and 80 characters." }, { status: 400 });
   }
-  if (!/^[\p{L}\p{M}][\p{L}\p{M} .'-]*$/u.test(name)) {
+  if (!isValidName(name)) {
     return NextResponse.json({ error: "Name can only contain letters, spaces, dots, hyphens and apostrophes." }, { status: 400 });
+  }
+  if (isPlaceholderName(name)) {
+    return NextResponse.json({ error: "Please enter your real name as you'd like it shown." }, { status: 400 });
   }
 
   const user = await prisma.user.findUnique({ where: { id: session.id }, select: { isActive: true } });

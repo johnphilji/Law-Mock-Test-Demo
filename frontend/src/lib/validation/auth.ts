@@ -9,6 +9,7 @@
  *
  * Uses Zod v4 API.
  */
+import { isPlaceholderName } from "@/lib/names";
 import { z } from "zod";
 import { PASSWORD_MIN_LENGTH } from "@/lib/constants";
 
@@ -45,7 +46,8 @@ export const RegisterSchema = z
       .string()
       .min(2, "Name must be at least 2 characters")
       .max(100, "Name must not exceed 100 characters")
-      .trim(),
+      .trim()
+      .refine((v) => !isPlaceholderName(v), "Please enter your real name as you'd like it shown"),
     email: emailSchema,
     phone: phoneSchema,
     password: passwordSchema.refine(

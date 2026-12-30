@@ -1,9 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Plus_Jakarta_Sans } from "next/font/google";
+import { Inter, Plus_Jakarta_Sans, Source_Serif_4 } from "next/font/google";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
-const display = Plus_Jakarta_Sans({ subsets: ["latin"], weight: ["500", "600", "700", "800"], variable: "--font-display" });
+// Headlines: a book-style serif that suits a law brand. Wordmark: the logo's bold italic sans.
+const display = Source_Serif_4({ subsets: ["latin"], weight: ["500", "600", "700"], variable: "--font-display" });
+const brand = Plus_Jakarta_Sans({ subsets: ["latin"], weight: ["700", "800"], style: ["italic", "normal"], variable: "--font-brand" });
 
 const siteUrl = process.env.NEXT_PUBLIC_APP_URL || "https://www.educhase.com";
 const description =
@@ -35,7 +37,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="h-full">
-      <body className={`${inter.variable} ${display.variable} font-sans h-full bg-background text-foreground antialiased`}>
+      <body className={`${inter.variable} ${display.variable} ${brand.variable} font-sans h-full bg-background text-foreground antialiased`}>
         {children}
       </body>
     </html>

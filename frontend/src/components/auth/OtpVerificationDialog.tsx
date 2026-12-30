@@ -243,7 +243,7 @@ export function OtpVerificationDialog({
             <button
               type="submit"
               disabled={loading || !valid}
-              className="flex-1 rounded-lg bg-gradient-to-b from-brand-700 to-brand-800 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:from-brand-800 hover:to-brand-900 disabled:cursor-not-allowed disabled:opacity-50"
+              className="flex-1 rounded-lg bg-brand-900 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:from-brand-800 hover:to-brand-900 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {loading ? "Verifying…" : "Verify"}
             </button>

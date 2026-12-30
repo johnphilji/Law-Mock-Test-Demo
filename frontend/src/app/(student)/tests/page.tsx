@@ -96,7 +96,7 @@ export default function StudentTestsCatalog() {
             </Link>
           </div>
         ) : (
-          <div className="hero-navy overflow-hidden flex flex-col gap-3 rounded-xl px-5 py-4 text-white sm:flex-row sm:items-center sm:justify-between shadow-[0_14px_30px_-20px_rgb(16_42_67/0.7)]">
+          <div className="hero-navy overflow-hidden flex flex-col gap-3 rounded-xl px-5 py-4 text-white sm:flex-row sm:items-center sm:justify-between shadow-[0_14px_30px_-20px_rgb(49_1_72/0.7)]">
             <div className="flex items-start gap-3">
               <Sparkles className="mt-0.5 h-5 w-5 shrink-0 text-accent-400" />
               <div>

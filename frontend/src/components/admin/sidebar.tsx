@@ -210,7 +210,7 @@ function NavItemComponent({ item, collapsed }: { item: NavItem; collapsed: boole
       className={cn(
         "relative flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm transition-colors",
         isActive
-          ? "text-white bg-gradient-to-r from-white/[0.12] to-white/[0.03] font-medium shadow-[inset_0_0_0_1px_rgb(255_255_255/0.06)] before:absolute before:left-0 before:top-2 before:bottom-2 before:w-[3px] before:rounded-r-full before:bg-accent-400"
+          ? "text-white bg-white/[0.08] font-medium shadow-[inset_0_0_0_1px_rgb(255_255_255/0.06)] before:absolute before:left-0 before:top-2 before:bottom-2 before:w-[3px] before:rounded-r-full before:bg-accent-400"
           : "text-sidebar-text hover:text-sidebar-text-active hover:bg-sidebar-hover",
         collapsed && "justify-center px-2",
       )}
@@ -299,7 +299,7 @@ export function AdminSidebar() {
       )}>
         {!collapsed ? (
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-full bg-gradient-to-br from-accent-400 to-accent-600 ring-2 ring-white/10 flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-full bg-accent-500 ring-2 ring-white/10 flex items-center justify-center shrink-0">
               <span className="text-xs font-bold text-brand-900">{initials}</span>
             </div>
             <div className="min-w-0 flex-1">
@@ -353,7 +353,7 @@ export function AdminSidebar() {
       {/* Mobile sidebar (drawer) */}
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-50 w-[260px] bg-sidebar-bg bg-gradient-to-b from-[#2c0444] via-sidebar-bg to-[#1a002a] lg:hidden",
+          "fixed inset-y-0 left-0 z-50 w-[260px] bg-sidebar-bg lg:hidden",
           "transform transition-transform duration-200 ease-out",
           mobileOpen ? "translate-x-0" : "-translate-x-full",
         )}
@@ -369,7 +369,7 @@ export function AdminSidebar() {
       {/* Desktop sidebar */}
       <aside
         className={cn(
-          "hidden lg:block fixed inset-y-0 left-0 z-30 bg-sidebar-bg bg-gradient-to-b from-[#2c0444] via-sidebar-bg to-[#1a002a] border-r border-black/20 shadow-[4px_0_24px_-12px_rgb(16_42_67/0.5)]",
+          "hidden lg:block fixed inset-y-0 left-0 z-30 bg-sidebar-bg border-r border-black/20 shadow-[4px_0_24px_-12px_rgb(49_1_72/0.5)]",
           "transition-[width] duration-200 ease-out",
           collapsed ? "w-[60px]" : "w-[240px]",
         )}

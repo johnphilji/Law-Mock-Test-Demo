@@ -62,6 +62,6 @@ export async function GET() {
     });
   } catch (error) {
     console.error("Failed to fetch published tests:", error);
-    return NextResponse.json({ tests: [] });
+    return NextResponse.json({ error: "Tests are temporarily unavailable. Please try again shortly." }, { status: 503 });
   }
 }

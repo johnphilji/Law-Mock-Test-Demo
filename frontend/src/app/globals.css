@@ -152,9 +152,8 @@
 
   /* Headings in the app shells use the display face; the exam room keeps the
      plain sans-serif so it stays close to the real CBT screen. */
-  .app-shell h1,
-  .app-shell h2 {
-    font-family: var(--font-display, var(--font-sans)), system-ui, sans-serif;
+  .app-shell h1 {
+    font-family: var(--font-display), Georgia, "Times New Roman", serif;
     letter-spacing: -0.015em;
   }
 
@@ -247,40 +246,21 @@
    ============================================================================= */
 
 @layer components {
-  /* Soft page canvas behind cards: a faint purple/teal wash at the top. */
+  /* Page canvas behind cards: a warm paper tone. */
   .app-canvas {
-    background-color: #f8f6fb;
-    background-image:
-      radial-gradient(1200px 380px at 0% -10%, rgb(102 51 143 / 0.08), transparent 60%),
-      radial-gradient(900px 320px at 100% -12%, rgb(2 152 142 / 0.08), transparent 60%);
-    background-repeat: no-repeat;
+    background-color: #f8f7f4;
   }
 
-  /* Deep-purple hero panels (class name kept for compatibility): depth gradient plus a faint grid texture. */
+  /* Deep-purple brand panels (class name kept for compatibility). Solid colour, no effects. */
   .hero-navy {
     position: relative;
     isolation: isolate;
-    background:
-      radial-gradient(600px 260px at 100% 0%, rgb(34 195 182 / 0.20), transparent 60%),
-      radial-gradient(700px 300px at 0% 100%, rgb(102 51 143 / 0.55), transparent 60%),
-      linear-gradient(135deg, #1e002e 0%, #310148 45%, #4a136b 100%);
-  }
-  .hero-navy::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background-image:
-      linear-gradient(rgb(255 255 255 / 0.045) 1px, transparent 1px),
-      linear-gradient(90deg, rgb(255 255 255 / 0.045) 1px, transparent 1px);
-    background-size: 28px 28px;
-    mask-image: linear-gradient(180deg, black, transparent 85%);
-    border-radius: inherit;
+    background-color: #2a0140;
   }
 
-  /* Teal hairline (class name kept for compatibility) used to underline key headings and active states. */
+  /* Teal hairline (class name kept for compatibility). */
   .gold-rule {
-    background: linear-gradient(90deg, #02988e, #22c3b6 60%, transparent);
+    background-color: #02988e;
   }
 
   /* Gentle lift for interactive cards. */
@@ -288,8 +268,8 @@
     transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
   }
   .lift:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 12px 24px -12px rgb(49 1 72 / 0.25), 0 4px 8px -4px rgb(49 1 72 / 0.08);
+    border-color: var(--border-strong);
+    box-shadow: 0 8px 20px -14px rgb(49 1 72 / 0.3);
   }
 
   .shadow-card {
@@ -311,61 +291,32 @@
    ============================================================================= */
 
 @utility font-display {
-  font-family: var(--font-display), var(--font-sans), system-ui, sans-serif;
+  font-family: var(--font-display), Georgia, "Times New Roman", serif;
+}
+@utility font-brand {
+  font-family: var(--font-brand), var(--font-sans), system-ui, sans-serif;
 }
 
 @layer components {
-  /* Teal-to-purple text used for highlighted words in headlines. */
-  .text-gradient-brand {
-    background: linear-gradient(100deg, #22c3b6 0%, #5adbcf 45%, #c1a2dc 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-  .text-gradient-ink {
-    background: linear-gradient(100deg, #310148 0%, #66338f 55%, #02988e 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
+  /* Highlighted headline words: plain teal, no gradients. */
+  .text-gradient-brand { color: #5adbcf; }
+  .text-gradient-ink { color: #02988e; }
 
-  /* Faint dotted texture for light sections. */
-  .bg-dots {
-    background-image: radial-gradient(rgb(49 1 72 / 0.09) 1px, transparent 1px);
-    background-size: 22px 22px;
-  }
+  .bg-paper { background-color: #f8f7f4; }
 
-  /* Primary brand button: purple with a teal sheen on hover. */
+  /* Primary button: solid brand purple. */
   .btn-brand {
-    background-image: linear-gradient(135deg, #4a136b 0%, #310148 55%, #24013a 100%);
+    background-color: #310148;
     color: #fff;
-    box-shadow: 0 8px 24px -10px rgb(49 1 72 / 0.55), inset 0 1px 0 rgb(255 255 255 / 0.12);
-    transition: transform 150ms ease, box-shadow 200ms ease, filter 200ms ease;
+    transition: background-color 150ms ease;
   }
-  .btn-brand:hover {
-    filter: brightness(1.12);
-    box-shadow: 0 14px 30px -12px rgb(49 1 72 / 0.6), 0 0 0 4px rgb(34 195 182 / 0.16);
-  }
+  .btn-brand:hover { background-color: #4a136b; }
+
+  /* Accent button: solid teal. */
   .btn-teal {
-    background-image: linear-gradient(135deg, #22c3b6 0%, #02988e 100%);
+    background-color: #02988e;
     color: #fff;
-    box-shadow: 0 10px 28px -10px rgb(2 152 142 / 0.7), inset 0 1px 0 rgb(255 255 255 / 0.25);
-    transition: transform 150ms ease, box-shadow 200ms ease, filter 200ms ease;
+    transition: background-color 150ms ease;
   }
-  .btn-teal:hover {
-    filter: brightness(1.06);
-    box-shadow: 0 16px 34px -12px rgb(2 152 142 / 0.8), 0 0 0 4px rgb(34 195 182 / 0.2);
-  }
-  .btn-brand:active, .btn-teal:active { transform: translateY(1px); }
-
-  .float-slow { animation: floatY 7s ease-in-out infinite; }
-}
-
-@keyframes floatY {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-10px); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .float-slow { animation: none; }
+  .btn-teal:hover { background-color: #027c75; }
 }

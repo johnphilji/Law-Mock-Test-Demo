@@ -23,9 +23,9 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        primary: "bg-gradient-to-b from-brand-700 to-brand-800 text-white shadow-[0_1px_2px_rgb(16_42_67/0.25),inset_0_1px_0_rgb(255_255_255/0.08)] hover:from-brand-800 hover:to-brand-900 hover:shadow-[0_4px_12px_-4px_rgb(16_42_67/0.45)]",
+        primary: "bg-brand-900 text-white shadow-[0_1px_2px_rgb(49_1_72/0.2)] hover:bg-brand-800",
         secondary: "bg-brand-100 text-brand-800 hover:bg-brand-200 active:bg-brand-300",
-        outline: "border border-border-strong bg-white text-foreground shadow-[0_1px_2px_rgb(16_42_67/0.05)] hover:border-brand-300 hover:bg-brand-50/60 active:bg-brand-50",
+        outline: "border border-border-strong bg-white text-foreground shadow-[0_1px_2px_rgb(49_1_72/0.05)] hover:border-brand-300 hover:bg-brand-50/60 active:bg-brand-50",
         ghost: "bg-transparent text-foreground hover:bg-muted active:bg-brand-50",
         danger: "bg-danger-600 text-white shadow-[0_1px_2px_rgb(138_4_26/0.25)] hover:bg-danger-700 active:bg-danger-800",
         "danger-outline": "border border-danger-300 bg-white text-danger-600 hover:bg-danger-50 active:bg-danger-100",
