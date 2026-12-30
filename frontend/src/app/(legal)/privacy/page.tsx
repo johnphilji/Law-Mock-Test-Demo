@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: "Privacy Policy · EduAchieve" };
+export const metadata: Metadata = { title: "Privacy Policy · Educhase" };
 
 export default function PrivacyPage() {
   return (
@@ -8,7 +8,7 @@ export default function PrivacyPage() {
       <h1>Privacy Policy</h1>
       <p className="text-xs text-slate-400">Last updated: 19 December 2026</p>
       <p>
-        EduAchieve (&quot;we&quot;, &quot;us&quot;) runs an online mock-test service for law examinations. This policy
+        Educhase (&quot;we&quot;, &quot;us&quot;) runs an online mock-test service for law examinations. This policy
         explains what personal information we collect, why, and the choices you have.
       </p>
 
@@ -60,7 +60,7 @@ export default function PrivacyPage() {
         <li>You can disconnect Google or Microsoft sign-in in Account settings.</li>
         <li>
           You can ask for a copy of your data, a correction, or deletion of your account by emailing{" "}
-          <a href="mailto:support@eduachieve.com" className="font-semibold text-brand-700">support@eduachieve.com</a>.
+          <a href="mailto:support@educhase.com" className="font-semibold text-brand-700">support@educhase.com</a>.
         </li>
       </ul>
 
@@ -75,7 +75,7 @@ export default function PrivacyPage() {
 
       <h2>Contact</h2>
       <p>
-        Questions about privacy: <a href="mailto:support@eduachieve.com" className="font-semibold text-brand-700">support@eduachieve.com</a>
+        Questions about privacy: <a href="mailto:support@educhase.com" className="font-semibold text-brand-700">support@educhase.com</a>
       </p>
     </>
   );

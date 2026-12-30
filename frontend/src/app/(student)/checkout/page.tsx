@@ -97,11 +97,11 @@ export default function PlanAndBillingPage() {
         key: data.keyId,
         amount: data.amount,
         currency: data.currency || "INR",
-        name: "EduAchieve",
+        name: "Educhase",
         description: `Mock test access — ${billing?.plan.durationDays ?? 30} days`,
         order_id: data.orderId,
         prefill: { name: data.student?.name || "", email: data.student?.email || "" },
-        theme: { color: "#243b53" },
+        theme: { color: "#310148" },
         modal: { ondismiss: () => setStage("idle") },
         handler: async (r: RazorpayResponse) => {
           setStage("verifying");
@@ -313,7 +313,7 @@ export default function PlanAndBillingPage() {
 
           <p className="flex items-start gap-2 px-1 text-xs text-slate-500">
             <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
-            Questions about a payment? Email support@eduachieve.com with your payment ID.
+            Questions about a payment? Email support@educhase.com with your payment ID.
           </p>
         </aside>
       </div>

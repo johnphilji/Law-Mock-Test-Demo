@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback, createContext, useContext, type ReactNode } from "react";
-import { BrandMark } from "@/components/ui/brand";
+import { BrandMark, Wordmark } from "@/components/ui/brand";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/utils/cn";
@@ -265,7 +265,7 @@ export function AdminSidebar() {
         <BrandMark size={32} tone="gold" />
         {!collapsed && (
           <div className="min-w-0">
-            <p className="text-sm font-bold tracking-tight text-white truncate">EduAchieve</p>
+            <p className="truncate text-lg leading-none"><Wordmark dark /></p>
             <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-accent-400/90">Admin Portal</p>
           </div>
         )}
@@ -353,7 +353,7 @@ export function AdminSidebar() {
       {/* Mobile sidebar (drawer) */}
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-50 w-[260px] bg-sidebar-bg bg-gradient-to-b from-[#0c2236] via-sidebar-bg to-[#0a1d2e] lg:hidden",
+          "fixed inset-y-0 left-0 z-50 w-[260px] bg-sidebar-bg bg-gradient-to-b from-[#2c0444] via-sidebar-bg to-[#1a002a] lg:hidden",
           "transform transition-transform duration-200 ease-out",
           mobileOpen ? "translate-x-0" : "-translate-x-full",
         )}
@@ -369,7 +369,7 @@ export function AdminSidebar() {
       {/* Desktop sidebar */}
       <aside
         className={cn(
-          "hidden lg:block fixed inset-y-0 left-0 z-30 bg-sidebar-bg bg-gradient-to-b from-[#0c2236] via-sidebar-bg to-[#0a1d2e] border-r border-black/20 shadow-[4px_0_24px_-12px_rgb(16_42_67/0.5)]",
+          "hidden lg:block fixed inset-y-0 left-0 z-30 bg-sidebar-bg bg-gradient-to-b from-[#2c0444] via-sidebar-bg to-[#1a002a] border-r border-black/20 shadow-[4px_0_24px_-12px_rgb(16_42_67/0.5)]",
           "transition-[width] duration-200 ease-out",
           collapsed ? "w-[60px]" : "w-[240px]",
         )}

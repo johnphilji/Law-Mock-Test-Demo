@@ -128,21 +128,21 @@ export default function StudentDashboard() {
               {data.inProgress ? (
                 <Link
                   href={`/test/${data.inProgress.testId}`}
-                  className="inline-flex items-center gap-2 rounded-lg bg-accent-500 px-4 py-2.5 text-sm font-semibold text-brand-900 transition hover:bg-accent-400"
+                  className="inline-flex items-center gap-2 rounded-lg btn-teal px-4 py-2.5 text-sm font-semibold text-white"
                 >
                   <PlayCircle className="h-4 w-4" /> Resume {data.inProgress.title}
                 </Link>
               ) : nextNew && plan.active ? (
                 <Link
                   href={`/test/${nextNew.id}`}
-                  className="inline-flex items-center gap-2 rounded-lg bg-accent-500 px-4 py-2.5 text-sm font-semibold text-brand-900 transition hover:bg-accent-400"
+                  className="inline-flex items-center gap-2 rounded-lg btn-teal px-4 py-2.5 text-sm font-semibold text-white"
                 >
                   <PlayCircle className="h-4 w-4" /> Start {nextNew.title}
                 </Link>
               ) : !plan.active ? (
                 <Link
                   href="/checkout"
-                  className="inline-flex items-center gap-2 rounded-lg bg-accent-500 px-4 py-2.5 text-sm font-semibold text-brand-900 transition hover:bg-accent-400"
+                  className="inline-flex items-center gap-2 rounded-lg btn-teal px-4 py-2.5 text-sm font-semibold text-white"
                 >
                   <Sparkles className="h-4 w-4" /> Unlock all tests · ₹49
                 </Link>

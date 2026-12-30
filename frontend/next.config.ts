@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 /**
- * Next.js configuration for Panther Law Prep.
+ * Next.js configuration for Educhase.
  *
  * Security headers, image optimization, and production hardening
  * are configured here. Business logic lives in services, not here.
@@ -24,7 +24,7 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       {
         protocol: "https",
-        hostname: "**.eduachieve.com",
+        hostname: "**.educhase.com",
       },
     ],
     // Modern formats for better performance.

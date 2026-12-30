@@ -1,5 +1,5 @@
 /**
- * Structured logger for EduAchieve.
+ * Structured logger for Educhase.
  *
  * Uses pino for fast, structured JSON logging.
  *
@@ -58,7 +58,7 @@ const logger = pino({
   // Base fields added to every log entry.
   base: {
     env: process.env.APP_ENVIRONMENT ?? "development",
-    app: "eduachieve",
+    app: "educhase",
   },
   // Timestamp in ISO 8601 format (not epoch) for human readability in logs.
   timestamp: pino.stdTimeFunctions.isoTime,

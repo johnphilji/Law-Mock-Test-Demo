@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useMemo, type FormEvent } from "react";
-import { BrandMark } from "@/components/ui/brand";
+import { BrandMark, Wordmark } from "@/components/ui/brand";
+import { AuthShowcase } from "@/components/auth/AuthShowcase";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -184,7 +185,7 @@ export default function RegisterPage() {
           </div>
           <h2 className="text-lg font-semibold text-foreground">Account Created Successfully</h2>
           <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
-            Welcome to EduAchieve, <strong>{formData.name.trim()}</strong>. Your account is ready.
+            Welcome to Educhase, <strong>{formData.name.trim()}</strong>. Your account is ready.
             {emailPending && " You can verify your email any time from Account settings."}
           </p>
           <div className="pt-4 flex flex-col gap-2.5">
@@ -206,53 +207,18 @@ export default function RegisterPage() {
 
   return (
     <div className="app-shell min-h-screen flex">
-      {/* Left panel — Branding */}
-      <div className="hero-navy overflow-hidden hidden lg:flex lg:w-[480px] xl:w-[540px] text-white flex-col justify-between p-10">
-        <div>
-          <div className="flex items-center gap-3 mb-16">
-            <BrandMark size={36} tone="gold" />
-            <span className="text-lg font-semibold tracking-tight">EduAchieve</span>
-          </div>
-
-          <div className="space-y-6">
-            <h1 className="text-3xl font-bold leading-tight">
-              Start your AIBE<br />
-              preparation today
-            </h1>
-            <p className="text-brand-200 text-base leading-relaxed max-w-sm">
-              Prepare for the All India Bar Examination with full-length mocks that look and feel like the real paper.
-              Create your account and start practicing with our comprehensive test series.
-            </p>
-          </div>
-
-          <div className="mt-12 p-5 bg-brand-800/50 rounded-lg border border-brand-700/30">
-            <p className="text-sm font-medium text-accent-300 mb-3">What you get:</p>
-            <ul className="space-y-2 text-sm text-brand-200">
-              <li>• Full-length AIBE mock tests (100 MCQs)</li>
-              <li>• Subject-wise sectional tests</li>
-              <li>• Topic-wise practice drills</li>
-              <li>• Instant scoring with explanations</li>
-              <li>• Performance analytics</li>
-              <li>• All 19 AIBE subjects covered</li>
-            </ul>
-          </div>
-        </div>
-
-        <p className="text-xs text-brand-400">
-          © {new Date().getFullYear()} EduAchieve. All rights reserved.
-        </p>
-      </div>
+      <AuthShowcase variant="register" />
 
       {/* Right panel — Registration form */}
-      <div className="flex-1 flex items-center justify-center p-6 sm:p-10 bg-muted">
+      <div className="flex-1 flex items-center justify-center p-6 sm:p-10 app-canvas">
         <div className="w-full max-w-[440px]">
           {/* Back to Home Navigation */}
           <div className="mb-4 flex items-center justify-between">
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-900 transition group"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-600 hover:text-brand-900 transition group"
             >
-              <ArrowLeft className="w-4 h-4 text-slate-400 group-hover:-translate-x-0.5 transition-transform" />
+              <ArrowLeft className="w-4 h-4 text-brand-400 group-hover:-translate-x-0.5 transition-transform" />
               <span>Back to Home</span>
             </Link>
           </div>
@@ -260,12 +226,12 @@ export default function RegisterPage() {
           {/* Mobile branding */}
           <div className="lg:hidden flex items-center gap-2.5 mb-8">
             <BrandMark size={32} tone="navy" />
-            <span className="text-base font-semibold text-brand-900">EduAchieve</span>
+            <Wordmark className="text-xl" />
           </div>
 
-          <div className="bg-white border border-border rounded-lg p-6 sm:p-8 shadow-sm">
+          <div className="rounded-2xl border border-border bg-white p-6 shadow-[0_24px_64px_-32px_rgb(49_1_72/0.4)] sm:p-9">
             <div className="mb-6">
-              <h2 className="text-xl font-semibold text-foreground">Create your account</h2>
+              <h2 className="font-display text-2xl font-bold tracking-tight text-brand-900">Create your account</h2>
               <p className="mt-1 text-sm text-muted-foreground">
                 Fill in your details to get started.
               </p>

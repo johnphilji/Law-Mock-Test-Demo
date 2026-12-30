@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent, Suspense } from "react";
-import { BrandMark } from "@/components/ui/brand";
+import { BrandMark, Wordmark } from "@/components/ui/brand";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input, PasswordInput, Checkbox } from "@/components/ui/input";
@@ -73,7 +73,7 @@ function AdminLoginForm() {
           <div className="flex items-center gap-2.5 justify-center mb-3">
             <BrandMark size={36} tone="gold" />
           </div>
-          <h1 className="text-lg font-semibold text-white tracking-tight">EduAchieve</h1>
+          <h1 className="text-2xl leading-none"><Wordmark dark /></h1>
           <p className="text-sm text-brand-300 mt-0.5">Administration Portal</p>
         </div>
 
@@ -96,7 +96,7 @@ function AdminLoginForm() {
               id="admin-email"
               label="Admin Email"
               type="email"
-              placeholder="admin@eduachieve.com"
+              placeholder="admin@educhase.com"
               value={email}
               onChange={(e) => { setEmail(e.target.value); setFieldErrors((f) => ({ ...f, email: "" })); }}
               error={fieldErrors.email}

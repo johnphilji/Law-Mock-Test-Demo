@@ -106,7 +106,7 @@ export default function StudentTestsCatalog() {
             </div>
             <Link
               href="/checkout"
-              className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-accent-500 px-4 py-2 text-sm font-semibold text-brand-900 transition hover:bg-accent-400"
+              className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg btn-teal px-4 py-2 text-sm font-semibold text-white"
             >
               Get access <ArrowRight className="h-4 w-4" />
             </Link>

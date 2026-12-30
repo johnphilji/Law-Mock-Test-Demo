@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import { BrandMark } from "@/components/ui/brand";
+import { BrandMark, Wordmark } from "@/components/ui/brand";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -92,12 +92,12 @@ export default function ForgotPasswordPage() {
       <div className="w-full max-w-[420px]">
         <div className="flex items-center gap-2.5 mb-8 justify-center">
           <BrandMark size={32} tone="navy" />
-          <span className="text-base font-semibold text-brand-900">EduAchieve</span>
+          <Wordmark className="text-xl" />
         </div>
 
-        <div className="bg-white border border-border rounded-lg p-6 sm:p-8 shadow-sm">
+        <div className="rounded-2xl border border-border bg-white p-6 shadow-[0_24px_64px_-32px_rgb(49_1_72/0.4)] sm:p-9">
           <div className="mb-6">
-            <h2 className="text-xl font-semibold text-foreground">
+            <h2 className="font-display text-2xl font-bold tracking-tight text-brand-900">
               {step === "done" ? "Password updated" : "Reset your password"}
             </h2>
             <p className="mt-1 text-sm text-muted-foreground">

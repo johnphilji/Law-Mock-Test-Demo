@@ -1,5 +1,5 @@
 /**
- * Shared TypeScript types for EduAchieve.
+ * Shared TypeScript types for Educhase.
  *
  * This file re-exports from feature-specific type files and defines
  * cross-cutting types used throughout the application.

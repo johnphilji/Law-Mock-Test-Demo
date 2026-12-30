@@ -1,5 +1,5 @@
 /**
- * Custom error classes for EduAchieve.
+ * Custom error classes for Educhase.
  *
  * These provide structured error handling throughout the application.
  * Each class carries a machine-readable `code` (used in API responses)
