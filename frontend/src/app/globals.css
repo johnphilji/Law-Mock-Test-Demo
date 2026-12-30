@@ -1,34 +1,35 @@
 @import "tailwindcss";
 
 /* =============================================================================
-   DESIGN TOKENS — EduAchieve
+   DESIGN TOKENS — Educhase
    Professional, institutional, examination-oriented palette.
    ============================================================================= */
 
 @theme {
-  /* Brand — Deep navy/slate tones, not flashy */
-  --color-brand-50: #f0f4f8;
-  --color-brand-100: #d9e2ec;
-  --color-brand-200: #bcccdc;
-  --color-brand-300: #9fb3c8;
-  --color-brand-400: #829ab1;
-  --color-brand-500: #627d98;
-  --color-brand-600: #486581;
-  --color-brand-700: #334e68;
-  --color-brand-800: #243b53;
-  --color-brand-900: #102a43;
+  /* Brand — Educhase deep purple (logo #310148) */
+  --color-brand-50: #f7f2fb;
+  --color-brand-100: #ede3f6;
+  --color-brand-200: #dbc8ec;
+  --color-brand-300: #c1a2dc;
+  --color-brand-400: #a077c6;
+  --color-brand-500: #7f4dab;
+  --color-brand-600: #66338f;
+  --color-brand-700: #512276;
+  --color-brand-800: #3f135e;
+  --color-brand-900: #310148;
+  --color-brand-950: #1e002e;
 
-  /* Accent — Muted gold for key interactions */
-  --color-accent-50: #fffbea;
-  --color-accent-100: #fff3c4;
-  --color-accent-200: #fce588;
-  --color-accent-300: #fadb5f;
-  --color-accent-400: #f7c948;
-  --color-accent-500: #f0b429;
-  --color-accent-600: #de911d;
-  --color-accent-700: #cb6e17;
-  --color-accent-800: #b44d12;
-  --color-accent-900: #8d2b0b;
+  /* Accent — Educhase teal (logo #02988E) */
+  --color-accent-50: #ecfdfa;
+  --color-accent-100: #c8f6ef;
+  --color-accent-200: #94ece1;
+  --color-accent-300: #5adbcf;
+  --color-accent-400: #22c3b6;
+  --color-accent-500: #02988e;
+  --color-accent-600: #027c75;
+  --color-accent-700: #07635e;
+  --color-accent-800: #0a4f4b;
+  --color-accent-900: #0c413f;
 
   /* Success */
   --color-success-50: #e3f9e5;
@@ -107,25 +108,25 @@
 @layer base {
   :root {
     --background: #ffffff;
-    --foreground: #102a43;
-    --muted: #f0f4f8;
-    --muted-foreground: #627d98;
-    --border: #d9e2ec;
-    --border-strong: #bcccdc;
+    --foreground: #1f0b2e;
+    --muted: #f6f3f9;
+    --muted-foreground: #6c5e7c;
+    --border: #e8e1ef;
+    --border-strong: #d2c6de;
     --input-bg: #ffffff;
     --card-bg: #ffffff;
-    --sidebar-bg: #102a43;
-    --sidebar-text: #d9e2ec;
+    --sidebar-bg: #24013a;
+    --sidebar-text: #e4d8ef;
     --sidebar-text-active: #ffffff;
-    --sidebar-accent: #f0b429;
-    --sidebar-hover: #243b53;
+    --sidebar-accent: #22c3b6;
+    --sidebar-hover: #3a1158;
     --radius-sm: 4px;
     --radius: 6px;
     --radius-lg: 8px;
-    --shadow-sm: 0 1px 2px rgba(16, 42, 67, 0.06);
-    --shadow: 0 1px 3px rgba(16, 42, 67, 0.08), 0 1px 2px rgba(16, 42, 67, 0.06);
-    --shadow-md: 0 4px 6px rgba(16, 42, 67, 0.07), 0 2px 4px rgba(16, 42, 67, 0.06);
-    --shadow-lg: 0 10px 15px rgba(16, 42, 67, 0.06), 0 4px 6px rgba(16, 42, 67, 0.05);
+    --shadow-sm: 0 1px 2px rgba(49, 1, 72, 0.06);
+    --shadow: 0 1px 3px rgba(49, 1, 72, 0.08), 0 1px 2px rgba(49, 1, 72, 0.06);
+    --shadow-md: 0 4px 6px rgba(49, 1, 72, 0.07), 0 2px 4px rgba(49, 1, 72, 0.06);
+    --shadow-lg: 0 10px 15px rgba(49, 1, 72, 0.06), 0 4px 6px rgba(49, 1, 72, 0.05);
     --transition-fast: 150ms ease;
     --transition: 200ms ease;
   }
@@ -223,7 +224,7 @@
     width: 100%;
     height: 2.5rem;
     border-radius: 0.5rem;
-    box-shadow: 0 1px 2px rgb(16 42 67 / 0.04);
+    box-shadow: 0 1px 2px rgb(49 1 72 / 0.04);
     border: 1px solid var(--border-strong);
     background: var(--input-bg);
     padding: 0 0.75rem;
@@ -234,7 +235,7 @@
   .input:focus {
     outline: none;
     border-color: var(--color-brand-500);
-    box-shadow: 0 0 0 4px rgb(98 125 152 / 0.16);
+    box-shadow: 0 0 0 4px rgb(127 77 171 / 0.18);
   }
   .input::placeholder {
     color: var(--color-brand-300);
@@ -246,23 +247,23 @@
    ============================================================================= */
 
 @layer components {
-  /* Soft page canvas behind cards: a faint navy/gold wash at the top. */
+  /* Soft page canvas behind cards: a faint purple/teal wash at the top. */
   .app-canvas {
-    background-color: #f5f7fa;
+    background-color: #f8f6fb;
     background-image:
-      radial-gradient(1200px 380px at 0% -10%, rgb(36 59 83 / 0.07), transparent 60%),
-      radial-gradient(900px 320px at 100% -12%, rgb(240 180 41 / 0.07), transparent 60%);
+      radial-gradient(1200px 380px at 0% -10%, rgb(102 51 143 / 0.08), transparent 60%),
+      radial-gradient(900px 320px at 100% -12%, rgb(2 152 142 / 0.08), transparent 60%);
     background-repeat: no-repeat;
   }
 
-  /* Navy hero panels: depth gradient plus a faint grid texture. */
+  /* Deep-purple hero panels (class name kept for compatibility): depth gradient plus a faint grid texture. */
   .hero-navy {
     position: relative;
     isolation: isolate;
     background:
-      radial-gradient(600px 260px at 100% 0%, rgb(240 180 41 / 0.16), transparent 60%),
-      radial-gradient(700px 300px at 0% 100%, rgb(72 101 129 / 0.45), transparent 60%),
-      linear-gradient(135deg, #0c2236 0%, #102a43 45%, #1b3a57 100%);
+      radial-gradient(600px 260px at 100% 0%, rgb(34 195 182 / 0.20), transparent 60%),
+      radial-gradient(700px 300px at 0% 100%, rgb(102 51 143 / 0.55), transparent 60%),
+      linear-gradient(135deg, #1e002e 0%, #310148 45%, #4a136b 100%);
   }
   .hero-navy::before {
     content: "";
@@ -277,9 +278,9 @@
     border-radius: inherit;
   }
 
-  /* Gold hairline used to underline key headings and active states. */
+  /* Teal hairline (class name kept for compatibility) used to underline key headings and active states. */
   .gold-rule {
-    background: linear-gradient(90deg, #f0b429, #f7c948 60%, transparent);
+    background: linear-gradient(90deg, #02988e, #22c3b6 60%, transparent);
   }
 
   /* Gentle lift for interactive cards. */
@@ -288,11 +289,11 @@
   }
   .lift:hover {
     transform: translateY(-2px);
-    box-shadow: 0 12px 24px -12px rgb(16 42 67 / 0.25), 0 4px 8px -4px rgb(16 42 67 / 0.08);
+    box-shadow: 0 12px 24px -12px rgb(49 1 72 / 0.25), 0 4px 8px -4px rgb(49 1 72 / 0.08);
   }
 
   .shadow-card {
-    box-shadow: 0 1px 2px rgb(16 42 67 / 0.04), 0 2px 8px -2px rgb(16 42 67 / 0.06);
+    box-shadow: 0 1px 2px rgb(49 1 72 / 0.04), 0 2px 8px -2px rgb(49 1 72 / 0.06);
   }
 
   .animate-in-up {
@@ -303,4 +304,68 @@
 @media (prefers-reduced-motion: reduce) {
   .lift, .lift:hover { transition: none; transform: none; }
   .animate-in-up { animation: none; }
+}
+
+/* =============================================================================
+   EDUCHASE BRAND UTILITIES
+   ============================================================================= */
+
+@utility font-display {
+  font-family: var(--font-display), var(--font-sans), system-ui, sans-serif;
+}
+
+@layer components {
+  /* Teal-to-purple text used for highlighted words in headlines. */
+  .text-gradient-brand {
+    background: linear-gradient(100deg, #22c3b6 0%, #5adbcf 45%, #c1a2dc 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .text-gradient-ink {
+    background: linear-gradient(100deg, #310148 0%, #66338f 55%, #02988e 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* Faint dotted texture for light sections. */
+  .bg-dots {
+    background-image: radial-gradient(rgb(49 1 72 / 0.09) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+
+  /* Primary brand button: purple with a teal sheen on hover. */
+  .btn-brand {
+    background-image: linear-gradient(135deg, #4a136b 0%, #310148 55%, #24013a 100%);
+    color: #fff;
+    box-shadow: 0 8px 24px -10px rgb(49 1 72 / 0.55), inset 0 1px 0 rgb(255 255 255 / 0.12);
+    transition: transform 150ms ease, box-shadow 200ms ease, filter 200ms ease;
+  }
+  .btn-brand:hover {
+    filter: brightness(1.12);
+    box-shadow: 0 14px 30px -12px rgb(49 1 72 / 0.6), 0 0 0 4px rgb(34 195 182 / 0.16);
+  }
+  .btn-teal {
+    background-image: linear-gradient(135deg, #22c3b6 0%, #02988e 100%);
+    color: #fff;
+    box-shadow: 0 10px 28px -10px rgb(2 152 142 / 0.7), inset 0 1px 0 rgb(255 255 255 / 0.25);
+    transition: transform 150ms ease, box-shadow 200ms ease, filter 200ms ease;
+  }
+  .btn-teal:hover {
+    filter: brightness(1.06);
+    box-shadow: 0 16px 34px -12px rgb(2 152 142 / 0.8), 0 0 0 4px rgb(34 195 182 / 0.2);
+  }
+  .btn-brand:active, .btn-teal:active { transform: translateY(1px); }
+
+  .float-slow { animation: floatY 7s ease-in-out infinite; }
+}
+
+@keyframes floatY {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .float-slow { animation: none; }
 }

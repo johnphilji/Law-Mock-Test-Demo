@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, type FormEvent, Suspense } from "react";
-import { BrandMark } from "@/components/ui/brand";
+import { BrandMark, Wordmark } from "@/components/ui/brand";
+import { AuthShowcase } from "@/components/auth/AuthShowcase";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -82,71 +83,18 @@ function LoginForm() {
 
   return (
     <div className="app-shell min-h-screen flex">
-      {/* Left panel — Branding */}
-      <div className="hero-navy overflow-hidden hidden lg:flex lg:w-[480px] xl:w-[540px] text-white flex-col justify-between p-10">
-        <div>
-          <div className="flex items-center gap-3 mb-16">
-            <BrandMark size={36} tone="gold" />
-            <span className="text-lg font-semibold tracking-tight">EduAchieve</span>
-          </div>
-
-          <div className="space-y-6">
-            <h1 className="text-3xl font-bold leading-tight">
-              Prepare for the<br />
-              All India Bar Examination
-            </h1>
-            <p className="text-brand-200 text-base leading-relaxed max-w-sm">
-              Full-length mock tests, section-wise papers, and topic drills built to the AIBE pattern.
-              Practice across all 19 subjects with instant scoring and detailed explanations.
-            </p>
-          </div>
-
-          <div className="mt-12 space-y-4">
-            <div className="flex items-start gap-3">
-              <div className="w-5 h-5 rounded-full bg-accent-500/20 flex items-center justify-center shrink-0 mt-0.5">
-                <div className="w-2 h-2 rounded-full bg-accent-400" />
-              </div>
-              <div>
-                <p className="text-sm font-medium">100 MCQ Mock Tests</p>
-                <p className="text-xs text-brand-300">Modeled on the official AIBE pattern</p>
-              </div>
-            </div>
-            <div className="flex items-start gap-3">
-              <div className="w-5 h-5 rounded-full bg-accent-500/20 flex items-center justify-center shrink-0 mt-0.5">
-                <div className="w-2 h-2 rounded-full bg-accent-400" />
-              </div>
-              <div>
-                <p className="text-sm font-medium">Instant Results & Analysis</p>
-                <p className="text-xs text-brand-300">Know exactly where you stand after every attempt</p>
-              </div>
-            </div>
-            <div className="flex items-start gap-3">
-              <div className="w-5 h-5 rounded-full bg-accent-500/20 flex items-center justify-center shrink-0 mt-0.5">
-                <div className="w-2 h-2 rounded-full bg-accent-400" />
-              </div>
-              <div>
-                <p className="text-sm font-medium">Detailed Explanations</p>
-                <p className="text-xs text-brand-300">Learn from every answer with cited legal provisions</p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <p className="text-xs text-brand-400">
-          © {new Date().getFullYear()} EduAchieve. All rights reserved.
-        </p>
-      </div>
+      <AuthShowcase variant="login" />
 
       {/* Right panel — Login form */}
-      <div className="flex-1 flex items-center justify-center p-6 sm:p-10 bg-muted">
+      <div className="flex-1 flex items-center justify-center p-6 sm:p-10 app-canvas">
         <div className="w-full max-w-[400px]">
           {/* Back to Home Navigation */}
           <div className="mb-4 flex items-center justify-between">
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-900 transition group"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-600 hover:text-brand-900 transition group"
             >
-              <ArrowLeft className="w-4 h-4 text-slate-400 group-hover:-translate-x-0.5 transition-transform" />
+              <ArrowLeft className="w-4 h-4 text-brand-400 group-hover:-translate-x-0.5 transition-transform" />
               <span>Back to Home</span>
             </Link>
           </div>
@@ -154,12 +102,12 @@ function LoginForm() {
           {/* Mobile branding */}
           <div className="lg:hidden flex items-center gap-2.5 mb-8">
             <BrandMark size={32} tone="navy" />
-            <span className="text-base font-semibold text-brand-900">EduAchieve</span>
+            <Wordmark className="text-xl" />
           </div>
 
-          <div className="bg-white border border-border rounded-lg p-6 sm:p-8 shadow-sm">
+          <div className="rounded-2xl border border-border bg-white p-6 shadow-[0_24px_64px_-32px_rgb(49_1_72/0.4)] sm:p-9">
             <div className="mb-6">
-              <h2 className="text-xl font-semibold text-foreground">Sign in to your account</h2>
+              <h2 className="font-display text-2xl font-bold tracking-tight text-brand-900">Sign in to your account</h2>
               <p className="mt-1 text-sm text-muted-foreground">
                 Enter your credentials to access your dashboard.
               </p>

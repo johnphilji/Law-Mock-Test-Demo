@@ -1,5 +1,5 @@
 /**
- * Server-side scoring service for EduAchieve examination engine.
+ * Server-side scoring service for Educhase examination engine.
  * Computes scores strictly from AttemptSnapshot and submitted answers.
  */
 

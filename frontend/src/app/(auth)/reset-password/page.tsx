@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent, Suspense } from "react";
-import { BrandMark } from "@/components/ui/brand";
+import { BrandMark, Wordmark } from "@/components/ui/brand";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -72,7 +72,7 @@ function ResetPasswordForm() {
         </div>
         <h2 className="text-lg font-semibold text-foreground">Password Reset Link Missing</h2>
         <p className="text-xs text-muted-foreground leading-relaxed">
-          A secure reset token is required to set a new password. Please check your email or contact support at support@eduachieve.com.
+          A secure reset token is required to set a new password. Please check your email or contact support at support@educhase.com.
         </p>
         <div className="pt-2">
           <Link href="/login">
@@ -105,7 +105,7 @@ function ResetPasswordForm() {
   return (
     <>
       <div className="mb-6">
-        <h2 className="text-xl font-semibold text-foreground">Set new password</h2>
+        <h2 className="font-display text-2xl font-bold tracking-tight text-brand-900">Set new password</h2>
         <p className="mt-1 text-sm text-muted-foreground">
           Enter and confirm your new secure account password.
         </p>
@@ -165,7 +165,7 @@ export default function ResetPasswordPage() {
       <div className="w-full max-w-[420px]">
         <div className="flex items-center gap-2.5 mb-8 justify-center">
           <BrandMark size={32} tone="navy" />
-          <span className="text-base font-semibold text-brand-900">EduAchieve</span>
+          <Wordmark className="text-xl" />
         </div>
 
         <div className="bg-white border border-border rounded-xl p-6 sm:p-8 shadow-sm">

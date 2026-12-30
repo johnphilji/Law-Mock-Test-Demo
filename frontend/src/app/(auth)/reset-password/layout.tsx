@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Reset Password | EduAchieve",
-  description: "Set a new password for your EduAchieve account.",
+  title: "Reset Password",
+  description: "Set a new password for your Educhase account.",
 };
 
 export default function ResetPasswordLayout({ children }: { children: React.ReactNode }) {

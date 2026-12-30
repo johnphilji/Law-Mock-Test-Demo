@@ -19,7 +19,7 @@ export default function LegalLayout({ children }: { children: React.ReactNode })
         <p className="mt-6 text-center text-xs text-slate-500">
           <Link href="/privacy" className="hover:text-slate-700">Privacy Policy</Link> ·{" "}
           <Link href="/terms" className="hover:text-slate-700">Terms of Service</Link> ·{" "}
-          <a href="mailto:support@eduachieve.com" className="hover:text-slate-700">support@eduachieve.com</a>
+          <a href="mailto:support@educhase.com" className="hover:text-slate-700">support@educhase.com</a>
         </p>
       </main>
     </div>

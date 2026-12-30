@@ -1,5 +1,5 @@
 /**
- * Comprehensive mock data for EduAchieve admin portal.
+ * Comprehensive mock data for Educhase admin portal.
  *
  * This module provides typed mock data for all admin screens so the UI
  * can be developed and previewed without a PostgreSQL connection.

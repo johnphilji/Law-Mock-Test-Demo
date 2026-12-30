@@ -1,4 +1,4 @@
-// Prisma Schema — EduAchieve
+// Prisma Schema — Educhase
 // 
 // Design principles:
 // 1. UUIDs as primary keys (no sequential IDs exposed to clients)

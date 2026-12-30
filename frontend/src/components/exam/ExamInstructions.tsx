@@ -1,5 +1,6 @@
 "use client";
 
+import { BrandMark, Wordmark } from "@/components/ui/brand";
 import { useState } from "react";
 import Link from "next/link";
 import { UserCircle2, ChevronLeft, ChevronRight, Loader2, Clock, FileText, AlertTriangle } from "lucide-react";
@@ -57,10 +58,11 @@ export default function ExamInstructions({ test, candidateName, resuming, starti
   return (
     <div className="flex flex-col h-screen bg-white text-slate-800 text-[15px]">
       {/* Header */}
-      <header className="flex items-center justify-between px-4 md:px-6 py-3 bg-slate-900 text-white">
-        <div className="font-extrabold tracking-tight text-amber-300 text-base md:text-lg">
-          EDUACHIEVE{" "}
-          <span className="hidden sm:inline font-medium text-slate-400 text-sm ml-2">| {test.title}</span>
+      <header className="flex items-center justify-between px-4 md:px-6 py-3 bg-brand-950 text-white">
+        <div className="flex min-w-0 items-center gap-2">
+          <BrandMark size={22} tone="white" />
+          <Wordmark dark className="text-base md:text-lg" />
+          <span className="ml-2 hidden truncate text-sm font-medium text-slate-300 sm:inline">| {test.title}</span>
         </div>
         <div className="text-xs text-slate-300 hidden sm:block">Computer Based Test · Candidate Instructions</div>
       </header>
