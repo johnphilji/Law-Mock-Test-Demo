@@ -170,7 +170,7 @@ export default function QuestionsPage() {
 
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground">Question Bank</h1>
+          <h1 className="text-[1.75rem] font-semibold leading-tight text-brand-950">Question Bank</h1>
           <p className="text-xs text-muted-foreground mt-0.5">
             Manage question inventory, answer options, statutory explanations, and immutable versions.
           </p>

@@ -22,7 +22,7 @@ const POINTS = [
 export function AuthShowcase({ variant }: { variant: "login" | "register" }) {
   const copy = COPY[variant];
   return (
-    <aside className="hidden bg-[#2a0140] text-white lg:flex lg:w-[480px] lg:flex-col lg:justify-between lg:p-12 xl:w-[540px]">
+    <aside className="hidden bg-[#1f1912] text-white lg:flex lg:w-[480px] lg:flex-col lg:justify-between lg:p-12 xl:w-[540px]">
       <div>
         <BrandLogo href="/" size={34} dark />
         <h1 className="mt-20 font-display text-[2.6rem] font-semibold leading-[1.1] tracking-[-0.015em]">{copy.title}</h1>

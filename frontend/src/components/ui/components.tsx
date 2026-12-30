@@ -19,18 +19,18 @@ const badgeVariants: Record<string, string> = {
   warning: "bg-warning-100 text-warning-700",
   danger: "bg-danger-100 text-danger-700",
   info: "bg-brand-50 text-brand-600",
-  outline: "border border-border text-muted-foreground bg-transparent",
+  outline: "bg-white text-muted-foreground ring-border!",
   // Status-specific
-  draft: "bg-slate-100 text-slate-600",
+  draft: "bg-[#f3f0ec] text-[#6b6255]",
   published: "bg-success-100 text-success-700",
-  archived: "bg-gray-200 text-gray-500",
+  archived: "bg-[#f3f0ec] text-[#8c8273]",
   active: "bg-success-100 text-success-700",
-  inactive: "bg-gray-200 text-gray-500",
+  inactive: "bg-[#f3f0ec] text-[#8c8273]",
   pending: "bg-warning-100 text-warning-700",
   expired: "bg-danger-50 text-danger-600",
   captured: "bg-success-100 text-success-700",
   failed: "bg-danger-100 text-danger-600",
-  cancelled: "bg-gray-200 text-gray-500",
+  cancelled: "bg-[#f3f0ec] text-[#8c8273]",
   refunded: "bg-warning-100 text-warning-600",
   open: "bg-brand-100 text-brand-700",
   "under-review": "bg-warning-100 text-warning-700",
@@ -50,7 +50,9 @@ export function Badge({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ring-1 ring-inset ring-black/5",
+        "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-semibold ring-1 ring-inset ring-current/15",
+        !["default", "info", "outline"].includes(variant) &&
+          "before:h-1.5 before:w-1.5 before:shrink-0 before:rounded-full before:bg-current before:opacity-80",
         badgeVariants[variant] ?? badgeVariants.default,
         className,
       )}
@@ -83,7 +85,7 @@ export function Card({
   return (
     <div
       className={cn(
-        "bg-white border border-border/80 rounded-xl shadow-card",
+        "bg-white border border-border rounded-xl shadow-card",
         paddings[padding],
         className,
       )}
@@ -107,7 +109,7 @@ export function CardHeader({
   return (
     <div className={cn("flex items-start justify-between gap-4", className)}>
       <div>
-        <h3 className="text-base font-semibold text-foreground">{title}</h3>
+        <h3 className="text-[15px] font-semibold text-brand-950">{title}</h3>
         {description && (
           <p className="mt-0.5 text-sm text-muted-foreground">{description}</p>
         )}
@@ -134,9 +136,8 @@ export function StatCard({
 }) {
   return (
     <Card className={cn("relative overflow-hidden", className)}>
-      <span aria-hidden className="gold-rule absolute inset-x-0 top-0 h-0.5 opacity-70" />
-      <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">{label}</p>
-      <p className="mt-1.5 text-2xl font-bold text-foreground tabular-nums tracking-tight">{value}</p>
+      <p className="text-[13px] text-muted-foreground">{label}</p>
+      <p className="mt-2 font-display text-[1.9rem] font-semibold leading-none text-brand-950 tabular-nums">{value}</p>
       {trend && (
         <p className="mt-1 text-xs text-muted-foreground">{trend}</p>
       )}
@@ -458,7 +459,7 @@ export function Tabs({
           className={cn(
             "shrink-0 whitespace-nowrap px-4 py-2.5 text-sm font-semibold transition-colors -mb-px border-b-2",
             active === tab.id
-              ? "border-accent-500 text-brand-900"
+              ? "border-accent-500 text-brand-950"
               : "border-transparent text-muted-foreground hover:text-foreground hover:border-border-strong",
           )}
         >
@@ -641,12 +642,12 @@ export function DataTable<T extends { id?: string }>({
     <div className={cn("overflow-x-auto", className)}>
       <table className="w-full text-sm">
         <thead>
-          <tr className="border-b border-border bg-slate-50/80">
+          <tr className="border-b border-border bg-[#faf8f5]">
             {columns.map((col) => (
               <th
                 key={col.key}
                 className={cn(
-                  "px-3 py-2.5 text-left text-[11px] font-semibold text-muted-foreground uppercase tracking-wider first:pl-4 last:pr-4",
+                  "px-3 py-2.5 text-left text-[11px] font-semibold text-[#7d7363] uppercase tracking-[0.08em] first:pl-5 last:pr-5",
                   col.className,
                 )}
               >
@@ -659,10 +660,10 @@ export function DataTable<T extends { id?: string }>({
           {data.map((row, i) => (
             <tr
               key={keyExtractor ? keyExtractor(row, i) : row.id ?? String(i)}
-              className="hover:bg-brand-50/50 transition-colors"
+              className="transition-colors hover:bg-[#faf8f5]"
             >
               {columns.map((col) => (
-                <td key={col.key} className={cn("px-3 py-3 first:pl-4 last:pr-4", col.className)}>
+                <td key={col.key} className={cn("px-3 py-3.5 first:pl-5 last:pr-5", col.className)}>
                   {col.render(row)}
                 </td>
               ))}
@@ -706,9 +707,9 @@ export function SearchInput({
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         className={cn(
-          "h-9 w-full rounded-lg border border-border bg-white pl-9 pr-3 text-sm shadow-[0_1px_2px_rgb(49_1_72/0.04)]",
+          "h-9 w-full rounded-lg border border-border bg-white pl-9 pr-3 text-sm",
           "placeholder:text-muted-foreground",
-          "focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500",
+          "focus:outline-none focus:ring-3 focus:ring-brand-500/15 focus:border-brand-400",
           "transition-colors",
         )}
       />

@@ -134,21 +134,21 @@ export default function StudentDashboard() {
               {data.inProgress ? (
                 <Link
                   href={`/test/${data.inProgress.testId}`}
-                  className="inline-flex items-center gap-2 rounded-lg btn-teal px-4 py-2.5 text-sm font-semibold text-white"
+                  className="inline-flex items-center gap-2 rounded-lg btn-teal px-4 py-2.5 text-sm font-semibold text-brand-950"
                 >
                   <PlayCircle className="h-4 w-4" /> Resume {data.inProgress.title}
                 </Link>
               ) : nextNew && plan.active ? (
                 <Link
                   href={`/test/${nextNew.id}`}
-                  className="inline-flex items-center gap-2 rounded-lg btn-teal px-4 py-2.5 text-sm font-semibold text-white"
+                  className="inline-flex items-center gap-2 rounded-lg btn-teal px-4 py-2.5 text-sm font-semibold text-brand-950"
                 >
                   <PlayCircle className="h-4 w-4" /> Start {nextNew.title}
                 </Link>
               ) : !plan.active ? (
                 <Link
                   href="/checkout"
-                  className="inline-flex items-center gap-2 rounded-lg btn-teal px-4 py-2.5 text-sm font-semibold text-white"
+                  className="inline-flex items-center gap-2 rounded-lg btn-teal px-4 py-2.5 text-sm font-semibold text-brand-950"
                 >
                   <Sparkles className="h-4 w-4" /> Unlock all tests · ₹49
                 </Link>
@@ -230,7 +230,7 @@ export default function StudentDashboard() {
                     {trend.map((r) => (
                       <div key={r.attemptId} className="group relative flex h-full flex-1 flex-col items-center justify-end" title={`${r.title}: ${r.percentage}%`}>
                         <span className="mb-1 text-[10px] font-semibold tabular-nums text-slate-500 opacity-0 transition group-hover:opacity-100">{r.percentage}%</span>
-                        <div className="w-full max-w-10 rounded-t bg-brand-700 transition group-hover:bg-brand-800" style={{ height: `${Math.max(4, r.percentage)}%` }} />
+                        <div className="w-full max-w-10 rounded-t bg-accent-400 transition group-hover:bg-accent-600" style={{ height: `${Math.max(4, r.percentage)}%` }} />
                       </div>
                     ))}
                   </div>
@@ -326,9 +326,9 @@ export default function StudentDashboard() {
 function Stat({ label, value, hint }: { icon?: typeof Award; label: string; value: string; hint: string }) {
   return (
     <div className="px-5 py-5">
-      <p className="text-[13px] text-[#6b5f77]">{label}</p>
+      <p className="text-[13px] text-[#6b6255]">{label}</p>
       <p className="mt-2 font-display text-[2rem] font-semibold leading-none tabular-nums text-brand-950">{value}</p>
-      <p className="mt-2 text-xs text-[#8a7f94]">{hint}</p>
+      <p className="mt-2 text-xs text-[#8c8273]">{hint}</p>
     </div>
   );
 }

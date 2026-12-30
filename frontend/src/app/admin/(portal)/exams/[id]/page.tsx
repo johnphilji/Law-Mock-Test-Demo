@@ -161,7 +161,7 @@ export default function ExamDetailPage() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-bold tracking-tight text-foreground">{exam.name}</h1>
+            <h1 className="text-[1.75rem] font-semibold leading-tight text-brand-950">{exam.name}</h1>
             <Badge variant={exam.isActive ? "active" : "archived"}>{exam.isActive ? "Active" : "Archived"}</Badge>
           </div>
           <p className="mt-1 text-sm text-muted-foreground">

@@ -6,30 +6,30 @@
    ============================================================================= */
 
 @theme {
-  /* Brand — Educhase deep purple (logo #310148) */
-  --color-brand-50: #f7f2fb;
-  --color-brand-100: #ede3f6;
-  --color-brand-200: #dbc8ec;
-  --color-brand-300: #c1a2dc;
-  --color-brand-400: #a077c6;
-  --color-brand-500: #7f4dab;
-  --color-brand-600: #66338f;
-  --color-brand-700: #512276;
-  --color-brand-800: #3f135e;
-  --color-brand-900: #310148;
-  --color-brand-950: #1e002e;
+  /* Brand — Educhase deep purple (logo #211b12) */
+  --color-brand-50: #faf7f0;
+  --color-brand-100: #f3ecdd;
+  --color-brand-200: #e6dbc4;
+  --color-brand-300: #cfbf9e;
+  --color-brand-400: #a99572;
+  --color-brand-500: #7f6c4c;
+  --color-brand-600: #5f4f36;
+  --color-brand-700: #473b29;
+  --color-brand-800: #30281c;
+  --color-brand-900: #211b12;
+  --color-brand-950: #15110b;
 
-  /* Accent — Educhase teal (logo #02988E) */
-  --color-accent-50: #ecfdfa;
-  --color-accent-100: #c8f6ef;
-  --color-accent-200: #94ece1;
-  --color-accent-300: #5adbcf;
-  --color-accent-400: #22c3b6;
-  --color-accent-500: #02988e;
-  --color-accent-600: #027c75;
-  --color-accent-700: #07635e;
-  --color-accent-800: #0a4f4b;
-  --color-accent-900: #0c413f;
+  /* Accent — Educhase teal (logo #e6a40c) */
+  --color-accent-50: #fffaeb;
+  --color-accent-100: #fef0c3;
+  --color-accent-200: #fde28c;
+  --color-accent-300: #fbcf52;
+  --color-accent-400: #f6bb26;
+  --color-accent-500: #e6a40c;
+  --color-accent-600: #c48507;
+  --color-accent-700: #9a650a;
+  --color-accent-800: #7c4f0f;
+  --color-accent-900: #664112;
 
   /* Success */
   --color-success-50: #e3f9e5;
@@ -108,18 +108,18 @@
 @layer base {
   :root {
     --background: #ffffff;
-    --foreground: #1f0b2e;
-    --muted: #f6f3f9;
-    --muted-foreground: #6c5e7c;
-    --border: #e8e1ef;
-    --border-strong: #d2c6de;
+    --foreground: #1f1a14;
+    --muted: #f5f2ee;
+    --muted-foreground: #6b6255;
+    --border: #e8e3dc;
+    --border-strong: #d6cdc2;
     --input-bg: #ffffff;
     --card-bg: #ffffff;
-    --sidebar-bg: #24013a;
-    --sidebar-text: #e4d8ef;
+    --sidebar-bg: #19140d;
+    --sidebar-text: #ece4d6;
     --sidebar-text-active: #ffffff;
-    --sidebar-accent: #22c3b6;
-    --sidebar-hover: #3a1158;
+    --sidebar-accent: #f6bb26;
+    --sidebar-hover: #2b2319;
     --radius-sm: 4px;
     --radius: 6px;
     --radius-lg: 8px;
@@ -223,7 +223,7 @@
     width: 100%;
     height: 2.5rem;
     border-radius: 0.5rem;
-    box-shadow: 0 1px 2px rgb(49 1 72 / 0.04);
+    box-shadow: 0 1px 2px rgb(33 27 18 / 0.04);
     border: 1px solid var(--border-strong);
     background: var(--input-bg);
     padding: 0 0.75rem;
@@ -255,12 +255,12 @@
   .hero-navy {
     position: relative;
     isolation: isolate;
-    background-color: #2a0140;
+    background-color: #1f1912;
   }
 
   /* Teal hairline (class name kept for compatibility). */
   .gold-rule {
-    background-color: #02988e;
+    background-color: #e6a40c;
   }
 
   /* Gentle lift for interactive cards. */
@@ -269,11 +269,11 @@
   }
   .lift:hover {
     border-color: var(--border-strong);
-    box-shadow: 0 8px 20px -14px rgb(49 1 72 / 0.3);
+    box-shadow: 0 8px 20px -14px rgb(33 27 18 / 0.3);
   }
 
   .shadow-card {
-    box-shadow: 0 1px 2px rgb(49 1 72 / 0.04), 0 2px 8px -2px rgb(49 1 72 / 0.06);
+    box-shadow: 0 1px 2px rgb(21 17 11 / 0.04);
   }
 
   .animate-in-up {
@@ -300,23 +300,23 @@
 @layer components {
   /* Highlighted headline words: plain teal, no gradients. */
   .text-gradient-brand { color: #5adbcf; }
-  .text-gradient-ink { color: #02988e; }
+  .text-gradient-ink { color: #e6a40c; }
 
   .bg-paper { background-color: #f8f7f4; }
 
   /* Primary button: solid brand purple. */
   .btn-brand {
-    background-color: #310148;
-    color: #fff;
+    background-color: #f6bb26;
+    color: #15110b;
     transition: background-color 150ms ease;
   }
-  .btn-brand:hover { background-color: #4a136b; }
+  .btn-brand:hover { background-color: #fbcf52; }
 
   /* Accent button: solid teal. */
   .btn-teal {
-    background-color: #02988e;
-    color: #fff;
+    background-color: #f6bb26;
+    color: #15110b !important;
     transition: background-color 150ms ease;
   }
-  .btn-teal:hover { background-color: #027c75; }
+  .btn-teal:hover { background-color: #fbcf52; }
 }

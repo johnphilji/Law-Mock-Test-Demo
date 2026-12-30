@@ -98,7 +98,7 @@ export default function StudentTestsCatalog() {
             </Link>
           </div>
         ) : (
-          <div className="hero-navy overflow-hidden flex flex-col gap-3 rounded-xl px-5 py-4 text-white sm:flex-row sm:items-center sm:justify-between shadow-[0_14px_30px_-20px_rgb(49_1_72/0.7)]">
+          <div className="hero-navy overflow-hidden flex flex-col gap-3 rounded-xl px-5 py-4 text-white sm:flex-row sm:items-center sm:justify-between shadow-[0_14px_30px_-20px_rgb(33_27_18/0.7)]">
             <div className="flex items-start gap-3">
               <Sparkles className="mt-0.5 h-5 w-5 shrink-0 text-accent-400" />
               <div>
@@ -108,7 +108,7 @@ export default function StudentTestsCatalog() {
             </div>
             <Link
               href="/checkout"
-              className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg btn-teal px-4 py-2 text-sm font-semibold text-white"
+              className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg btn-teal px-4 py-2 text-sm font-semibold text-brand-950"
             >
               Get access <ArrowRight className="h-4 w-4" />
             </Link>

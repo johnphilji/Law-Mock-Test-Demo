@@ -110,7 +110,7 @@ export default function AuditLogsPage() {
 
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground">Immutable Audit Logs</h1>
+          <h1 className="text-[1.75rem] font-semibold leading-tight text-brand-950">Immutable Audit Logs</h1>
           <p className="text-xs text-muted-foreground mt-0.5">
             Security audit trail of all administrative updates, publications, and access events.
           </p>

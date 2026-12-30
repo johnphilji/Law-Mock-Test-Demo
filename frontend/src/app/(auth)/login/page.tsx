@@ -107,7 +107,7 @@ function LoginForm() {
             <Wordmark className="text-xl" />
           </div>
 
-          <div className="rounded-2xl border border-border bg-white p-6 shadow-[0_24px_64px_-32px_rgb(49_1_72/0.4)] sm:p-9">
+          <div className="rounded-2xl border border-border bg-white p-6 shadow-[0_24px_64px_-32px_rgb(33_27_18/0.4)] sm:p-9">
             <div className="mb-6">
               <h2 className="font-display text-2xl font-bold tracking-tight text-brand-900">Sign in to your account</h2>
               <p className="mt-1 text-sm text-muted-foreground">

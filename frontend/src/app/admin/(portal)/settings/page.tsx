@@ -55,7 +55,7 @@ export default function SettingsPage() {
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground">Settings &amp; integrations</h1>
+          <h1 className="text-[1.75rem] font-semibold leading-tight text-brand-950">Settings &amp; integrations</h1>
           <p className="mt-0.5 text-sm text-muted-foreground">
             What this server is connected to. Values are set as environment variables on your host and are never shown here.
           </p>

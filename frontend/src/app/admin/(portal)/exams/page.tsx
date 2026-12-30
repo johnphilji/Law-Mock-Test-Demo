@@ -174,7 +174,7 @@ export default function ExamsPage() {
 
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground">Examination Frameworks</h1>
+          <h1 className="text-[1.75rem] font-semibold leading-tight text-brand-950">Examination Frameworks</h1>
           <p className="text-xs text-muted-foreground mt-0.5">
             Configure target legal examinations (AIBE, CLAT, Judiciary) and their associated syllabus structures.
           </p>

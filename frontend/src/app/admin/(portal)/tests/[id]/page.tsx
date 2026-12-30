@@ -229,7 +229,7 @@ export default function TestBuilderPage({ params }: { params: Promise<{ id: stri
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="truncate text-2xl font-bold text-foreground">{test.title}</h1>
+            <h1 className="truncate text-[1.75rem] font-semibold leading-tight text-brand-950">{test.title}</h1>
             <Badge variant={statusVariant[test.status]}>{test.status}</Badge>
             <Badge variant="outline">{test.type}</Badge>
           </div>

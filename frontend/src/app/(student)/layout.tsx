@@ -117,7 +117,7 @@ export default function StudentLayout({
                       href={item.href}
                       aria-current={isActive ? "page" : undefined}
                       className={`-mb-px flex items-center border-b-2 text-[14px] font-medium transition-colors ${
-                        isActive ? "border-brand-900 text-brand-950" : "border-transparent text-[#5b4f67] hover:text-brand-950"
+                        isActive ? "border-accent-500 text-brand-950" : "border-transparent text-[#5a5145] hover:text-brand-950"
                       }`}
                     >
                       {item.label}

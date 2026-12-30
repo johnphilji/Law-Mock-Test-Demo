@@ -157,7 +157,7 @@ export default function ResultsPage() {
 
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground">Candidate Results & Analytics</h1>
+          <h1 className="text-[1.75rem] font-semibold leading-tight text-brand-950">Candidate Results & Analytics</h1>
           <p className="text-xs text-muted-foreground mt-0.5">
             Test performance metrics, evaluation scorecards, and candidate accuracy analytics calculated from database snapshots.
           </p>
@@ -188,43 +188,43 @@ export default function ResultsPage() {
       )}
 
       {/* Aggregate KPI Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="bg-white p-5 rounded-xl border border-border shadow-2xs space-y-1">
-          <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">Completed Submissions</span>
-          <p className="text-2xl font-bold text-slate-900 mt-1">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-px overflow-hidden rounded-xl border border-border bg-border">
+        <div className="bg-white px-5 py-5">
+          <span className="block text-[13px] text-muted-foreground">Completed Submissions</span>
+          <p className="mt-2 font-display text-[1.9rem] font-semibold leading-none text-brand-950 tabular-nums">
             {loading ? "..." : summary?.submittedAttempts ?? 0}
           </p>
-          <span className="text-[11px] text-muted-foreground">
+          <span className="mt-2 block text-xs text-muted-foreground">
             {summary ? `Out of ${summary.totalAttempts} total attempts` : "—"}
           </span>
         </div>
 
-        <div className="bg-white p-5 rounded-xl border border-border shadow-2xs space-y-1">
-          <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">Average Test Score</span>
-          <p className="text-2xl font-bold text-blue-600 mt-1">
+        <div className="bg-white px-5 py-5">
+          <span className="block text-[13px] text-muted-foreground">Average Test Score</span>
+          <p className="mt-2 font-display text-[1.9rem] font-semibold leading-none text-brand-950 tabular-nums">
             {loading ? "..." : summary?.averageScore !== null ? `${summary?.averageScore} pts` : "—"}
           </p>
-          <span className="text-[11px] text-muted-foreground">
+          <span className="mt-2 block text-xs text-muted-foreground">
             {summary?.averagePercentage !== null ? `Average Accuracy: ${summary?.averagePercentage}%` : "No submissions yet"}
           </span>
         </div>
 
-        <div className="bg-white p-5 rounded-xl border border-border shadow-2xs space-y-1">
-          <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">Highest Score Achieved</span>
-          <p className="text-2xl font-bold text-emerald-600 mt-1">
+        <div className="bg-white px-5 py-5">
+          <span className="block text-[13px] text-muted-foreground">Highest Score Achieved</span>
+          <p className="mt-2 font-display text-[1.9rem] font-semibold leading-none text-success-700 tabular-nums">
             {loading ? "..." : summary?.highestScore !== null ? `${summary?.highestScore} pts` : "—"}
           </p>
-          <span className="text-[11px] text-muted-foreground">
+          <span className="mt-2 block text-xs text-muted-foreground">
             {summary?.lowestScore !== null ? `Lowest Score: ${summary?.lowestScore} pts` : "—"}
           </span>
         </div>
 
-        <div className="bg-white p-5 rounded-xl border border-border shadow-2xs space-y-1">
-          <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">Average Duration</span>
-          <p className="text-2xl font-bold text-purple-600 mt-1">
+        <div className="bg-white px-5 py-5">
+          <span className="block text-[13px] text-muted-foreground">Average Duration</span>
+          <p className="mt-2 font-display text-[1.9rem] font-semibold leading-none text-brand-950 tabular-nums">
             {loading ? "..." : summary?.averageTimeMinutes !== null ? `${summary?.averageTimeMinutes} mins` : "—"}
           </p>
-          <span className="text-[11px] text-muted-foreground">Recorded server-side</span>
+          <span className="mt-2 block text-xs text-muted-foreground">Recorded server-side</span>
         </div>
       </div>
 
