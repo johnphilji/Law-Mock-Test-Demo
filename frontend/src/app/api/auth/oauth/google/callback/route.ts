@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { prisma } from "@/lib/db/client";
+import { isPlaceholderName } from "@/lib/names";
 import { signSessionToken, setSessionCookie, getCurrentSession } from "@/lib/session";
 import { GOOGLE_OAUTH_CONFIG } from "@/lib/auth/oauth";
 import logger from "@/lib/logger";
@@ -124,6 +125,11 @@ export async function GET(req: NextRequest) {
         loginUrl.searchParams.set("error", "This account has been deactivated.");
         return NextResponse.redirect(loginUrl);
       }
+
+      if (isPlaceholderName(account.user.name) && !isPlaceholderName(name)) {
+        await prisma.user.update({ where: { id: account.userId }, data: { name } });
+        userName = name;
+      }
     } else if (currentSession) {
       // User is already logged in and linking Google to their account
       targetUserId = currentSession.id;
@@ -159,12 +165,14 @@ export async function GET(req: NextRequest) {
         // Link to existing user safely because Google guarantees verified email
         targetUserId = existingUser.id;
         userRole = existingUser.role as "STUDENT" | "ADMIN";
-        userName = existingUser.name;
+        // Replace a placeholder name ("test", "user"...) with the Google profile name.
+        const betterName = isPlaceholderName(existingUser.name) && !isPlaceholderName(name) ? name : null;
+        userName = betterName ?? existingUser.name;
 
         // Auto-mark email as verified
         await prisma.user.update({
           where: { id: existingUser.id },
-          data: { isEmailVerified: true },
+          data: { isEmailVerified: true, ...(betterName ? { name: betterName } : {}) },
         });
 
         await prisma.account.create({

@@ -63,6 +63,14 @@ export default function StudentDashboard() {
       .then((r) => (r.ok ? r.json() : Promise.reject()))
       .then(setData)
       .catch(() => setFailed(true));
+
+    // Keep the greeting in step when the name is changed elsewhere on the page.
+    const onProfile = (e: Event) => {
+      const name = (e as CustomEvent<{ name?: string }>).detail?.name;
+      if (name) setData((d) => (d ? { ...d, user: { ...d.user, name } } : d));
+    };
+    window.addEventListener("profile-updated", onProfile);
+    return () => window.removeEventListener("profile-updated", onProfile);
   }, []);
 
   if (failed) {
@@ -110,9 +118,7 @@ export default function StudentDashboard() {
       )}
 
       {/* Hero */}
-      <section className="hero-navy relative overflow-hidden rounded-2xl px-6 py-7 text-white sm:px-8 shadow-[0_20px_40px_-24px_rgb(16_42_67/0.7)] animate-in-up">
-        <div aria-hidden className="pointer-events-none absolute -right-16 -top-24 h-72 w-72 rounded-full bg-brand-700/40 blur-2xl" />
-        <div aria-hidden className="pointer-events-none absolute -bottom-28 right-40 h-60 w-60 rounded-full bg-accent-500/10 blur-2xl" />
+      <section className="hero-navy relative overflow-hidden rounded-2xl px-6 py-7 text-white sm:px-8">
         <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="max-w-xl">
             <p className="text-sm text-brand-200">{greeting()},</p>
@@ -182,7 +188,7 @@ export default function StudentDashboard() {
       </section>
 
       {/* Stats */}
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <div className="grid grid-cols-2 overflow-hidden rounded-xl border border-[#e7e2db] bg-white lg:grid-cols-4 [&>*]:border-[#ebe7e1] [&>*:nth-child(odd)]:border-r [&>*:nth-child(-n+2)]:border-b lg:[&>*]:border-b-0 lg:[&>*:not(:last-child)]:border-r">
         <Stat icon={FileCheck2} label="Tests completed" value={`${stats.testsCompleted}`} hint={`of ${stats.publishedTests} available`} />
         <Stat icon={BarChart3} label="Average score" value={stats.averagePercentage === null ? "—" : `${stats.averagePercentage}%`} hint={`${stats.attemptsCompleted} attempt${stats.attemptsCompleted === 1 ? "" : "s"}`} />
         <Stat icon={Award} label="Best score" value={stats.bestPercentage === null ? "—" : `${stats.bestPercentage}%`} hint="Highest percentage" />
@@ -317,17 +323,12 @@ export default function StudentDashboard() {
   );
 }
 
-function Stat({ icon: Icon, label, value, hint }: { icon: typeof Award; label: string; value: string; hint: string }) {
+function Stat({ label, value, hint }: { icon?: typeof Award; label: string; value: string; hint: string }) {
   return (
-    <div className="lift rounded-xl border border-slate-200/80 bg-white shadow-card p-4">
-      <div className="flex items-center justify-between">
-        <p className="text-xs font-medium uppercase tracking-wide text-slate-500">{label}</p>
-        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-50 text-brand-700">
-          <Icon className="h-4 w-4" />
-        </span>
-      </div>
-      <p className="mt-2 text-2xl font-semibold tabular-nums text-slate-900">{value}</p>
-      <p className="mt-0.5 text-xs text-slate-500">{hint}</p>
+    <div className="px-5 py-5">
+      <p className="text-[13px] text-[#6b5f77]">{label}</p>
+      <p className="mt-2 font-display text-[2rem] font-semibold leading-none tabular-nums text-brand-950">{value}</p>
+      <p className="mt-2 text-xs text-[#8a7f94]">{hint}</p>
     </div>
   );
 }

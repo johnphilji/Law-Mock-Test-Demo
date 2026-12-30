@@ -8,13 +8,15 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input, PasswordInput, Checkbox } from "@/components/ui/input";
 import { Alert } from "@/components/ui/components";
-import { OAuthButtons } from "@/components/auth/OAuthButtons";
+import { OAuthButtons, useOAuthCaps } from "@/components/auth/OAuthButtons";
 import { ArrowLeft } from "lucide-react";
 
 function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [email, setEmail] = useState("");
+  // Mobile sign-in only makes sense once SMS verification is switched on.
+  const phoneLogin = Boolean(useOAuthCaps()?.sms);
   const [password, setPassword] = useState("");
   const [rememberMe, setRememberMe] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -122,9 +124,9 @@ function LoginForm() {
             <form onSubmit={handleSubmit} className="space-y-4" noValidate>
               <Input
                 id="login-email"
-                label="Email or Mobile Number"
-                type="text"
-                placeholder="you@example.com or 98XXXXXXXX"
+                label={phoneLogin ? "Email or mobile number" : "Email address"}
+                type={phoneLogin ? "text" : "email"}
+                placeholder={phoneLogin ? "you@example.com or 98XXXXXXXX" : "you@example.com"}
                 value={email}
                 onChange={(e) => { setEmail(e.target.value); setFieldErrors((f) => ({ ...f, email: "" })); }}
                 error={fieldErrors.email}

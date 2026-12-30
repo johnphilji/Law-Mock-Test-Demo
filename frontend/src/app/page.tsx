@@ -2,32 +2,38 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
-import {
-  ArrowRight,
-  BarChart3,
-  BookOpenCheck,
-  Check,
-  ChevronDown,
-  Clock,
-  Flag,
-  LayoutGrid,
-  Layers,
-  ListChecks,
-  Menu,
-  RotateCcw,
-  ShieldCheck,
-  Target,
-  Timer,
-  X,
-} from "lucide-react";
+import { ArrowRight, BarChart3, Check, ChevronDown, Clock, Flag, LayoutGrid, Menu, Timer, X } from "lucide-react";
 import { BrandLogo, BrandMark, Wordmark } from "@/components/ui/brand";
 
 const NAV = [
-  { href: "#tests", label: "Test series" },
-  { href: "#exam", label: "Exam experience" },
+  { href: "#library", label: "Test series" },
+  { href: "#syllabus", label: "Syllabus" },
+  { href: "#exam", label: "Exam screen" },
   { href: "#pricing", label: "Pricing" },
   { href: "#faq", label: "FAQ" },
+];
+
+/** The 19 subjects of the AIBE syllabus. */
+const SUBJECTS = [
+  "Constitutional Law",
+  "Criminal Law (BNS / IPC)",
+  "Criminal Procedure (BNSS / CrPC)",
+  "Code of Civil Procedure",
+  "Law of Evidence (BSA)",
+  "Alternative Dispute Resolution",
+  "Family Law",
+  "Public Interest Litigation",
+  "Administrative Law",
+  "Professional Ethics",
+  "Company Law",
+  "Environmental Law",
+  "Cyber Law",
+  "Labour & Industrial Laws",
+  "Law of Torts, MV Act & Consumer Protection",
+  "Law relating to Taxation",
+  "Contract, Specific Relief, Property & NI Act",
+  "Land Acquisition",
+  "Intellectual Property Laws",
 ];
 
 const FAQS = [
@@ -40,12 +46,12 @@ const FAQS = [
     a: "No. Educhase is an independent mock-test platform built to the AIBE pattern. It isn't run or endorsed by the Bar Council of India.",
   },
   {
-    q: "Can I retake a test as many times as I want?",
+    q: "Can I retake a test?",
     a: "Yes. Every mock, sectional and topic test can be attempted as often as you like within your 30-day window, and each attempt is scored and saved.",
   },
   {
     q: "Does the test screen work like the real exam?",
-    a: "Yes. You get a countdown timer, a numbered question palette with the standard Answered / Not answered / Marked for review colours, section switching, and auto-submit when time runs out.",
+    a: "Yes. You get a countdown timer, a numbered question palette with the standard Answered / Not answered / Marked for review symbols, subject switching, and automatic submission when time runs out.",
   },
   {
     q: "Do you offer refunds?",
@@ -53,70 +59,51 @@ const FAQS = [
   },
   {
     q: "Will more tests be added during my 30 days?",
-    a: "Yes. New mock, sectional and topic tests are added over time, and anything published while your access is active is included at no extra cost.",
+    a: "Yes. New tests are added over time, and anything published while your access is active is included at no extra cost.",
   },
 ];
 
+type Counts = { MOCK: number; SECTIONAL: number; TOPIC: number };
+
 export default function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-  const [counts, setCounts] = useState<{ MOCK: number; SECTIONAL: number; TOPIC: number } | null>(null);
+  const [counts, setCounts] = useState<Counts | null>(null);
 
   // Live catalogue counts, so the page never advertises tests that don't exist.
   useEffect(() => {
     fetch("/api/tests")
       .then((r) => (r.ok ? r.json() : null))
       .then((d: { tests?: { type: string }[] } | null) => {
-        const c = { MOCK: 0, SECTIONAL: 0, TOPIC: 0 };
-        for (const t of d?.tests ?? []) if (t.type in c) c[t.type as keyof typeof c] += 1;
+        if (!d?.tests) return; // leave the counts blank rather than claim "coming soon"
+        const c: Counts = { MOCK: 0, SECTIONAL: 0, TOPIC: 0 };
+        for (const t of d?.tests ?? []) if (t.type in c) c[t.type as keyof Counts] += 1;
         setCounts(c);
       })
       .catch(() => {});
   }, []);
 
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  const count = (n: number | undefined) => (n === undefined ? "–" : n === 0 ? "Soon" : String(n));
+  const available = (n: number | undefined) =>
+    n === undefined ? "\u00a0" : n === 0 ? "Coming soon" : `${n} test${n === 1 ? "" : "s"} available`;
 
   return (
-    <div className="min-h-screen bg-white text-foreground">
+    <div className="min-h-screen bg-white text-[#1f0b2e] antialiased">
       {/* ------------------------------------------------------------------ NAV */}
-      <header
-        className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
-          scrolled || menuOpen ? "border-b border-border/70 bg-white/85 shadow-[0_6px_24px_-18px_rgb(49_1_72/0.5)] backdrop-blur-xl" : "bg-transparent"
-        }`}
-      >
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-6 px-5 sm:px-8">
-          <BrandLogo href="/" size={34} dark={!scrolled && !menuOpen} />
-          <nav className="hidden items-center gap-1 md:flex" aria-label="Main">
+      <header className="sticky top-0 z-50 border-b border-[#ebe7e1] bg-white/95 backdrop-blur">
+        <div className="mx-auto flex h-[68px] max-w-6xl items-center justify-between gap-6 px-5 sm:px-8">
+          <BrandLogo href="/" size={32} />
+          <nav className="hidden items-center gap-7 lg:flex" aria-label="Main">
             {NAV.map((n) => (
-              <a
-                key={n.href}
-                href={n.href}
-                className={`rounded-lg px-3.5 py-2 text-sm font-medium transition-colors ${
-                  scrolled ? "text-brand-800 hover:bg-brand-50 hover:text-brand-900" : "text-white/80 hover:bg-white/10 hover:text-white"
-                }`}
-              >
+              <a key={n.href} href={n.href} className="text-[14px] font-medium text-[#4a3d57] transition-colors hover:text-brand-900">
                 {n.label}
               </a>
             ))}
           </nav>
-          <div className="hidden items-center gap-2 md:flex">
-            <Link
-              href="/login"
-              className={`rounded-lg px-4 py-2 text-sm font-semibold transition-colors ${
-                scrolled ? "text-brand-900 hover:bg-brand-50" : "text-white hover:bg-white/10"
-              }`}
-            >
+          <div className="hidden items-center gap-5 lg:flex">
+            <Link href="/login" className="text-[14px] font-semibold text-brand-900 hover:text-brand-700">
               Log in
             </Link>
-            <Link href="/register" className="btn-teal rounded-lg px-4 py-2 text-sm font-semibold">
-              Start practising
+            <Link href="/register" className="btn-brand rounded-md px-4 py-2.5 text-[14px] font-semibold">
+              Create account
             </Link>
           </div>
           <button
@@ -124,31 +111,29 @@ export default function Home() {
             aria-label={menuOpen ? "Close menu" : "Open menu"}
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen((o) => !o)}
-            className={`inline-flex h-10 w-10 items-center justify-center rounded-lg md:hidden ${
-              scrolled || menuOpen ? "text-brand-900 hover:bg-brand-50" : "text-white hover:bg-white/10"
-            }`}
+            className="inline-flex h-10 w-10 items-center justify-center rounded-md text-brand-900 hover:bg-brand-50 lg:hidden"
           >
             {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </div>
         {menuOpen && (
-          <div className="border-t border-border bg-white px-5 pb-5 pt-2 md:hidden">
+          <div className="border-t border-[#ebe7e1] bg-white px-5 pb-5 pt-2 lg:hidden">
             {NAV.map((n) => (
               <a
                 key={n.href}
                 href={n.href}
                 onClick={() => setMenuOpen(false)}
-                className="block rounded-lg px-3 py-3 text-[15px] font-medium text-brand-900 hover:bg-brand-50"
+                className="block border-b border-[#f1eee9] py-3.5 text-[15px] font-medium text-brand-900"
               >
                 {n.label}
               </a>
             ))}
-            <div className="mt-3 grid grid-cols-2 gap-2">
-              <Link href="/login" className="rounded-lg border border-border-strong px-4 py-2.5 text-center text-sm font-semibold text-brand-900">
+            <div className="mt-4 grid grid-cols-2 gap-2">
+              <Link href="/login" className="rounded-md border border-[#d9d3cb] px-4 py-2.5 text-center text-sm font-semibold text-brand-900">
                 Log in
               </Link>
-              <Link href="/register" className="btn-teal rounded-lg px-4 py-2.5 text-center text-sm font-semibold">
-                Sign up
+              <Link href="/register" className="btn-brand rounded-md px-4 py-2.5 text-center text-sm font-semibold">
+                Create account
               </Link>
             </div>
           </div>
@@ -156,284 +141,240 @@ export default function Home() {
       </header>
 
       {/* ----------------------------------------------------------------- HERO */}
-      <section className="hero-navy overflow-hidden pt-16 text-white">
-        <div aria-hidden className="pointer-events-none absolute -right-40 top-10 h-[520px] w-[520px] rounded-full bg-accent-400/20 blur-[120px]" />
-        <div aria-hidden className="pointer-events-none absolute -left-32 bottom-0 h-[420px] w-[420px] rounded-full bg-brand-500/40 blur-[110px]" />
-        <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-5 pb-20 pt-14 sm:px-8 lg:grid-cols-[1.05fr_1fr] lg:pb-28 lg:pt-20">
-          <div className="animate-in-up">
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.07] px-3.5 py-1.5 text-xs font-semibold tracking-wide text-accent-200 backdrop-blur">
-              <span className="h-1.5 w-1.5 rounded-full bg-accent-300 shadow-[0_0_10px_2px_rgb(90_219_207/0.7)]" />
-              AIBE mock tests · built to the real exam pattern
-            </span>
-            <h1 className="mt-6 font-display text-[2.6rem] font-extrabold leading-[1.05] tracking-tight sm:text-6xl lg:text-[4.1rem]">
-              Practise like it&apos;s <span className="text-gradient-brand">exam day.</span>
+      <section className="bg-paper border-b border-[#ebe7e1]">
+        <div className="mx-auto grid max-w-6xl items-center gap-14 px-5 py-16 sm:px-8 lg:grid-cols-[1fr_1.05fr] lg:py-24">
+          <div>
+            <p className="text-[13px] font-semibold uppercase tracking-[0.14em] text-accent-600">All India Bar Examination</p>
+            <h1 className="mt-5 font-display text-[2.7rem] font-semibold leading-[1.06] tracking-[-0.02em] text-brand-950 sm:text-[3.6rem] lg:text-[4rem]">
+              Practise the AIBE the way you&apos;ll sit it.
             </h1>
-            <p className="mt-6 max-w-xl text-lg leading-relaxed text-brand-100/85">
-              Full-length mocks, subject-wise sectionals and quick topic drills across all 19 AIBE subjects, on a test screen that looks and
-              behaves like the one you&apos;ll sit in the exam hall.
+            <p className="mt-6 max-w-[34rem] text-[17px] leading-[1.7] text-[#4a3d57]">
+              Full-length mock tests, subject-wise papers and topic drills across the whole syllabus, on a timed test screen modelled on the
+              real computer-based exam.
             </p>
-            <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-              <Link href="/checkout" className="btn-teal inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3.5 text-[15px] font-bold">
-                Get 30-day access for ₹49 <ArrowRight className="h-4 w-4" />
+            <div className="mt-9 flex flex-col gap-4 sm:flex-row sm:items-center">
+              <Link href="/checkout" className="btn-brand inline-flex items-center justify-center gap-2 rounded-md px-6 py-3.5 text-[15px] font-semibold">
+                Get 30-day access · ₹49
               </Link>
-              <a
-                href="#tests"
-                className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/[0.06] px-6 py-3.5 text-[15px] font-semibold text-white backdrop-blur transition hover:bg-white/[0.12]"
-              >
-                See what&apos;s inside
+              <a href="#library" className="group inline-flex items-center justify-center gap-1.5 px-2 py-3 text-[15px] font-semibold text-brand-900">
+                See the test series
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
               </a>
             </div>
-            <ul className="mt-9 grid max-w-xl grid-cols-2 gap-x-6 gap-y-3 text-sm text-brand-100/90 sm:grid-cols-3">
-              {["One payment, no auto-renew", "Unlimited retakes", "Instant scores & review"].map((t) => (
-                <li key={t} className="flex items-center gap-2">
-                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent-400/20 text-accent-300">
-                    <Check className="h-3 w-3" strokeWidth={3} />
-                  </span>
-                  {t}
-                </li>
+            <dl className="mt-12 grid grid-cols-2 border-t border-[#e2ddd5] sm:grid-cols-4">
+              {[
+                ["100", "questions per mock"],
+                ["3h 30m", "timed, like the exam"],
+                ["19", "subjects covered"],
+                ["₹49", "for 30 days"],
+              ].map(([v, k], i) => (
+                <div key={k} className={`pt-5 ${i % 2 ? "pl-5" : ""} ${i > 0 ? "sm:border-l sm:border-[#e2ddd5] sm:pl-5" : ""}`}>
+                  <dt className="sr-only">{k}</dt>
+                  <dd className="font-display text-2xl font-semibold text-brand-950">{v}</dd>
+                  <dd className="mt-1 text-[13px] text-[#6b5f77]">{k}</dd>
+                </div>
               ))}
-            </ul>
+            </dl>
           </div>
-
           <ExamPreview />
         </div>
-
-        {/* Live library counts */}
-        <div className="relative border-t border-white/10 bg-black/15 backdrop-blur-sm">
-          <div className="mx-auto grid max-w-7xl grid-cols-2 divide-white/10 px-5 sm:px-8 md:grid-cols-4 md:divide-x">
-            {[
-              { k: "Full mock tests", v: count(counts?.MOCK) },
-              { k: "Sectional tests", v: count(counts?.SECTIONAL) },
-              { k: "Topic drills", v: count(counts?.TOPIC) },
-              { k: "Days of access", v: "30" },
-            ].map((s) => (
-              <div key={s.k} className="px-2 py-6 text-center md:px-6">
-                <div className="font-display text-3xl font-extrabold tracking-tight text-white">{s.v}</div>
-                <div className="mt-1 text-xs font-semibold uppercase tracking-[0.14em] text-brand-200/80">{s.k}</div>
-              </div>
-            ))}
-          </div>
-        </div>
       </section>
 
-      {/* ---------------------------------------------------------------- TESTS */}
-      <section id="tests" className="scroll-mt-20 bg-white py-24">
-        <div className="mx-auto max-w-7xl px-5 sm:px-8">
+      {/* -------------------------------------------------------------- LIBRARY */}
+      <section id="library" className="scroll-mt-20 py-20 sm:py-28">
+        <div className="mx-auto max-w-6xl px-5 sm:px-8">
           <SectionHead
-            kicker="The test series"
-            title="Three ways to practise. One exam pattern."
-            text="Every question follows the AIBE's multiple-choice format, so the paper itself stops being a surprise on exam day."
+            label="The test series"
+            title="Three formats, one exam pattern."
+            text="Every question follows the AIBE's multiple-choice format, so the paper itself is familiar long before exam day."
           />
-          <div className="mt-14 grid gap-6 md:grid-cols-3">
+          <div className="mt-14 grid border-t border-[#e2ddd5] md:grid-cols-3">
             {[
               {
-                icon: BookOpenCheck,
-                tag: "100 questions · 3½ hours",
+                n: "01",
                 title: "Full mock tests",
-                text: "Complete simulations across all 19 subjects. Sit them in one go, timer running, exactly like the real paper.",
+                text: "Complete papers across all 19 subjects. Sit them in one go with the timer running, exactly like the real exam.",
+                count: available(counts?.MOCK),
               },
               {
-                icon: Layers,
-                tag: "Subject by subject",
+                n: "02",
                 title: "Sectional tests",
-                text: "Constitutional Law, BNSS / CrPC, BNS / IPC, Evidence and more, for focused revision blocks on your weak areas.",
+                text: "One subject at a time, from Constitutional Law to Evidence, for focused revision of your weak areas.",
+                count: available(counts?.SECTIONAL),
               },
               {
-                icon: Target,
-                tag: "10–20 minute sets",
+                n: "03",
                 title: "Topic drills",
-                text: "Short sets on high-frequency topics such as bail, dying declarations and writ jurisdiction, for last-mile practice.",
+                text: "Short sets on frequently tested topics such as bail, dying declarations and writ jurisdiction.",
+                count: available(counts?.TOPIC),
               },
             ].map((f, i) => (
-              <div
-                key={f.title}
-                className="lift group relative overflow-hidden rounded-2xl border border-border bg-white p-7 shadow-card"
-              >
-                <div aria-hidden className="absolute -right-10 -top-10 h-32 w-32 rounded-full bg-accent-100/60 transition-transform duration-500 group-hover:scale-150" />
-                <div className="relative">
-                  <div className="flex items-center justify-between">
-                    <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-brand-900 text-accent-300 shadow-lg shadow-brand-900/20">
-                      <f.icon className="h-6 w-6" />
-                    </span>
-                    <span className="font-display text-sm font-bold text-brand-200">0{i + 1}</span>
-                  </div>
-                  <div className="mt-6 text-xs font-bold uppercase tracking-[0.12em] text-accent-600">{f.tag}</div>
-                  <h3 className="mt-2 font-display text-xl font-bold text-brand-900">{f.title}</h3>
-                  <p className="mt-2.5 leading-relaxed text-muted-foreground">{f.text}</p>
-                </div>
+              <div key={f.n} className={`py-9 md:px-9 ${i === 0 ? "md:pl-0" : "md:border-l md:border-[#e2ddd5]"} ${i < 2 ? "border-b border-[#e2ddd5] md:border-b-0" : ""}`}>
+                <div className="font-display text-[15px] font-semibold text-accent-600">{f.n}</div>
+                <h3 className="mt-3 font-display text-[1.6rem] font-semibold text-brand-950">{f.title}</h3>
+                <p className="mt-3 leading-[1.7] text-[#5b4f67]">{f.text}</p>
+                <p className="mt-6 text-[13px] font-semibold text-brand-700">{f.count}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ------------------------------------------------------- EXAM EXPERIENCE */}
-      <section id="exam" className="scroll-mt-20 bg-dots relative bg-[#faf8fc] py-24">
-        <div className="mx-auto grid max-w-7xl items-center gap-14 px-5 sm:px-8 lg:grid-cols-2">
+      {/* ------------------------------------------------------------- SYLLABUS */}
+      <section id="syllabus" className="bg-paper scroll-mt-20 border-y border-[#ebe7e1] py-20 sm:py-28">
+        <div className="mx-auto grid max-w-6xl gap-12 px-5 sm:px-8 lg:grid-cols-[0.8fr_1.6fr]">
           <div>
             <SectionHead
-              align="left"
-              kicker="The exam experience"
-              title="No surprises on the day."
-              text="The test screen is modelled on computer-based exams, so the timer, the palette and the buttons all feel familiar before you ever walk in."
+              label="Syllabus"
+              title="Every subject on the AIBE paper."
+              text="Questions are spread across the full syllabus, with the new criminal laws (BNS, BNSS and BSA) covered alongside the older codes."
             />
-            <div className="mt-10 grid gap-5 sm:grid-cols-2">
-              {[
-                { icon: Timer, title: "Real countdown", text: "Auto-submits when time is up, just like the exam." },
-                { icon: LayoutGrid, title: "Question palette", text: "Jump to any question; colours show where you stand." },
-                { icon: Flag, title: "Mark for review", text: "Flag tricky questions and come back before you submit." },
-                { icon: BarChart3, title: "Instant analysis", text: "Score, accuracy and time spent, with every answer explained." },
-              ].map((f) => (
-                <div key={f.title} className="flex gap-4 rounded-xl bg-white p-4 shadow-card ring-1 ring-border/70">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-accent-50 text-accent-600 ring-1 ring-accent-200/70">
-                    <f.icon className="h-5 w-5" />
-                  </span>
-                  <div>
-                    <div className="font-semibold text-brand-900">{f.title}</div>
-                    <p className="mt-0.5 text-sm leading-relaxed text-muted-foreground">{f.text}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
           </div>
-          <ResultPreview />
-        </div>
-      </section>
-
-      {/* ----------------------------------------------------------- HOW IT WORKS */}
-      <section className="bg-white py-24">
-        <div className="mx-auto max-w-7xl px-5 sm:px-8">
-          <SectionHead kicker="How it works" title="Start in under two minutes." />
-          <ol className="relative mt-14 grid gap-8 md:grid-cols-3">
-            <div aria-hidden className="gold-rule absolute left-[16%] right-[16%] top-7 hidden h-px md:block" />
-            {[
-              { icon: ShieldCheck, title: "Create your account", text: "Sign up with your name and email in a few seconds." },
-              { icon: ListChecks, title: "Unlock for ₹49", text: "One flat payment opens every test in the library for 30 days." },
-              { icon: RotateCcw, title: "Practise and improve", text: "Attempt, review and retake as often as you like until day 30." },
-            ].map((s, i) => (
-              <li key={s.title} className="relative text-center">
-                <span className="relative mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-brand-900 shadow-[0_10px_30px_-12px_rgb(49_1_72/0.45)] ring-1 ring-border">
-                  <s.icon className="h-6 w-6" />
-                  <span className="absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full bg-accent-500 text-[11px] font-bold text-white ring-4 ring-white">
-                    {i + 1}
-                  </span>
-                </span>
-                <h3 className="mt-5 font-display text-lg font-bold text-brand-900">{s.title}</h3>
-                <p className="mx-auto mt-2 max-w-xs leading-relaxed text-muted-foreground">{s.text}</p>
+          <ol className="grid gap-x-10 sm:grid-cols-2">
+            {SUBJECTS.map((s, i) => (
+              <li key={s} className="flex items-baseline gap-4 border-b border-[#e2ddd5] py-3.5">
+                <span className="w-6 shrink-0 font-display text-sm font-semibold tabular-nums text-accent-600">{String(i + 1).padStart(2, "0")}</span>
+                <span className="text-[15px] text-brand-950">{s}</span>
               </li>
             ))}
           </ol>
         </div>
       </section>
 
-      {/* --------------------------------------------------------------- PRICING */}
-      <section id="pricing" className="scroll-mt-20 bg-[#faf8fc] py-24">
-        <div className="mx-auto max-w-7xl px-5 sm:px-8">
-          <SectionHead kicker="Pricing" title="One price. No renewal surprises." text="Less than the cost of a single guidebook, for a month of unlimited practice." />
-          <div className="mx-auto mt-14 max-w-lg">
-            <div className="relative rounded-[28px] bg-gradient-to-br from-accent-300 via-brand-400 to-brand-800 p-px shadow-[0_30px_80px_-30px_rgb(49_1_72/0.55)]">
-              <div className="hero-navy rounded-[27px] p-8 text-white sm:p-10">
-                <div className="flex items-start justify-between gap-4">
-                  <div>
-                    <div className="text-xs font-bold uppercase tracking-[0.16em] text-accent-300">Full access pass</div>
-                    <div className="mt-3 flex items-end gap-2">
-                      <span className="font-display text-6xl font-extrabold tracking-tight">₹49</span>
-                      <span className="pb-2 text-brand-200">/ 30 days</span>
-                    </div>
-                  </div>
-                  <BrandMark size={44} tone="white" className="opacity-90" />
+      {/* ------------------------------------------------------------ EXAM SCREEN */}
+      <section id="exam" className="scroll-mt-20 bg-[#2a0140] py-20 text-white sm:py-28">
+        <div className="mx-auto grid max-w-6xl items-center gap-16 px-5 sm:px-8 lg:grid-cols-2">
+          <div>
+            <p className="text-[13px] font-semibold uppercase tracking-[0.14em] text-accent-300">The exam screen</p>
+            <h2 className="mt-4 font-display text-4xl font-semibold leading-[1.12] tracking-[-0.015em] sm:text-[2.9rem]">
+              Nothing on exam day should be new.
+            </h2>
+            <p className="mt-5 max-w-lg text-[17px] leading-[1.7] text-brand-100/80">
+              The timer, the question palette and the buttons follow the conventions of computer-based exams, so you can spend your attention
+              on the law.
+            </p>
+            <dl className="mt-12 grid gap-x-10 gap-y-8 sm:grid-cols-2">
+              {[
+                { icon: Timer, title: "A real countdown", text: "Submits automatically when time is up." },
+                { icon: LayoutGrid, title: "Question palette", text: "Jump to any question and see where you stand." },
+                { icon: Flag, title: "Mark for review", text: "Flag questions and return before you submit." },
+                { icon: BarChart3, title: "Detailed results", text: "Score, accuracy and every answer explained." },
+              ].map((f) => (
+                <div key={f.title} className="border-t border-white/15 pt-5">
+                  <dt className="flex items-center gap-2.5 font-semibold">
+                    <f.icon className="h-[18px] w-[18px] text-accent-300" />
+                    {f.title}
+                  </dt>
+                  <dd className="mt-1.5 text-[15px] leading-relaxed text-brand-100/75">{f.text}</dd>
                 </div>
-                <ul className="mt-8 space-y-3.5">
-                  {[
-                    "Every full mock test, unlimited attempts",
-                    "All sectional tests and topic drills",
-                    "Instant scoring with answer review",
-                    "New tests added during your access, free",
-                    "Ends automatically: no card saved, no auto-debit",
-                  ].map((t) => (
-                    <li key={t} className="flex gap-3 text-[15px] text-brand-50">
-                      <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent-400 text-brand-950">
-                        <Check className="h-3 w-3" strokeWidth={3.5} />
-                      </span>
-                      {t}
-                    </li>
-                  ))}
-                </ul>
-                <Link href="/checkout" className="btn-teal mt-9 flex w-full items-center justify-center gap-2 rounded-xl py-3.5 text-[15px] font-bold">
-                  Get access for ₹49 <ArrowRight className="h-4 w-4" />
-                </Link>
-                <p className="mt-4 text-center text-xs text-brand-200/80">Secure payment by Razorpay · UPI, cards and net banking</p>
+              ))}
+            </dl>
+          </div>
+          <ResultPreview />
+        </div>
+      </section>
+
+      {/* --------------------------------------------------------------- PRICING */}
+      <section id="pricing" className="scroll-mt-20 py-20 sm:py-28">
+        <div className="mx-auto grid max-w-6xl items-start gap-12 px-5 sm:px-8 lg:grid-cols-2">
+          <div>
+            <SectionHead
+              label="Pricing"
+              title="One plan. ₹49 for 30 days."
+              text="Pay once and the entire library opens for 30 days. When it ends, it simply ends: no card is stored and nothing renews."
+            />
+            <ul className="mt-9 space-y-3 text-[15px] text-[#4a3d57]">
+              {["Secure payment by Razorpay: UPI, cards and net banking", "Instant access once payment is confirmed", "Buy again any time to add another 30 days"].map((t) => (
+                <li key={t} className="flex gap-3">
+                  <Check className="mt-0.5 h-[18px] w-[18px] shrink-0 text-accent-600" strokeWidth={2.5} />
+                  {t}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="rounded-xl border border-[#e2ddd5] bg-white p-8 shadow-[0_1px_0_#e2ddd5,0_24px_48px_-32px_rgb(42_1_64/0.35)] sm:p-10">
+            <div className="flex items-baseline justify-between gap-4 border-b border-[#ebe7e1] pb-7">
+              <div>
+                <div className="text-[13px] font-semibold uppercase tracking-[0.14em] text-accent-600">Full access</div>
+                <div className="mt-3 flex items-baseline gap-2">
+                  <span className="font-display text-[3.6rem] font-semibold leading-none text-brand-950">₹49</span>
+                  <span className="text-[#6b5f77]">/ 30 days</span>
+                </div>
               </div>
+              <span className="rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-800">One-time</span>
             </div>
+            <ul className="mt-7 space-y-3.5">
+              {[
+                "Every full mock test, with unlimited attempts",
+                "All sectional tests and topic drills",
+                "Instant scoring and question-by-question review",
+                "New tests added during your access",
+              ].map((t) => (
+                <li key={t} className="flex gap-3 text-[15px] text-brand-950">
+                  <Check className="mt-0.5 h-[18px] w-[18px] shrink-0 text-accent-600" strokeWidth={2.5} />
+                  {t}
+                </li>
+              ))}
+            </ul>
+            <Link href="/checkout" className="btn-brand mt-9 flex w-full items-center justify-center gap-2 rounded-md py-3.5 text-[15px] font-semibold">
+              Get access <ArrowRight className="h-4 w-4" />
+            </Link>
+            <p className="mt-4 text-center text-[13px] text-[#6b5f77]">
+              New here?{" "}
+              <Link href="/register" className="font-semibold text-brand-800 underline-offset-2 hover:underline">
+                Create a free account first
+              </Link>
+            </p>
           </div>
         </div>
       </section>
 
       {/* ------------------------------------------------------------------- FAQ */}
-      <section id="faq" className="scroll-mt-20 bg-white py-24">
-        <div className="mx-auto max-w-3xl px-5 sm:px-8">
-          <SectionHead kicker="Questions" title="Good to know before you start" />
-          <div className="mt-12 divide-y divide-border overflow-hidden rounded-2xl border border-border bg-white shadow-card">
+      <section id="faq" className="bg-paper scroll-mt-20 border-t border-[#ebe7e1] py-20 sm:py-28">
+        <div className="mx-auto grid max-w-6xl gap-12 px-5 sm:px-8 lg:grid-cols-[0.8fr_1.6fr]">
+          <div>
+            <SectionHead label="FAQ" title="Questions, answered." />
+            <p className="mt-5 text-[15px] leading-relaxed text-[#5b4f67]">
+              Something else? Write to{" "}
+              <a href="mailto:support@educhase.com" className="font-semibold text-brand-800 underline underline-offset-2">
+                support@educhase.com
+              </a>
+              .
+            </p>
+          </div>
+          <div className="border-t border-[#e2ddd5]">
             {FAQS.map((f) => (
-              <details key={f.q} className="group">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-6 px-6 py-5 text-left font-semibold text-brand-900 transition-colors hover:bg-brand-50/60 [&::-webkit-details-marker]:hidden">
+              <details key={f.q} className="group border-b border-[#e2ddd5]">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-left text-[17px] font-semibold text-brand-950 [&::-webkit-details-marker]:hidden">
                   {f.q}
-                  <ChevronDown className="h-5 w-5 shrink-0 text-brand-400 transition-transform duration-200 group-open:rotate-180 group-open:text-accent-500" />
+                  <ChevronDown className="h-5 w-5 shrink-0 text-[#8a7f94] transition-transform duration-200 group-open:rotate-180" />
                 </summary>
-                <p className="px-6 pb-6 leading-relaxed text-muted-foreground">{f.a}</p>
+                <p className="max-w-2xl pb-6 text-[15px] leading-[1.75] text-[#5b4f67]">{f.a}</p>
               </details>
             ))}
-          </div>
-          <p className="mt-6 text-center text-sm text-muted-foreground">
-            Still have a question?{" "}
-            <a href="mailto:support@educhase.com" className="font-semibold text-accent-600 hover:underline">
-              support@educhase.com
-            </a>
-          </p>
-        </div>
-      </section>
-
-      {/* ------------------------------------------------------------ FINAL CTA */}
-      <section className="bg-white px-5 pb-24 sm:px-8">
-        <div className="hero-navy mx-auto max-w-7xl overflow-hidden rounded-[32px] px-8 py-16 text-center text-white sm:px-16">
-          <div aria-hidden className="pointer-events-none absolute left-1/2 top-0 h-64 w-[640px] -translate-x-1/2 rounded-full bg-accent-400/25 blur-[100px]" />
-          <BrandMark size={64} tone="white" className="relative mx-auto" />
-          <h2 className="relative mt-6 font-display text-3xl font-extrabold tracking-tight sm:text-5xl">
-            Your next attempt starts <span className="text-gradient-brand">today.</span>
-          </h2>
-          <p className="relative mx-auto mt-4 max-w-xl text-lg text-brand-100/85">Create a free account, look around, and unlock every test when you&apos;re ready.</p>
-          <div className="relative mt-9 flex flex-col justify-center gap-3 sm:flex-row">
-            <Link href="/register" className="btn-teal inline-flex items-center justify-center gap-2 rounded-xl px-7 py-3.5 font-bold">
-              Create free account <ArrowRight className="h-4 w-4" />
-            </Link>
-            <Link href="/login" className="inline-flex items-center justify-center rounded-xl border border-white/20 bg-white/[0.06] px-7 py-3.5 font-semibold hover:bg-white/[0.12]">
-              I already have an account
-            </Link>
           </div>
         </div>
       </section>
 
       {/* ---------------------------------------------------------------- FOOTER */}
-      <footer className="border-t border-border bg-[#faf8fc]">
-        <div className="mx-auto grid max-w-7xl gap-10 px-5 py-14 sm:px-8 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
+      <footer className="bg-[#1e002e] text-brand-100/80">
+        <div className="mx-auto grid max-w-6xl gap-10 px-5 py-16 sm:px-8 md:grid-cols-[1.5fr_1fr_1fr_1fr]">
           <div>
-            <Image src="/brand/educhase-logo.png" alt="Educhase" width={180} height={116} className="h-auto w-[150px]" />
-            <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted-foreground">
-              Exam-pattern mock tests for the All India Bar Examination. Prepare. Analyze. Achieve.
-            </p>
+            <BrandLogo href="/" size={34} dark />
+            <p className="mt-5 max-w-xs text-sm leading-relaxed">Mock tests for the All India Bar Examination. Prepare. Analyze. Achieve.</p>
           </div>
           <FooterCol
             title="Practise"
             links={[
-              { href: "#tests", label: "Test series" },
-              { href: "#exam", label: "Exam experience" },
+              { href: "#library", label: "Test series" },
+              { href: "#syllabus", label: "Syllabus" },
               { href: "#pricing", label: "Pricing" },
             ]}
           />
           <FooterCol
             title="Account"
             links={[
-              { href: "/register", label: "Sign up" },
+              { href: "/register", label: "Create account" },
               { href: "/login", label: "Log in" },
               { href: "/dashboard", label: "Dashboard" },
             ]}
@@ -447,14 +388,9 @@ export default function Home() {
             ]}
           />
         </div>
-        <div className="border-t border-border">
-          <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-5 py-6 text-xs text-muted-foreground sm:flex-row sm:px-8">
-            <span>
-              © {new Date().getFullYear()} <Wordmark className="not-italic" />. Independent; not affiliated with the Bar Council of India.
-            </span>
-            <Link href="/admin/login" className="hover:text-brand-900">
-              Staff sign-in
-            </Link>
+        <div className="border-t border-white/10">
+          <div className="mx-auto max-w-6xl px-5 py-6 text-xs text-brand-200/70 sm:px-8">
+            © {new Date().getFullYear()} <Wordmark dark className="not-italic" />. An independent platform, not affiliated with the Bar Council of India.
           </div>
         </div>
       </footer>
@@ -462,15 +398,12 @@ export default function Home() {
   );
 }
 
-function SectionHead({ kicker, title, text, align = "center" }: { kicker: string; title: string; text?: string; align?: "center" | "left" }) {
+function SectionHead({ label, title, text }: { label: string; title: string; text?: string }) {
   return (
-    <div className={align === "center" ? "mx-auto max-w-2xl text-center" : "max-w-xl"}>
-      <div className={`inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-accent-600`}>
-        <span className="h-px w-6 bg-accent-500" />
-        {kicker}
-      </div>
-      <h2 className="mt-4 text-balance font-display text-3xl font-extrabold tracking-tight text-brand-900 sm:text-[2.6rem] sm:leading-[1.1]">{title}</h2>
-      {text && <p className="mt-4 text-lg leading-relaxed text-muted-foreground">{text}</p>}
+    <div className="max-w-2xl">
+      <p className="text-[13px] font-semibold uppercase tracking-[0.14em] text-accent-600">{label}</p>
+      <h2 className="mt-4 text-balance font-display text-4xl font-semibold leading-[1.12] tracking-[-0.015em] text-brand-950 sm:text-[2.9rem]">{title}</h2>
+      {text && <p className="mt-5 text-[17px] leading-[1.7] text-[#5b4f67]">{text}</p>}
     </div>
   );
 }
@@ -478,11 +411,11 @@ function SectionHead({ kicker, title, text, align = "center" }: { kicker: string
 function FooterCol({ title, links }: { title: string; links: { href: string; label: string }[] }) {
   return (
     <div>
-      <div className="text-xs font-bold uppercase tracking-[0.14em] text-brand-900">{title}</div>
+      <div className="text-[13px] font-semibold text-white">{title}</div>
       <ul className="mt-4 space-y-2.5 text-sm">
         {links.map((l) => (
           <li key={l.label}>
-            <a href={l.href} className="text-muted-foreground transition-colors hover:text-accent-600">
+            <a href={l.href} className="transition-colors hover:text-white">
               {l.label}
             </a>
           </li>
@@ -492,35 +425,32 @@ function FooterCol({ title, links }: { title: string; links: { href: string; lab
   );
 }
 
-/** Decorative replica of the exam screen, shown in the hero. */
+/** Static replica of the exam screen, shown in the hero. */
 function ExamPreview() {
-  const palette: ("a" | "n" | "m" | "v" | "c")[] = [
-    "a", "a", "n", "a", "m", "a", "a", "v", "a", "n",
-    "a", "m", "a", "a", "c", "v", "v", "v", "v", "v",
-  ];
+  const palette: ("a" | "n" | "m" | "v" | "c")[] = ["a", "a", "n", "a", "m", "a", "a", "v", "a", "n", "a", "m", "a", "a", "c", "v", "v", "v", "v", "v"];
   const cls = {
     a: "bg-success-500 text-white",
     n: "bg-danger-500 text-white",
     m: "bg-status-marked text-white rounded-full",
-    v: "bg-white text-brand-800 ring-1 ring-border-strong",
-    c: "bg-white text-brand-900 ring-2 ring-accent-500",
+    v: "bg-white text-[#4a3d57] ring-1 ring-[#d9d3cb]",
+    c: "bg-white text-brand-950 ring-2 ring-brand-800",
   };
   return (
-    <div aria-hidden className="relative mx-auto w-full max-w-[560px] lg:mx-0">
-      <div className="float-slow rounded-2xl bg-white p-1.5 text-foreground shadow-[0_40px_90px_-30px_rgb(0_0_0/0.65)] ring-1 ring-white/20">
-        <div className="flex items-center justify-between rounded-t-xl bg-brand-900 px-4 py-2.5 text-white">
+    <div aria-hidden className="mx-auto w-full max-w-[580px] lg:mx-0">
+      <div className="overflow-hidden rounded-lg border border-[#d9d3cb] bg-white shadow-[0_30px_60px_-30px_rgb(42_1_64/0.4)]">
+        <div className="flex items-center justify-between bg-brand-950 px-4 py-2.5 text-white">
           <div className="flex items-center gap-2">
-            <BrandMark size={18} tone="white" />
-            <span className="text-xs font-semibold">AIBE Full Mock · Test 03</span>
+            <BrandMark size={16} tone="white" />
+            <span className="text-xs font-semibold">AIBE Full Mock · Paper 3</span>
           </div>
-          <div className="flex items-center gap-1.5 rounded-md bg-white/10 px-2 py-1 font-mono text-xs font-bold text-accent-200">
-            <Clock className="h-3.5 w-3.5" /> 02:47:15
+          <div className="flex items-center gap-1.5 font-mono text-xs font-semibold text-white">
+            <Clock className="h-3.5 w-3.5 text-accent-300" /> 02:47:15
           </div>
         </div>
-        <div className="grid grid-cols-[1fr_150px] gap-0 sm:grid-cols-[1fr_170px]">
-          <div className="border-r border-border p-4 sm:p-5">
-            <div className="flex items-center justify-between text-[11px] font-semibold text-muted-foreground">
-              <span className="rounded bg-brand-50 px-2 py-0.5 text-brand-700">Constitutional Law</span>
+        <div className="grid grid-cols-[1fr_140px] sm:grid-cols-[1fr_168px]">
+          <div className="border-r border-[#ebe7e1] p-4 sm:p-5">
+            <div className="flex items-center justify-between gap-2 text-[11px] text-[#6b5f77]">
+              <span className="font-semibold text-brand-800">Constitutional Law</span>
               <span>Question 15 of 100</span>
             </div>
             <p className="mt-3 text-[13px] font-medium leading-relaxed text-brand-950">
@@ -530,123 +460,85 @@ function ExamPreview() {
               {["Article 226", "Article 32", "Article 136", "Article 142"].map((o, i) => (
                 <div
                   key={o}
-                  className={`flex items-center gap-2.5 rounded-lg border px-3 py-2 text-[12.5px] ${
-                    i === 1 ? "border-accent-500 bg-accent-50 font-semibold text-brand-900" : "border-border text-brand-800"
+                  className={`flex items-center gap-2.5 rounded border px-3 py-2 text-[12.5px] ${
+                    i === 1 ? "border-brand-800 bg-brand-50 font-semibold text-brand-950" : "border-[#e2ddd5] text-[#4a3d57]"
                   }`}
                 >
-                  <span
-                    className={`flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold ${
-                      i === 1 ? "bg-accent-500 text-white" : "bg-muted text-muted-foreground"
-                    }`}
-                  >
-                    {"ABCD"[i]}
+                  <span className={`flex h-4 w-4 items-center justify-center rounded-full border ${i === 1 ? "border-brand-800" : "border-[#c9c2b8]"}`}>
+                    {i === 1 && <span className="h-2 w-2 rounded-full bg-brand-800" />}
                   </span>
                   {o}
                 </div>
               ))}
             </div>
             <div className="mt-4 flex gap-2">
-              <span className="rounded-md border border-border px-2.5 py-1.5 text-[11px] font-semibold text-status-marked">Mark for review</span>
-              <span className="ml-auto rounded-md bg-brand-900 px-3 py-1.5 text-[11px] font-semibold text-white">Save &amp; next</span>
+              <span className="rounded border border-[#e2ddd5] px-2.5 py-1.5 text-[11px] font-semibold text-[#4a3d57]">Mark for review</span>
+              <span className="ml-auto rounded bg-brand-900 px-3 py-1.5 text-[11px] font-semibold text-white">Save &amp; next</span>
             </div>
           </div>
-          <div className="bg-muted/60 p-3 sm:p-4">
-            <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Question palette</div>
+          <div className="bg-[#faf9f7] p-3 sm:p-4">
+            <div className="text-[10px] font-semibold uppercase tracking-wider text-[#6b5f77]">Questions</div>
             <div className="mt-2.5 grid grid-cols-5 gap-1.5">
               {palette.map((p, i) => (
-                <span key={i} className={`flex aspect-square items-center justify-center rounded-md text-[10px] font-bold ${cls[p]}`}>
+                <span key={i} className={`flex aspect-square items-center justify-center rounded-sm text-[10px] font-bold ${cls[p]}`}>
                   {i + 1}
                 </span>
               ))}
             </div>
-            <div className="mt-3 space-y-1 text-[9.5px] text-muted-foreground">
+            <div className="mt-3 space-y-1 text-[9.5px] text-[#6b5f77]">
               <div className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-sm bg-success-500" />Answered</div>
               <div className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-sm bg-danger-500" />Not answered</div>
-              <div className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-status-marked" />Marked</div>
+              <div className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-status-marked" />Marked for review</div>
             </div>
           </div>
-        </div>
-      </div>
-      <div className="absolute -bottom-9 -left-6 hidden rounded-xl bg-white px-4 py-3 text-foreground shadow-xl ring-1 ring-border sm:flex sm:items-center sm:gap-3">
-        <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-success-50 text-success-600">
-          <Check className="h-5 w-5" strokeWidth={3} />
-        </span>
-        <div>
-          <div className="text-[11px] font-medium text-muted-foreground">Auto-saved</div>
-          <div className="text-sm font-bold text-brand-900">14 answered · 2 marked</div>
         </div>
       </div>
     </div>
   );
 }
 
-/** Decorative replica of the result screen. */
+/** Static replica of the result screen. */
 function ResultPreview() {
   const subjects = [
     { s: "Constitutional Law", v: 88 },
-    { s: "BNS / IPC", v: 76 },
-    { s: "BNSS / CrPC", v: 64 },
-    { s: "Evidence", v: 82 },
-    { s: "Contract", v: 58 },
+    { s: "Criminal Law (BNS)", v: 76 },
+    { s: "Criminal Procedure (BNSS)", v: 64 },
+    { s: "Law of Evidence (BSA)", v: 82 },
+    { s: "Law of Contract", v: 58 },
   ];
   return (
-    <div aria-hidden className="relative mx-auto w-full max-w-[520px]">
-      <div className="rounded-3xl bg-white p-6 shadow-[0_30px_70px_-30px_rgb(49_1_72/0.45)] ring-1 ring-border sm:p-8">
-        <div className="flex items-center justify-between">
-          <div>
-            <div className="text-xs font-bold uppercase tracking-[0.14em] text-muted-foreground">Your result</div>
-            <div className="mt-1 font-display text-lg font-bold text-brand-900">AIBE Full Mock · Test 03</div>
-          </div>
-          <span className="rounded-full bg-success-50 px-3 py-1 text-xs font-bold text-success-700 ring-1 ring-success-200">Passed</span>
+    <div aria-hidden className="mx-auto w-full max-w-[500px] rounded-lg bg-white p-7 text-brand-950 shadow-[0_40px_80px_-40px_rgb(0_0_0/0.6)] sm:p-8">
+      <div className="flex items-start justify-between gap-4 border-b border-[#ebe7e1] pb-6">
+        <div>
+          <div className="text-[12px] font-semibold uppercase tracking-[0.12em] text-[#6b5f77]">Result</div>
+          <div className="mt-1 font-display text-xl font-semibold">AIBE Full Mock · Paper 3</div>
         </div>
-        <div className="mt-6 flex items-center gap-6">
-          <div className="relative h-28 w-28 shrink-0">
-            <svg viewBox="0 0 36 36" className="h-full w-full -rotate-90">
-              <circle cx="18" cy="18" r="15.5" fill="none" stroke="var(--color-brand-50)" strokeWidth="3.5" />
-              <circle cx="18" cy="18" r="15.5" fill="none" stroke="url(#g)" strokeWidth="3.5" strokeLinecap="round" strokeDasharray="72.0 97.4" />
-              <defs>
-                <linearGradient id="g" x1="0" x2="1">
-                  <stop offset="0" stopColor="#22c3b6" />
-                  <stop offset="1" stopColor="#66338f" />
-                </linearGradient>
-              </defs>
-            </svg>
-            <div className="absolute inset-0 flex flex-col items-center justify-center">
-              <span className="font-display text-2xl font-extrabold text-brand-900">74</span>
-              <span className="text-[10px] font-semibold text-muted-foreground">of 100</span>
-            </div>
-          </div>
-          <div className="grid flex-1 grid-cols-2 gap-3">
-            {[
-              { k: "Accuracy", v: "82%" },
-              { k: "Attempted", v: "90" },
-              { k: "Time used", v: "2h 51m" },
-              { k: "Pass mark", v: "45" },
-            ].map((m) => (
-              <div key={m.k} className="rounded-xl bg-muted/70 px-3 py-2.5">
-                <div className="text-[11px] font-medium text-muted-foreground">{m.k}</div>
-                <div className="font-display text-base font-bold text-brand-900">{m.v}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-        <div className="mt-7 space-y-3">
-          {subjects.map((x) => (
-            <div key={x.s}>
-              <div className="flex justify-between text-xs">
-                <span className="font-medium text-brand-800">{x.s}</span>
-                <span className="font-semibold text-brand-900">{x.v}%</span>
-              </div>
-              <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-brand-50">
-                <div className="h-full rounded-full bg-gradient-to-r from-accent-400 to-brand-500" style={{ width: `${x.v}%` }} />
-              </div>
-            </div>
-          ))}
-        </div>
+        <span className="rounded-full bg-success-50 px-2.5 py-1 text-xs font-semibold text-success-700">Pass</span>
       </div>
-      <div className="absolute -right-3 -top-5 rounded-xl bg-brand-900 px-4 py-2.5 text-white shadow-xl">
-        <div className="text-[10px] font-semibold uppercase tracking-wider text-accent-300">Best subject</div>
-        <div className="text-sm font-bold">Constitutional Law</div>
+      <div className="grid grid-cols-3 gap-4 py-6">
+        {[
+          ["74", "of 100"],
+          ["82%", "accuracy"],
+          ["2h 51m", "time used"],
+        ].map(([v, k]) => (
+          <div key={k}>
+            <div className="whitespace-nowrap font-display text-[1.45rem] font-semibold leading-none sm:text-[1.9rem]">{v}</div>
+            <div className="mt-1.5 text-xs text-[#6b5f77]">{k}</div>
+          </div>
+        ))}
+      </div>
+      <div className="space-y-3.5 border-t border-[#ebe7e1] pt-6">
+        {subjects.map((x) => (
+          <div key={x.s}>
+            <div className="flex justify-between text-[13px]">
+              <span className="text-[#4a3d57]">{x.s}</span>
+              <span className="font-semibold tabular-nums">{x.v}%</span>
+            </div>
+            <div className="mt-1.5 h-1.5 rounded-full bg-[#efece7]">
+              <div className="h-full rounded-full bg-accent-500" style={{ width: `${x.v}%` }} />
+            </div>
+          </div>
+        ))}
       </div>
     </div>
   );

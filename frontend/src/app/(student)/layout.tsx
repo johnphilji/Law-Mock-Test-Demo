@@ -17,12 +17,14 @@ import {
   ShieldCheck
 } from "lucide-react";
 import { BrandLogo } from "@/components/ui/brand";
+import { NameDialog } from "@/components/auth/NameDialog";
 
 interface UserProfile {
   id: string;
   name: string;
   email: string;
   role: string;
+  needsName?: boolean;
 }
 
 export default function StudentLayout({
@@ -35,6 +37,7 @@ export default function StudentLayout({
   const [currentUser, setCurrentUser] = useState<UserProfile | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [askName, setAskName] = useState(false);
   const userMenuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -43,6 +46,8 @@ export default function StudentLayout({
       .then((data) => {
         if (data?.user) {
           setCurrentUser(data.user);
+          // Old accounts saved with a placeholder name ("test") are asked once per visit.
+          if (data.user.needsName && !sessionStorage.getItem("name-prompt-dismissed")) setAskName(true);
         }
       })
       .catch(() => {});
@@ -50,7 +55,7 @@ export default function StudentLayout({
     // Account settings broadcasts name changes so the header updates immediately.
     const onProfile = (e: Event) => {
       const name = (e as CustomEvent<{ name?: string }>).detail?.name;
-      if (name) setCurrentUser((u) => (u ? { ...u, name } : u));
+      if (name) setCurrentUser((u) => (u ? { ...u, name, needsName: false } : u));
     };
     window.addEventListener("profile-updated", onProfile);
     return () => window.removeEventListener("profile-updated", onProfile);
@@ -86,31 +91,35 @@ export default function StudentLayout({
 
   return (
     <div className="app-shell app-canvas min-h-screen text-slate-900 flex flex-col font-sans">
-      {/* Sleek Modern Top Navbar */}
-      <header className="sticky top-0 z-40 bg-white/75 backdrop-blur-xl border-b border-slate-200/70 shadow-[0_4px_16px_-10px_rgb(16_42_67/0.18)] transition-all">
+      <NameDialog
+        open={askName}
+        onDone={(name) => {
+          setAskName(false);
+          if (!name) sessionStorage.setItem("name-prompt-dismissed", "1");
+        }}
+      />
+      {/* Top navigation */}
+      <header className="sticky top-0 z-40 border-b border-[#ebe7e1] bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
+          <div className="flex items-center justify-between h-[68px]">
             
             {/* Left: Brand Identity */}
-            <div className="flex items-center gap-6 lg:gap-8">
-              <BrandLogo href="/dashboard" size={34} subtitle="Mock Test Portal" />
+            <div className="flex h-full items-center gap-8 lg:gap-10">
+              <BrandLogo href="/dashboard" size={30} />
 
-              {/* Center/Desktop Navigation: Clean modern pills */}
-              <nav className="hidden md:flex items-center gap-1 bg-slate-100/70 p-1 rounded-xl border border-slate-200/60">
+              {/* Desktop navigation: underlined tabs */}
+              <nav className="hidden h-full items-stretch gap-7 md:flex">
                 {navLinks.map((item) => {
-                  const Icon = item.icon;
                   const isActive = pathname === item.href || (item.href !== "/dashboard" && pathname.startsWith(item.href));
                   return (
                     <Link
                       key={item.href}
                       href={item.href}
-                      className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold tracking-wide transition-all ${
-                        isActive
-                          ? "bg-gradient-to-b from-brand-700 to-brand-800 text-white shadow-[0_4px_10px_-4px_rgb(16_42_67/0.55)] font-bold"
-                          : "text-slate-600 hover:text-slate-900 hover:bg-white/60"
+                      aria-current={isActive ? "page" : undefined}
+                      className={`-mb-px flex items-center border-b-2 text-[14px] font-medium transition-colors ${
+                        isActive ? "border-brand-900 text-brand-950" : "border-transparent text-[#5b4f67] hover:text-brand-950"
                       }`}
                     >
-                      <Icon className={`w-3.5 h-3.5 ${isActive ? "text-accent-300" : "text-slate-400"}`} />
                       {item.label}
                     </Link>
                   );
@@ -134,9 +143,9 @@ export default function StudentLayout({
               <div className="relative" ref={userMenuRef}>
                 <button
                   onClick={() => setUserMenuOpen(!userMenuOpen)}
-                  className="flex items-center gap-2.5 p-1 pl-1.5 sm:pr-2.5 rounded-xl hover:bg-slate-100/80 border border-slate-200/80 transition group"
+                  className="group flex items-center gap-2.5 rounded-md p-1 pr-2 transition hover:bg-[#f5f3ef]"
                 >
-                  <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-accent-300 to-accent-500 text-brand-900 flex items-center justify-center font-bold text-[10px] shadow-xs">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-900 text-[11px] font-semibold text-white">
                     {currentUser?.name ? currentUser.name.split(" ").filter(Boolean).map((p) => p[0]).join("").slice(0, 2).toUpperCase() : <User className="w-3.5 h-3.5" />}
                   </div>
                   <div className="hidden sm:flex flex-col text-left leading-none">

@@ -36,15 +36,15 @@ export function MicrosoftIcon({ className = "w-5 h-5" }: { className?: string })
   );
 }
 
-type Caps = { google: boolean; microsoft: boolean };
+type Caps = { google: boolean; microsoft: boolean; sms?: boolean };
 
 /** Which OAuth providers are configured on this deployment (cached per page load). */
 let capsPromise: Promise<Caps> | null = null;
 function loadCaps(): Promise<Caps> {
   if (!capsPromise) {
     capsPromise = fetch("/api/auth/capabilities")
-      .then((r) => (r.ok ? r.json() : { google: false, microsoft: false }))
-      .catch(() => ({ google: false, microsoft: false }));
+      .then((r) => (r.ok ? r.json() : { google: false, microsoft: false, sms: false }))
+      .catch(() => ({ google: false, microsoft: false, sms: false }));
   }
   return capsPromise;
 }
@@ -53,7 +53,7 @@ export function useOAuthCaps(): Caps | null {
   const [caps, setCaps] = useState<Caps | null>(null);
   useEffect(() => {
     let alive = true;
-    loadCaps().then((c) => alive && setCaps({ google: Boolean(c.google), microsoft: Boolean(c.microsoft) }));
+    loadCaps().then((c) => alive && setCaps({ google: Boolean(c.google), microsoft: Boolean(c.microsoft), sms: Boolean(c.sms) }));
     return () => {
       alive = false;
     };

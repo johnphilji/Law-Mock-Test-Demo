@@ -8,7 +8,9 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input, PasswordInput, Checkbox } from "@/components/ui/input";
 import { Alert } from "@/components/ui/components";
+import { useOAuthCaps } from "@/components/auth/OAuthButtons";
 import { PASSWORD_MIN_LENGTH } from "@/lib/constants";
+import { isPlaceholderName } from "@/lib/names";
 import { OAuthButtons } from "@/components/auth/OAuthButtons";
 import { OtpVerificationDialog } from "@/components/auth/OtpVerificationDialog";
 import { ArrowLeft } from "lucide-react";
@@ -63,6 +65,8 @@ function PasswordStrength({ password }: { password: string }) {
 }
 
 export default function RegisterPage() {
+  // The mobile field only appears once SMS verification is switched on.
+  const smsOn = Boolean(useOAuthCaps()?.sms);
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -86,6 +90,7 @@ export default function RegisterPage() {
     const errors: Record<string, string> = {};
     if (!formData.name.trim()) errors.name = "Full name is required";
     else if (formData.name.trim().length < 2) errors.name = "Name must be at least 2 characters";
+    else if (isPlaceholderName(formData.name)) errors.name = "Please enter your real name as you'd like it shown";
 
     if (!formData.email.trim()) errors.email = "Email address is required";
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) errors.email = "Enter a valid email address";
@@ -269,17 +274,19 @@ export default function RegisterPage() {
                 autoComplete="email"
               />
 
+              {smsOn && (
               <Input
-                id="reg-phone"
-                label="Mobile Number"
-                type="tel"
-                placeholder="10-digit mobile number"
-                value={formData.phone}
-                onChange={(e) => updateField("phone", e.target.value)}
-                error={fieldErrors.phone}
-                hint="Optional — used for account recovery"
-                autoComplete="tel"
-              />
+                  id="reg-phone"
+                  label="Mobile Number"
+                  type="tel"
+                  placeholder="10-digit mobile number"
+                  value={formData.phone}
+                  onChange={(e) => updateField("phone", e.target.value)}
+                  error={fieldErrors.phone}
+                  hint="Optional. You can verify it later and use it to sign in."
+                  autoComplete="tel"
+                />
+              )}
 
               <PasswordInput
                 id="reg-password"

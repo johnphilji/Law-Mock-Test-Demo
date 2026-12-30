@@ -33,7 +33,7 @@ export function BrandMark({ size = 32, tone = "color", className }: { size?: num
 /** "Educhase" wordmark in the logo's two colours. */
 export function Wordmark({ dark = false, className }: { dark?: boolean; className?: string }) {
   return (
-    <span className={cn("font-display font-extrabold italic tracking-tight", className)}>
+    <span className={cn("font-brand font-extrabold italic tracking-tight", className)}>
       <span className={dark ? "text-white" : "text-brand-900"}>Edu</span>
       <span className={dark ? "text-accent-300" : "text-accent-500"}>chase</span>
     </span>
