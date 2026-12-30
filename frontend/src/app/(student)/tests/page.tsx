@@ -81,8 +81,9 @@ export default function StudentTestsCatalog() {
       {data &&
         (unlocked ? (
           <div className="flex flex-col gap-2 rounded-xl border border-success-200 bg-success-50 px-4 py-3 text-sm text-success-800 sm:flex-row sm:items-center sm:justify-between">
-            <span className="flex items-center gap-2">
-              <CheckCircle2 className="h-4 w-4 text-success-600" />
+            <span className="flex items-start gap-2 sm:items-center">
+              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-success-600 sm:mt-0" />
+              <span>
               All tests are unlocked
               {data.planExpiresAt && (
                 <span className="text-success-700">
@@ -90,8 +91,9 @@ export default function StudentTestsCatalog() {
                   · access until {new Date(data.planExpiresAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
                 </span>
               )}
+              </span>
             </span>
-            <Link href="/checkout" className="text-xs font-semibold text-success-700 hover:underline">
+            <Link href="/checkout" className="pl-6 text-xs font-semibold text-success-700 sm:pl-0 hover:underline">
               Manage plan
             </Link>
           </div>
@@ -128,7 +130,7 @@ export default function StudentTestsCatalog() {
             </button>
           ))}
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-col gap-2 sm:flex-row">
           {exams.length > 1 && (
             <select
               value={exam}

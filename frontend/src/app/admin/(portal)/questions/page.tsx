@@ -175,7 +175,7 @@ export default function QuestionsPage() {
             Manage question inventory, answer options, statutory explanations, and immutable versions.
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Button
             variant="outline"
             size="sm"
