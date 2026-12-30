@@ -172,7 +172,7 @@ export default function TestsPage() {
             Manage mock test papers, question pools, scoring schemes, and publication lifecycle.
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Button
             variant="outline"
             size="sm"

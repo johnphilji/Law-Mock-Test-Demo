@@ -448,7 +448,7 @@ export function Tabs({
   className?: string;
 }) {
   return (
-    <div className={cn("flex border-b border-border gap-0", className)} role="tablist">
+    <div className={cn("flex gap-0 overflow-x-auto border-b border-border [scrollbar-width:none]", className)} role="tablist">
       {items.map((tab) => (
         <button
           key={tab.id}
@@ -456,7 +456,7 @@ export function Tabs({
           aria-selected={active === tab.id}
           onClick={() => onChange(tab.id)}
           className={cn(
-            "px-4 py-2.5 text-sm font-semibold transition-colors -mb-px border-b-2",
+            "shrink-0 whitespace-nowrap px-4 py-2.5 text-sm font-semibold transition-colors -mb-px border-b-2",
             active === tab.id
               ? "border-accent-500 text-brand-900"
               : "border-transparent text-muted-foreground hover:text-foreground hover:border-border-strong",

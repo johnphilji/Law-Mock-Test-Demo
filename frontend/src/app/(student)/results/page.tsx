@@ -156,20 +156,23 @@ function AttemptList() {
                         <p className="text-xs text-slate-500">
                           {a.examName} · {fmtDate(a.submittedAt)}
                         </p>
+                        <p className="mt-0.5 text-xs tabular-nums text-slate-500 md:hidden">
+                          {num(a.score)} / {num(a.totalMarks)} marks · {a.correctCount} correct · {a.incorrectCount} wrong · {fmtTime(a.timeTakenSeconds)}
+                        </p>
                       </div>
                     </div>
-                    <span className="col-span-4 text-sm tabular-nums text-slate-900 md:col-span-2 md:text-right">
+                    <span className="hidden text-sm tabular-nums text-slate-900 md:col-span-2 md:block md:text-right">
                       <span className="font-semibold">{num(a.score)}</span>
                       <span className="text-slate-400"> / {num(a.totalMarks)}</span>
                     </span>
-                    <span className="col-span-5 text-sm tabular-nums md:col-span-2 md:text-right">
+                    <span className="hidden text-sm tabular-nums md:col-span-2 md:block md:text-right">
                       <span className="text-success-700">{a.correctCount}</span>
                       <span className="text-slate-300"> / </span>
                       <span className="text-danger-600">{a.incorrectCount}</span>
                       <span className="text-slate-300"> / </span>
                       <span className="text-slate-500">{a.unansweredCount}</span>
                     </span>
-                    <span className="col-span-2 text-right text-sm tabular-nums text-slate-500">{fmtTime(a.timeTakenSeconds)}</span>
+                    <span className="hidden whitespace-nowrap text-right text-sm tabular-nums text-slate-500 md:col-span-2 md:block">{fmtTime(a.timeTakenSeconds)}</span>
                     <ChevronRight className="col-span-1 hidden h-4 w-4 justify-self-end text-slate-300 md:block" />
                   </Link>
                 </li>
