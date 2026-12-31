@@ -26,11 +26,17 @@ export async function requireAuth(): Promise<UserSession> {
   // Verify that the user still exists and is active in the database
   const user = await prisma.user.findUnique({
     where: { id: session.id },
-    select: { id: true, email: true, name: true, role: true, isActive: true },
+    select: { id: true, email: true, name: true, role: true, isActive: true, isEmailVerified: true },
   });
 
   if (!user || !user.isActive) {
     throw new AuthError("Session is invalid or account has been deactivated.", 401);
+  }
+
+  // Students must have verified their email. Sign-up and sign-in both require it,
+  // so this only catches sessions from before that rule.
+  if (user.role === "STUDENT" && !user.isEmailVerified) {
+    throw new AuthError("Please sign in again to verify your email.", 401);
   }
 
   return {

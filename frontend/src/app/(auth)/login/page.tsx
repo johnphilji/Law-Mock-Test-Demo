@@ -10,6 +10,7 @@ import { Input, PasswordInput, Checkbox } from "@/components/ui/input";
 import { Alert } from "@/components/ui/components";
 import { OAuthButtons, useOAuthCaps } from "@/components/auth/OAuthButtons";
 import { ArrowLeft } from "lucide-react";
+import { EmailCodeStep } from "@/components/auth/EmailCodeStep";
 
 function LoginForm() {
   const router = useRouter();
@@ -34,6 +35,31 @@ function LoginForm() {
       ? "Access was denied by the external provider."
       : oauthError);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  // Accounts that never verified their email get a code step after the password.
+  const [codeStep, setCodeStep] = useState<{ email: string; devOtp: string | null; cooldown?: number } | null>(null);
+  const verifyNotice = searchParams.get("verify") === "1";
+
+  const callLogin = async (code?: string) => {
+    const res = await fetch("/api/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: email.trim(), password, ...(code ? { code } : {}) }),
+    });
+    const data = await res.json().catch(() => ({}));
+    return { res, data };
+  };
+
+  const goOn = (data: { user?: { role?: string } }) => {
+    const callbackUrl = searchParams.get("callbackUrl");
+    if (callbackUrl && callbackUrl.startsWith("/") && !callbackUrl.startsWith("/api") && !callbackUrl.startsWith("//")) {
+      router.push(callbackUrl);
+    } else if (data.user?.role === "ADMIN") {
+      router.push("/admin");
+    } else {
+      router.push("/dashboard");
+    }
+    router.refresh();
+  };
 
   const validate = (): boolean => {
     const errors: Record<string, string> = {};
@@ -55,12 +81,13 @@ function LoginForm() {
 
     setLoading(true);
     try {
-      const res = await fetch("/api/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: email.trim(), password }),
-      });
-      const data = await res.json();
+      const { res, data } = await callLogin();
+
+      if (data.code === "EMAIL_VERIFICATION_REQUIRED") {
+        setCodeStep({ email: data.email, devOtp: data.devOtp ?? null, cooldown: data.cooldownRemaining });
+        setLoading(false);
+        return;
+      }
 
       if (!res.ok) {
         setError(data.error || "Invalid email or password. Please try again.");
@@ -68,15 +95,7 @@ function LoginForm() {
         return;
       }
 
-      const callbackUrl = searchParams.get("callbackUrl");
-      if (callbackUrl && !callbackUrl.startsWith("/api") && !callbackUrl.startsWith("//")) {
-        router.push(callbackUrl);
-      } else if (data.user?.role === "ADMIN") {
-        router.push("/admin");
-      } else {
-        router.push("/dashboard");
-      }
-      router.refresh();
+      goOn(data);
     } catch {
       setError("Unable to connect to the authentication service. Please try again.");
       setLoading(false);
@@ -90,8 +109,8 @@ function LoginForm() {
       {/* Right panel — Login form */}
       <div className="flex-1 flex items-center justify-center bg-white px-6 py-10 sm:px-10">
         <div className="w-full max-w-[380px]">
-          {/* Back to Home Navigation */}
-          <div className="mb-4 flex items-center justify-between">
+          {/* Back to Home Navigation (the code step has its own back link) */}
+          <div className={`mb-4 flex items-center justify-between ${codeStep ? "hidden" : ""}`}>
             <Link
               href="/"
               className="group inline-flex items-center gap-1.5 text-sm text-stone-600 transition-colors hover:text-brand-950"
@@ -107,6 +126,37 @@ function LoginForm() {
             <Wordmark className="text-xl" />
           </div>
 
+          {codeStep ? (
+            <EmailCodeStep
+              email={codeStep.email}
+              title="Verify your email"
+              lead="Your email isn't verified yet. We've sent a 6-digit code to"
+              submitLabel="Verify and sign in"
+              onSubmit={async (code) => {
+                try {
+                  const { res, data } = await callLogin(code);
+                  if (!res.ok) return data.error || "That code is not correct.";
+                  goOn(data);
+                  return null;
+                } catch {
+                  return "Network error. Please try again.";
+                }
+              }}
+              onResend={async () => {
+                try {
+                  const { data } = await callLogin();
+                  if (data.code === "EMAIL_VERIFICATION_REQUIRED" && !data.cooldownRemaining) return { devOtp: data.devOtp };
+                  return { error: data.error, cooldownRemaining: data.cooldownRemaining };
+                } catch {
+                  return { error: "Network error. Please try again." };
+                }
+              }}
+              onBack={() => setCodeStep(null)}
+              backLabel="Back to sign in"
+              initialDevOtp={codeStep.devOtp}
+              initialCooldown={codeStep.cooldown}
+            />
+          ) : (
           <div>
             <div className="mb-6">
               <h2 className="font-display text-[28px] font-semibold leading-tight tracking-tight text-brand-950">Sign in to your account</h2>
@@ -114,6 +164,12 @@ function LoginForm() {
                 Enter your credentials to access your dashboard.
               </p>
             </div>
+
+            {verifyNotice && !displayError && (
+              <Alert variant="info" className="mb-5">
+                Please sign in again. We&apos;ll email you a code to verify your address.
+              </Alert>
+            )}
 
             {displayError && (
               <Alert variant="error" className="mb-5">
@@ -185,6 +241,7 @@ function LoginForm() {
               </p>
             </div>
           </div>
+          )}
         </div>
       </div>
     </div>

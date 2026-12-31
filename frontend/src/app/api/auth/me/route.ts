@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getCurrentSession, signSessionToken, setSessionCookie } from "@/lib/session";
+import { getCurrentSession, signSessionToken, setSessionCookie, clearSessionCookie } from "@/lib/session";
 import prisma from "@/lib/db/client";
 import { cleanName, isPlaceholderName, isValidName } from "@/lib/names";
 
@@ -35,6 +35,16 @@ export async function GET() {
 
   if (!user || !user.isActive) {
     return NextResponse.json({ user: null, error: "Account inactive" }, { status: 401 });
+  }
+
+  // Sessions from before sign-up required a verified email: sign them out so the
+  // student signs in again and enters the emailed code.
+  if (user.role === "STUDENT" && !user.isEmailVerified) {
+    await clearSessionCookie();
+    return NextResponse.json(
+      { user: null, code: "EMAIL_VERIFICATION_REQUIRED", error: "Please sign in again to verify your email." },
+      { status: 401 }
+    );
   }
 
   return NextResponse.json({

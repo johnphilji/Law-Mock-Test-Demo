@@ -158,37 +158,15 @@ export async function GET(req: NextRequest) {
         return NextResponse.redirect(loginUrl);
       }
 
-      {
-        const newUser = await prisma.user.create({
-          data: {
-            name,
-            email: normalizedEmail,
-            role: "STUDENT",
-            // Microsoft does not guarantee a verified address; ask the student to confirm it.
-            isEmailVerified: false,
-            isActive: true,
-          },
-        });
-
-        targetUserId = newUser.id;
-        userRole = "STUDENT";
-        userName = newUser.name;
-
-        await prisma.account.create({
-          data: {
-            userId: newUser.id,
-            type: "oauth",
-            provider: "azure-ad",
-            providerAccountId,
-            access_token: tokenData.access_token,
-            refresh_token: tokenData.refresh_token || null,
-            expires_at: tokenData.expires_in ? Math.floor(Date.now() / 1000) + tokenData.expires_in : null,
-            token_type: tokenData.token_type || "Bearer",
-            scope: tokenData.scope || null,
-            id_token: tokenData.id_token || null,
-          },
-        });
-      }
+      // Microsoft does not guarantee the address is verified, and every student account
+      // must start with a verified email. New students sign up with email first, then
+      // connect Microsoft from Account settings.
+      const registerUrl = new URL("/register", appUrl);
+      registerUrl.searchParams.set(
+        "error",
+        "Create your account with your email first. You can connect Microsoft from Account settings afterwards."
+      );
+      return NextResponse.redirect(registerUrl);
     }
 
     const token = await signSessionToken({

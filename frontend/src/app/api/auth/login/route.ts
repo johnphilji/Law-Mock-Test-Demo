@@ -8,6 +8,8 @@ import { RATE_LIMITS } from "@/lib/rateLimit";
 import { getClientIp } from "@/lib/request";
 import { signSessionToken, setSessionCookie } from "@/lib/session";
 import logger from "@/lib/logger";
+import { sendEmailCode, verifyEmailCode } from "@/lib/auth/email";
+import { isDevMode } from "@/lib/security";
 
 export async function POST(req: Request) {
   try {
@@ -50,6 +52,7 @@ export async function POST(req: Request) {
         passwordHash: true,
         role: true,
         isActive: true,
+        isEmailVerified: true,
       } as const;
     const user = isEmail
       ? await prisma.user.findUnique({ where: { email: identifier.toLowerCase() }, select })
@@ -92,6 +95,40 @@ export async function POST(req: Request) {
     }
 
     // 4. Update last login timestamp asynchronously
+    // A student whose email was never verified must enter a code before signing in.
+    // The password was right, so the code goes to the address on the account.
+    if (user.role === "STUDENT" && !user.isEmailVerified) {
+      const code = typeof body.code === "string" ? body.code.trim() : "";
+      if (!code) {
+        const sent = await sendEmailCode(user.email, "email");
+        if (!sent.success && !sent.cooldownRemaining) {
+          return NextResponse.json(
+            { error: sent.error || "We couldn't send the verification email. Please try again shortly." },
+            { status: 503 }
+          );
+        }
+        return NextResponse.json(
+          {
+            error: "Verify your email to continue. We've sent a 6-digit code to your inbox.",
+            code: "EMAIL_VERIFICATION_REQUIRED",
+            email: user.email,
+            ...(sent.cooldownRemaining ? { cooldownRemaining: sent.cooldownRemaining } : {}),
+            ...(isDevMode() && sent.devOtp ? { devOtp: sent.devOtp } : {}),
+          },
+          { status: 403 }
+        );
+      }
+      const verified = await verifyEmailCode(user.email, "email", code);
+      if (!verified.success) {
+        return NextResponse.json(
+          { error: verified.error || "That code is not correct.", code: "EMAIL_VERIFICATION_REQUIRED", email: user.email },
+          { status: 400 }
+        );
+      }
+      await prisma.user.update({ where: { id: user.id }, data: { isEmailVerified: true } });
+      logger.info({ userId: user.id }, "Email verified at sign-in");
+    }
+
     prisma.user
       .update({
         where: { id: user.id },
