@@ -98,6 +98,7 @@ export default function TestsPage() {
         </Link>
         <div className="flex items-center gap-1.5 mt-0.5">
           <Badge variant="outline">{r.type}</Badge>
+          {r.isFree && r.status === "PUBLISHED" && <Badge variant="success">Free</Badge>}
           <span className="text-xs text-muted-foreground">{r.examName}</span>
         </div>
       </div>

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getCurrentSession } from "@/lib/session";
 import { prisma } from "@/lib/db/client";
+import { getFreeTestId } from "@/lib/free-test";
 
 /** GET /api/student/dashboard — everything the student home page shows. */
 export async function GET() {
@@ -11,7 +12,7 @@ export async function GET() {
     }
 
     const now = new Date();
-    const [user, attempts, activeSub, publishedTests] = await Promise.all([
+    const [user, attempts, activeSub, publishedTests, freeTestId] = await Promise.all([
       prisma.user.findUnique({ where: { id: session.id }, select: { name: true, email: true, isEmailVerified: true } }),
       prisma.attempt.findMany({
         where: { userId: session.id },
@@ -27,6 +28,7 @@ export async function GET() {
         include: { exam: { select: { name: true } }, _count: { select: { questions: true } } },
         orderBy: { createdAt: "desc" },
       }),
+      getFreeTestId(),
     ]);
 
     const completed = attempts.filter(
@@ -94,12 +96,17 @@ export async function GET() {
           durationMinutes: t.durationMinutes,
           totalQuestions: t._count.questions,
           totalMarks: Number(t.totalMarks),
+          isFree: t.id === freeTestId,
           status: (t.id === inProgress?.testId ? "in_progress" : attemptedIds.has(t.id) ? "completed" : "new") as
             | "in_progress"
             | "completed"
             | "new",
         }))
-        .sort((x, y) => ({ in_progress: 0, new: 1, completed: 2 })[x.status] - ({ in_progress: 0, new: 1, completed: 2 })[y.status])
+        .sort(
+          (x, y) =>
+            ({ in_progress: 0, new: 1, completed: 2 })[x.status] - ({ in_progress: 0, new: 1, completed: 2 })[y.status] ||
+            Number(y.isFree) - Number(x.isFree),
+        )
         .slice(0, 6),
     });
   } catch (error) {

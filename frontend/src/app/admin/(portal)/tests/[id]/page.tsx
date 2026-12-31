@@ -79,6 +79,12 @@ export default function TestBuilderPage({ params }: { params: Promise<{ id: stri
   const [problems, setProblems] = useState<string[]>([]);
   const [bulk, setBulk] = useState({ marks: "1", negativeMarks: "0" });
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [free, setFree] = useState<{ isFree: boolean; source: "chosen" | "automatic" | "none" } | null>(null);
+
+  const loadFree = useCallback(async () => {
+    const res = await fetch(`/api/admin/tests/${id}/free`);
+    if (res.ok) setFree(await res.json());
+  }, [id]);
 
   const load = useCallback(async () => {
     const res = await fetch(`/api/admin/tests/${id}`);
@@ -99,7 +105,8 @@ export default function TestBuilderPage({ params }: { params: Promise<{ id: stri
       instructions: t.instructions ?? "",
     });
     setBulk((b) => ({ ...b, negativeMarks: String(t.negativeMarking) }));
-  }, [id]);
+    void loadFree();
+  }, [id, loadFree]);
 
   useEffect(() => {
     load();
@@ -232,6 +239,9 @@ export default function TestBuilderPage({ params }: { params: Promise<{ id: stri
             <h1 className="truncate text-[1.75rem] font-semibold leading-tight text-brand-950">{test.title}</h1>
             <Badge variant={statusVariant[test.status]}>{test.status}</Badge>
             <Badge variant="outline">{test.type}</Badge>
+            {free?.isFree && test.status === "PUBLISHED" && (
+              <Badge variant="success">{free.source === "automatic" ? "Free for students (automatic)" : "Free for students"}</Badge>
+            )}
           </div>
           <p className="mt-1 text-sm text-muted-foreground">
             {test.examName} · {test.questions.length} questions · {fmt(test.totalMarks)} marks · {test.durationMinutes} min ·{" "}
@@ -245,12 +255,30 @@ export default function TestBuilderPage({ params }: { params: Promise<{ id: stri
             </Button>
           </Link>
           {test.status !== "PUBLISHED" ? (
-            <Button onClick={() => setStatus("PUBLISHED")} disabled={busy} className="bg-success-600 hover:bg-success-700">
+            <Button onClick={() => setStatus("PUBLISHED")} disabled={busy}>
               <Upload className="h-4 w-4" /> Publish
             </Button>
           ) : (
             <Button variant="outline" onClick={() => setStatus("DRAFT")} disabled={busy}>
               Unpublish
+            </Button>
+          )}
+          {test.status === "PUBLISHED" && free && (
+            <Button
+              variant="outline"
+              disabled={busy}
+              title="One test can be taken free by any signed-in student, without a plan."
+              onClick={async () => {
+                const makeFree = !free.isFree;
+                const ok = await call(
+                  `/api/admin/tests/${id}/free`,
+                  { method: "PUT", body: JSON.stringify({ free: makeFree }) },
+                  makeFree ? "This is now the free test" : "Free access removed",
+                );
+                if (ok) void loadFree();
+              }}
+            >
+              {free.isFree ? "Remove free access" : "Make this the free test"}
             </Button>
           )}
           {test.status !== "ARCHIVED" && (

@@ -2,19 +2,23 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin, handleAuthError } from "@/lib/auth-server";
 import { prisma } from "@/lib/db/client";
 import { publishProblems } from "@/lib/admin/test-builder";
+import { getFreeTestId } from "@/lib/free-test";
 
 export async function GET() {
   try {
     await requireAdmin();
 
-    const tests = await prisma.test.findMany({
-      include: {
-        exam: true,
-        questions: true,
-        attempts: true,
-      },
-      orderBy: { createdAt: "desc" },
-    });
+    const [tests, freeTestId] = await Promise.all([
+      prisma.test.findMany({
+        include: {
+          exam: true,
+          questions: true,
+          attempts: true,
+        },
+        orderBy: { createdAt: "desc" },
+      }),
+      getFreeTestId(),
+    ]);
 
     const data = tests.map((t) => ({
       id: t.id,
@@ -28,7 +32,7 @@ export async function GET() {
       totalMarks: Number(t.totalMarks),
       negativeMarking: Number(t.negativeMarking),
       attemptCount: t.attempts.length,
-      isFree: true,
+      isFree: t.id === freeTestId,
       pricePaise: 0,
       discountedPricePaise: null,
       createdAt: t.createdAt.toISOString(),

@@ -1,13 +1,14 @@
 import { NextResponse } from "next/server";
 import { getCurrentSession } from "@/lib/session";
 import { prisma } from "@/lib/db/client";
+import { getFreeTestId } from "@/lib/free-test";
 
 export async function GET() {
   try {
     const session = await getCurrentSession();
 
     // One round trip: all queries run in parallel.
-    const [activeSub, attempts, tests] = await Promise.all([
+    const [activeSub, attempts, tests, freeTestId] = await Promise.all([
       session
         ? prisma.subscription.findFirst({
             where: { userId: session.id, status: "ACTIVE", expiresAt: { gt: new Date() } },
@@ -32,6 +33,7 @@ export async function GET() {
         },
         orderBy: { createdAt: "desc" },
       }),
+      getFreeTestId(),
     ]);
 
     const hasActiveSubscription = Boolean(activeSub);
@@ -49,10 +51,15 @@ export async function GET() {
       totalQuestions: t._count?.questions ?? 0,
       totalMarks: Number(t.totalMarks),
       // Access comes from the flat plan; there is no per-test purchase.
-      isPurchased: hasActiveSubscription,
+      isFree: t.id === freeTestId,
+      // Signed-in students can always take the free test.
+      isPurchased: hasActiveSubscription || (Boolean(session) && t.id === freeTestId),
       attempted: attemptedTestIds.has(t.id),
       inProgress: inProgressTestIds.has(t.id),
     }));
+
+    // The free test leads the list, so new students find it straight away.
+    data.sort((a, b) => Number(b.isFree) - Number(a.isFree));
 
     return NextResponse.json({
       hasActiveSubscription,
