@@ -15,12 +15,14 @@ interface TestItem {
   totalQuestions: number;
   totalMarks: number;
   isPurchased: boolean;
+  isFree?: boolean;
   attempted: boolean;
   inProgress: boolean;
 }
 
 interface Catalog {
   hasActiveSubscription: boolean;
+  signedIn?: boolean;
   planExpiresAt: string | null;
   tests: TestItem[];
 }
@@ -104,7 +106,8 @@ export default function StudentTestsCatalog() {
               <Sparkles className="mt-0.5 h-5 w-5 shrink-0 text-accent-400" />
               <div>
                 <p className="font-semibold">Unlock every test from ₹{LOWEST_PLAN_PRICE_PAISE / 100}</p>
-                <p className="text-sm text-brand-200">30 or 90 days of access to all {data.tests.length} published tests and any added during that time.</p>
+                <p className="text-sm text-brand-200">30 or 90 days of access to all {data.tests.length} published tests and any added during that time.
+                  {data.signedIn && data.tests.some((t) => t.isFree) ? " One mock is free with your account: it's first in the list." : ""}</p>
               </div>
             </div>
             <Link
@@ -189,7 +192,9 @@ export default function StudentTestsCatalog() {
                       <Icon className="h-3.5 w-3.5" />
                       {typeLabel[t.type] ?? t.type}
                     </span>
-                    {t.inProgress ? (
+                    {t.isFree && !t.inProgress && !t.attempted && !unlocked ? (
+                      <span className="rounded-md bg-accent-100 px-2 py-1 text-[11px] font-semibold text-accent-900">Free</span>
+                    ) : t.inProgress ? (
                       <span className="rounded-md bg-warning-50 px-2 py-1 text-[11px] font-semibold text-warning-700">In progress</span>
                     ) : t.attempted ? (
                       <span className="inline-flex items-center gap-1 rounded-md bg-success-50 px-2 py-1 text-[11px] font-semibold text-success-700">
@@ -223,7 +228,7 @@ export default function StudentTestsCatalog() {
                 <div className="flex items-center justify-between gap-3 border-t border-stone-100 px-5 py-3.5">
                   {t.isPurchased ? (
                     <>
-                      <span className="text-xs text-stone-500">{t.attempted ? "You can take it again" : "Included in your plan"}</span>
+                      <span className="text-xs text-stone-500">{t.attempted ? "You can take it again" : t.isFree && !unlocked ? "Free with your account" : "Included in your plan"}</span>
                       <Link
                         href={`/test/${t.id}`}
                         className="inline-flex items-center gap-1.5 rounded-lg bg-brand-800 px-4 py-2 text-xs font-semibold text-white transition hover:bg-brand-900"

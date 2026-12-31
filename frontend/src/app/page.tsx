@@ -289,7 +289,7 @@ export default function Home() {
               text="Pay once and the entire library opens for the period you choose. When it ends, it simply ends: no card is stored and nothing renews."
             />
             <ul className="mt-9 space-y-3 text-[15px] text-[#4a3d57]">
-              {["Secure payment by Razorpay: UPI, cards and net banking", "Instant access once payment is confirmed", "Buy again any time to add more days"].map((t) => (
+              {["One full mock test free when you create an account", "Secure payment by Razorpay: UPI, cards and net banking", "Instant access once payment is confirmed", "Buy again any time to add more days"].map((t) => (
                 <li key={t} className="flex gap-3">
                   <Check className="mt-0.5 h-[18px] w-[18px] shrink-0 text-accent-600" strokeWidth={2.5} />
                   {t}
@@ -333,7 +333,7 @@ export default function Home() {
             <p className="mt-4 text-center text-[13px] text-[#6b6255]">
               New here?{" "}
               <Link href="/register" className="font-semibold text-brand-800 underline-offset-2 hover:underline">
-                Create a free account first
+                Create a free account and take one mock free
               </Link>
             </p>
           </div>

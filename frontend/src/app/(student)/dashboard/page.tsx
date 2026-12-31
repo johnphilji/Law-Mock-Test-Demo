@@ -38,6 +38,7 @@ interface Dashboard {
     totalQuestions: number;
     totalMarks: number;
     status: "in_progress" | "completed" | "new";
+    isFree?: boolean;
   }[];
 }
 
@@ -98,6 +99,7 @@ export default function StudentDashboard() {
 
   const { user, plan, stats } = data;
   const nextNew = data.myTests.find((t) => t.status === "new");
+  const freeNew = data.myTests.find((t) => t.isFree && t.status === "new");
   const firstName = user.name.split(" ")[0] || "there";
   const daysLeft = Math.max(0, plan.daysLeft);
   const trend = [...data.recentResults].reverse();
@@ -147,12 +149,22 @@ export default function StudentDashboard() {
                   <PlayCircle className="h-4 w-4" /> Start {nextNew.title}
                 </Link>
               ) : !plan.active ? (
+                <>
+                  {freeNew && (
+                    <Link
+                      href={`/test/${freeNew.id}`}
+                      className="inline-flex items-center gap-2 rounded-lg btn-teal px-4 py-2.5 text-sm font-semibold text-brand-950"
+                    >
+                      <PlayCircle className="h-4 w-4" /> Take your free mock
+                    </Link>
+                  )}
                 <Link
                   href="/checkout"
                   className="inline-flex items-center gap-2 rounded-lg btn-teal px-4 py-2.5 text-sm font-semibold text-brand-950"
                 >
                   <Sparkles className="h-4 w-4" /> Unlock all tests · from ₹{LOWEST_PLAN_PRICE_PAISE / 100}
                 </Link>
+                </>
               ) : null}
               <Link
                 href="/tests"
@@ -277,7 +289,7 @@ export default function StudentDashboard() {
           ) : (
             <ul className="divide-y divide-stone-100">
               {data.myTests.map((t) => {
-                const locked = !plan.active && t.status !== "in_progress";
+                const locked = !plan.active && t.status !== "in_progress" && !t.isFree;
                 const label = locked ? "Unlock" : t.status === "in_progress" ? "Resume" : t.status === "completed" ? "Retake" : "Start";
                 return (
                   <li key={t.id} className="flex items-center gap-3 px-5 py-3.5">
@@ -288,6 +300,9 @@ export default function StudentDashboard() {
                           <span className="shrink-0 rounded-full bg-success-50 px-2 py-0.5 text-[10px] font-semibold text-success-700 ring-1 ring-inset ring-success-200">
                             Attempted
                           </span>
+                        )}
+                        {t.isFree && !plan.active && t.status === "new" && (
+                          <span className="shrink-0 rounded-full bg-accent-100 px-2 py-0.5 text-[10px] font-semibold text-accent-900">Free</span>
                         )}
                         {t.status === "in_progress" && (
                           <span className="shrink-0 rounded-full bg-accent-50 px-2 py-0.5 text-[10px] font-semibold text-accent-800 ring-1 ring-inset ring-accent-200">

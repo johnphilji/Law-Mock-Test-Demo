@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db/client";
 import { getCurrentSession } from "@/lib/session";
 import { LOWEST_PLAN_PRICE_PAISE } from "@/lib/constants";
+import { getFreeTestId } from "@/lib/free-test";
 
 /**
  * GET /api/tests/:testId
@@ -69,7 +70,7 @@ export async function GET(
         instructions: test.instructions,
         pricePaise: LOWEST_PLAN_PRICE_PAISE,
         discountedPricePaise: null,
-        isFree: false,
+        isFree: (await getFreeTestId()) === test.id,
       },
       candidateName: session?.name ?? null,
       inProgress,

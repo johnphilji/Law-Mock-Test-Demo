@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAuth, handleAuthError } from "@/lib/auth-server";
 import { prisma } from "@/lib/db/client";
+import { getFreeTestId } from "@/lib/free-test";
 
 export async function POST(request: NextRequest, context: { params: Promise<{ testId: string }> }) {
   try {
@@ -62,7 +63,9 @@ export async function POST(request: NextRequest, context: { params: Promise<{ te
 
     // Access: an active plan is needed to start a test. An attempt that is already
     // running may always be finished, even if the plan lapsed mid-exam.
-    if (user.role !== "ADMIN" && !activeSubscription && !existingAttempt) {
+    // Access: the free test and running attempts need no plan.
+    const isFreeTest = !activeSubscription && !existingAttempt && user.role !== "ADMIN" ? (await getFreeTestId()) === test.id : false;
+    if (user.role !== "ADMIN" && !activeSubscription && !existingAttempt && !isFreeTest) {
       return NextResponse.json(
         { error: "You need an active plan to take this test.", code: "PLAN_REQUIRED" },
         { status: 403 },
