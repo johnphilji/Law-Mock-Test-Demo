@@ -106,10 +106,10 @@ export default function TestsPage() {
       <span className="tabular-nums font-semibold text-sm">{r.totalQuestions}</span>
     ), className: "w-24" },
     { key: "duration", header: "Duration", render: (r) => (
-      <span className="text-xs text-slate-700">{r.durationMinutes} min</span>
+      <span className="text-xs text-stone-700">{r.durationMinutes} min</span>
     ), className: "w-24" },
     { key: "attempts", header: "Attempts", render: (r) => (
-      <span className="text-xs font-semibold tabular-nums text-slate-800">
+      <span className="text-xs font-semibold tabular-nums text-stone-800">
         {r.attemptCount} candidate{r.attemptCount !== 1 ? "s" : ""}
       </span>
     ), className: "w-28" },
@@ -133,7 +133,7 @@ export default function TestsPage() {
           <Button
             variant="ghost"
             size="sm"
-            className="h-7 text-xs text-emerald-700 hover:text-emerald-800 gap-1"
+            className="h-7 text-xs text-success-700 hover:text-success-800 gap-1"
             onClick={() => handleUpdateStatus(r.id, "PUBLISHED")}
           >
             <CheckCircle className="w-3 h-3" /> Publish
@@ -142,7 +142,7 @@ export default function TestsPage() {
           <Button
             variant="ghost"
             size="sm"
-            className="h-7 text-xs text-slate-500 hover:text-slate-800 gap-1"
+            className="h-7 text-xs text-stone-500 hover:text-stone-800 gap-1"
             onClick={() => handleUpdateStatus(r.id, "ARCHIVED")}
           >
             <Archive className="w-3 h-3" /> Archive
@@ -197,8 +197,8 @@ export default function TestsPage() {
       </div>
 
       {error && (
-        <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm flex items-start gap-3">
-          <AlertCircle className="w-5 h-5 shrink-0 mt-0.5 text-red-500" />
+        <div className="p-4 rounded-xl bg-danger-50 border border-danger-200 text-danger-700 text-sm flex items-start gap-3">
+          <AlertCircle className="w-5 h-5 shrink-0 mt-0.5 text-danger-500" />
           <div className="flex-1">
             <p className="font-semibold">Error querying tests</p>
             <p className="text-xs mt-0.5">{error}</p>
@@ -228,7 +228,7 @@ export default function TestsPage() {
           <DataTable columns={columns} data={filtered} />
         ) : (
           <div className="py-16 text-center">
-            <p className="text-sm font-semibold text-slate-800">No mock tests found</p>
+            <p className="text-sm font-semibold text-stone-800">No mock tests found</p>
             <p className="text-xs text-muted-foreground mt-1 max-w-sm mx-auto">
               {search ? "No tests matched your search query." : "Upload a .docx/.pdf mock test or create a new test blueprint."}
             </p>

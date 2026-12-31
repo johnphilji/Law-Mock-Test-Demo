@@ -128,7 +128,7 @@ export default function UsersPage() {
     ), className: "w-28" },
     { key: "activity", header: "Exams / Plans", render: (r) => (
       <div className="text-xs space-y-0.5">
-        <span className="font-semibold text-slate-800">{r.attemptCount} attempt{r.attemptCount !== 1 ? "s" : ""}</span>
+        <span className="font-semibold text-stone-800">{r.attemptCount} attempt{r.attemptCount !== 1 ? "s" : ""}</span>
         <span className="text-muted-foreground block text-[11px]">{r.subscriptionCount} active plan{r.subscriptionCount !== 1 ? "s" : ""}</span>
       </div>
     ), className: "w-28" },
@@ -199,8 +199,8 @@ export default function UsersPage() {
       </div>
 
       {error && (
-        <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm flex items-start gap-3">
-          <AlertCircle className="w-5 h-5 shrink-0 mt-0.5 text-red-500" />
+        <div className="p-4 rounded-xl bg-danger-50 border border-danger-200 text-danger-700 text-sm flex items-start gap-3">
+          <AlertCircle className="w-5 h-5 shrink-0 mt-0.5 text-danger-500" />
           <div className="flex-1">
             <p className="font-semibold">Failed to query student database</p>
             <p className="text-xs mt-0.5">{error}</p>
@@ -232,7 +232,7 @@ export default function UsersPage() {
             <DataTable columns={columns} data={users} emptyTitle="No students found" />
           ) : (
             <div className="p-16 text-center">
-              <p className="text-sm font-semibold text-slate-800">No students found</p>
+              <p className="text-sm font-semibold text-stone-800">No students found</p>
               <p className="text-xs text-muted-foreground mt-1 max-w-sm mx-auto">
                 {search ? "No student accounts matched your query." : "No registered student accounts in this category yet."}
               </p>

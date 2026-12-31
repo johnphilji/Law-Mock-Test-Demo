@@ -81,14 +81,14 @@ export default function NewExamPage() {
       <Card>
         <form onSubmit={handleSubmit} className="p-5 space-y-4">
           {error && (
-            <div className="p-3 bg-red-50 border border-red-200 text-red-700 rounded-lg text-sm flex items-center gap-2">
+            <div className="p-3 bg-danger-50 border border-danger-200 text-danger-700 rounded-lg text-sm flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{error}</span>
             </div>
           )}
 
           {success && (
-            <div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-700 rounded-lg text-sm flex items-center gap-2">
+            <div className="p-3 bg-success-50 border border-success-200 text-success-700 rounded-lg text-sm flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 shrink-0" />
               <span>Exam created successfully! Redirecting...</span>
             </div>
@@ -96,7 +96,7 @@ export default function NewExamPage() {
 
           <div>
             <label className="block text-xs font-medium text-foreground mb-1">
-              Exam Name <span className="text-red-500">*</span>
+              Exam Name <span className="text-danger-500">*</span>
             </label>
             <Input
               value={name}
@@ -113,7 +113,7 @@ export default function NewExamPage() {
 
           <div>
             <label className="block text-xs font-medium text-foreground mb-1">
-              URL Slug <span className="text-red-500">*</span>
+              URL Slug <span className="text-danger-500">*</span>
             </label>
             <Input
               value={slug}

@@ -130,8 +130,8 @@ export default function ObjectionsPage() {
       </div>
 
       {error && (
-        <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm flex items-start gap-3">
-          <AlertCircle className="w-5 h-5 shrink-0 mt-0.5 text-red-500" />
+        <div className="p-4 rounded-xl bg-danger-50 border border-danger-200 text-danger-700 text-sm flex items-start gap-3">
+          <AlertCircle className="w-5 h-5 shrink-0 mt-0.5 text-danger-500" />
           <div className="flex-1">
             <p className="font-semibold">Error querying objections</p>
             <p className="text-xs mt-0.5">{error}</p>
@@ -154,10 +154,10 @@ export default function ObjectionsPage() {
             <DataTable columns={columns} data={objections} emptyTitle="No objections found" />
           ) : (
             <div className="p-16 text-center">
-              <div className="w-12 h-12 rounded-xl bg-slate-100 flex items-center justify-center mx-auto mb-3 text-slate-500">
+              <div className="w-12 h-12 rounded-xl bg-stone-100 flex items-center justify-center mx-auto mb-3 text-stone-500">
                 <MessageSquare className="w-6 h-6" />
               </div>
-              <p className="text-sm font-semibold text-slate-800">No question objections reported</p>
+              <p className="text-sm font-semibold text-stone-800">No question objections reported</p>
               <p className="text-xs text-muted-foreground mt-1 max-w-sm mx-auto">
                 Candidate challenges against question answer keys will appear here for review.
               </p>
@@ -182,14 +182,14 @@ export default function ObjectionsPage() {
               <span className="text-xs text-muted-foreground">{formatDateTime(selectedObjection.createdAt)}</span>
             </div>
 
-            <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-100 space-y-1">
-              <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Candidate</span>
+            <div className="p-3.5 bg-stone-50 rounded-xl border border-stone-100 space-y-1">
+              <span className="text-xs font-semibold text-muted-foreground">Candidate</span>
               <p className="text-sm font-semibold text-foreground">{selectedObjection.userName}</p>
               <p className="text-xs text-muted-foreground">{selectedObjection.userEmail}</p>
             </div>
 
             <div className="space-y-1">
-              <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Objection Details</span>
+              <span className="text-xs font-semibold text-muted-foreground">Objection Details</span>
               <p className="text-sm text-foreground bg-white p-3 rounded-lg border border-border">
                 {selectedObjection.subject}
               </p>
@@ -200,7 +200,7 @@ export default function ObjectionsPage() {
                 Close
               </Button>
               {selectedObjection.status !== "RESOLVED" && (
-                <Button size="sm" onClick={() => handleResolve(selectedObjection.id)} className="gap-1.5 bg-emerald-600 hover:bg-emerald-700">
+                <Button size="sm" onClick={() => handleResolve(selectedObjection.id)} className="gap-1.5 bg-success-600 hover:bg-success-700">
                   <CheckCircle2 className="w-4 h-4" /> Mark Resolved
                 </Button>
               )}

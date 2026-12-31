@@ -109,7 +109,7 @@ export default function SupportPage() {
           <Button
             variant="ghost"
             size="sm"
-            className="text-xs text-emerald-700 hover:text-emerald-800 gap-1"
+            className="text-xs text-success-700 hover:text-success-800 gap-1"
             onClick={() => handleResolveTicket(r.id)}
           >
             <CheckCircle2 className="w-3.5 h-3.5" /> Resolve
@@ -145,8 +145,8 @@ export default function SupportPage() {
       </div>
 
       {error && (
-        <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm flex items-start gap-3">
-          <AlertCircle className="w-5 h-5 shrink-0 mt-0.5 text-red-500" />
+        <div className="p-4 rounded-xl bg-danger-50 border border-danger-200 text-danger-700 text-sm flex items-start gap-3">
+          <AlertCircle className="w-5 h-5 shrink-0 mt-0.5 text-danger-500" />
           <div className="flex-1">
             <p className="font-semibold">Failed to fetch support tickets</p>
             <p className="text-xs mt-0.5">{error}</p>
@@ -169,10 +169,10 @@ export default function SupportPage() {
             <DataTable columns={columns} data={tickets} emptyTitle="No support tickets found" />
           ) : (
             <div className="p-16 text-center">
-              <div className="w-12 h-12 rounded-xl bg-slate-100 flex items-center justify-center mx-auto mb-3 text-slate-500">
+              <div className="w-12 h-12 rounded-xl bg-stone-100 flex items-center justify-center mx-auto mb-3 text-stone-500">
                 <Headphones className="w-6 h-6" />
               </div>
-              <p className="text-sm font-semibold text-slate-800">No support tickets found</p>
+              <p className="text-sm font-semibold text-stone-800">No support tickets found</p>
               <p className="text-xs text-muted-foreground mt-1 max-w-sm mx-auto">
                 Candidate support requests and examination assistance inquiries will appear here.
               </p>

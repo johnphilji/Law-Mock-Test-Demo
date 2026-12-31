@@ -85,7 +85,7 @@ export default function AuditLogsPage() {
     )},
     { key: "entity", header: "Target Entity", render: (r) => (
       <div>
-        <span className="text-xs font-semibold text-slate-800">{r.entityType}</span>
+        <span className="text-xs font-semibold text-stone-800">{r.entityType}</span>
         {r.entityId && (
           <span className="text-[10px] text-muted-foreground ml-1.5 font-mono">
             ({r.entityId.slice(0, 8)}...)
@@ -130,8 +130,8 @@ export default function AuditLogsPage() {
       </div>
 
       {error && (
-        <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm flex items-start gap-3">
-          <AlertCircle className="w-5 h-5 shrink-0 mt-0.5 text-red-500" />
+        <div className="p-4 rounded-xl bg-danger-50 border border-danger-200 text-danger-700 text-sm flex items-start gap-3">
+          <AlertCircle className="w-5 h-5 shrink-0 mt-0.5 text-danger-500" />
           <div className="flex-1">
             <p className="font-semibold">Failed to fetch audit log records</p>
             <p className="text-xs mt-0.5">{error}</p>
@@ -171,10 +171,10 @@ export default function AuditLogsPage() {
             <DataTable columns={columns} data={logs} emptyTitle="No audit logs found" />
           ) : (
             <div className="p-16 text-center">
-              <div className="w-12 h-12 rounded-xl bg-slate-100 flex items-center justify-center mx-auto mb-3 text-slate-500">
+              <div className="w-12 h-12 rounded-xl bg-stone-100 flex items-center justify-center mx-auto mb-3 text-stone-500">
                 <Shield className="w-6 h-6" />
               </div>
-              <p className="text-sm font-semibold text-slate-800">No audit log records yet</p>
+              <p className="text-sm font-semibold text-stone-800">No audit log records yet</p>
               <p className="text-xs text-muted-foreground mt-1 max-w-sm mx-auto">
                 {search ? "No audit events match your filter." : "Administrative mutations will be immutably recorded here."}
               </p>

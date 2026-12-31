@@ -82,6 +82,19 @@ export async function PATCH(
       isActive = true,
     } = body;
 
+    const filledOptions = Array.isArray(options)
+      ? options.filter((o: { optionText?: string }) => (o?.optionText || "").trim().length > 0)
+      : [];
+    if (!questionText || !String(questionText).trim()) {
+      return NextResponse.json({ error: "Question text is required" }, { status: 400 });
+    }
+    if (filledOptions.length < 2 || filledOptions.length !== options.length) {
+      return NextResponse.json({ error: "A question needs at least 2 options, and every option needs text" }, { status: 400 });
+    }
+    if (!filledOptions.some((o: { isCorrect?: boolean }) => o.isCorrect)) {
+      return NextResponse.json({ error: "Mark one option as the correct answer" }, { status: 400 });
+    }
+
     const existing = await prisma.question.findUnique({
       where: { id },
       include: {
@@ -133,6 +146,14 @@ export async function PATCH(
             })),
           });
         }
+
+        // Point every test that uses this question at the corrected version, so
+        // the next attempts see the fix. Finished and running attempts keep their
+        // own snapshot, so past scores don't change.
+        await tx.testQuestion.updateMany({
+          where: { questionId: id },
+          data: { questionVersionId: newVersion.id },
+        });
       } else {
         // No attempts yet: safe to update current version in-place
         await tx.question.update({

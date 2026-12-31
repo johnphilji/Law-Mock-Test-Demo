@@ -115,7 +115,7 @@ export default function PaymentsPage() {
     ), className: "w-28" },
     { key: "failure", header: "Gateway Notes", render: (r) => (
       r.failureReason ? (
-        <span className="text-xs text-red-600 font-medium">{r.failureReason}</span>
+        <span className="text-xs text-danger-600 font-medium">{r.failureReason}</span>
       ) : (
         <span className="text-xs text-muted-foreground">—</span>
       )
@@ -151,8 +151,8 @@ export default function PaymentsPage() {
       </div>
 
       {error && (
-        <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm flex items-start gap-3">
-          <AlertCircle className="w-5 h-5 shrink-0 mt-0.5 text-red-500" />
+        <div className="p-4 rounded-xl bg-danger-50 border border-danger-200 text-danger-700 text-sm flex items-start gap-3">
+          <AlertCircle className="w-5 h-5 shrink-0 mt-0.5 text-danger-500" />
           <div className="flex-1">
             <p className="font-semibold">Failed to fetch payment ledger</p>
             <p className="text-xs mt-0.5">{error}</p>
@@ -203,10 +203,10 @@ export default function PaymentsPage() {
             <DataTable columns={columns} data={payments} emptyTitle="No payments found" />
           ) : (
             <div className="p-16 text-center">
-              <div className="w-12 h-12 rounded-xl bg-slate-100 flex items-center justify-center mx-auto mb-3 text-slate-500">
+              <div className="w-12 h-12 rounded-xl bg-stone-100 flex items-center justify-center mx-auto mb-3 text-stone-500">
                 <CreditCard className="w-6 h-6" />
               </div>
-              <p className="text-sm font-semibold text-slate-800">No payment records found</p>
+              <p className="text-sm font-semibold text-stone-800">No payment records found</p>
               <p className="text-xs text-muted-foreground mt-1 max-w-sm mx-auto">
                 {search ? "No payments match your search query." : "Candidate enrollments and verified transactions will appear here."}
               </p>
