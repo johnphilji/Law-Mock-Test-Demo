@@ -113,12 +113,18 @@ export default function ImportMockTestPage() {
         body: formData,
       });
 
+      const raw = await res.text().catch(() => "");
       let json: any = {};
       try {
-        json = await res.json();
+        json = JSON.parse(raw);
       } catch {
-        const text = await res.text().catch(() => "");
-        throw new Error(text || `Server error (${res.status}): Failed to parse document`);
+        throw new Error(
+          res.status === 413
+            ? "This file is too large to upload. Please keep documents under 4 MB."
+            : res.status === 504
+              ? "Reading the document took too long. Please try again."
+              : `Server error (${res.status}): could not read the document. Please try again.`,
+        );
       }
       if (!res.ok) {
         throw new Error(json.error || "Failed to extract test from document");
@@ -203,9 +209,14 @@ export default function ImportMockTestPage() {
         }),
       });
 
-      const json = await res.json();
-      if (!res.ok) {
-        throw new Error(json.error || "Failed to save mock test into database");
+      const json = await res.json().catch(() => null);
+      if (!res.ok || !json) {
+        throw new Error(
+          json?.error ||
+            (res.status === 504
+              ? "Saving took too long and was stopped by the server. Please try again."
+              : "The server could not save this test. Please try again."),
+        );
       }
 
       setCreatedTest({
