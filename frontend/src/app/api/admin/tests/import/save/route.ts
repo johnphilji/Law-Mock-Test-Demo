@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin, handleAuthError } from "@/lib/auth-server";
+import { randomUUID } from "crypto";
 import { prisma } from "@/lib/db/client";
 
 // Allow Vercel Serverless Function up to 60 seconds (Hobby limit is max available)
@@ -129,75 +130,72 @@ export async function POST(request: NextRequest) {
       });
     }
 
-    // 4. Batch question creation in fast chunks of 10 to minimize connection holding time
-    const CHUNK_SIZE = 10;
-    for (let i = 0; i < questions.length; i += CHUNK_SIZE) {
-      const chunk = questions.slice(i, i + CHUNK_SIZE);
+    // 4. Insert every question in a handful of bulk statements. Creating rows
+    // one at a time took ~4 database round trips per question, which pushed a
+    // 100-question paper past the serverless time limit.
+    const questionRows: { id: string; subjectId: string; currentVersion: number; isActive: boolean }[] = [];
+    const versionRows: {
+      id: string; questionId: string; version: number; questionText: string; explanation: string;
+      questionType: "SINGLE_CHOICE"; difficulty: "MEDIUM"; isActive: boolean; createdBy: string;
+    }[] = [];
+    const optionRows: { questionVersionId: string; optionKey: string; optionText: string; isCorrect: boolean; displayOrder: number }[] = [];
+    const testQuestionRows: {
+      testId: string; questionId: string; questionVersionId: string; questionOrder: number; marks: number; negativeMarks: number;
+    }[] = [];
 
-      await prisma.$transaction(
-        async (tx) => {
-          for (let j = 0; j < chunk.length; j++) {
-            const qIdx = i + j;
-            const q = chunk[j];
+    type ImportedOption = { key?: string; text?: string; isCorrect?: boolean };
+    type ImportedQuestion = { questionText?: string; explanation?: string; correctOptionKey?: string; options?: ImportedOption[] };
 
-            const seenKeys = new Set<string>();
-            const rawOptions = (q.options || []).map((opt: any, optIdx: number) => {
-              let key = (opt.key || String.fromCharCode(65 + optIdx)).trim().toUpperCase();
-              if (!key || seenKeys.has(key)) {
-                key = String.fromCharCode(65 + optIdx);
-              }
-              seenKeys.add(key);
+    (questions as ImportedQuestion[]).forEach((q, qIdx) => {
+      const questionId = randomUUID();
+      const versionId = randomUUID();
 
-              return {
-                optionKey: key,
-                optionText: opt.text || "",
-                isCorrect: opt.isCorrect ?? (opt.key === q.correctOptionKey || key === q.correctOptionKey),
-                displayOrder: optIdx + 1,
-              };
-            });
-
-            const question = await tx.question.create({
-              data: {
-                subjectId: defaultSubject.id,
-                currentVersion: 1,
-                isActive: true,
-              },
-            });
-
-            const questionVersion = await tx.questionVersion.create({
-              data: {
-                questionId: question.id,
-                version: 1,
-                questionText: q.questionText || `Question ${qIdx + 1}`,
-                explanation: q.explanation || "",
-                questionType: "SINGLE_CHOICE",
-                difficulty: "MEDIUM",
-                isActive: true,
-                createdBy: admin.id,
-                options: {
-                  create: rawOptions,
-                },
-              },
-            });
-
-            await tx.testQuestion.create({
-              data: {
-                testId: test.id,
-                questionId: question.id,
-                questionVersionId: questionVersion.id,
-                questionOrder: qIdx + 1,
-                marks: Number(metadata.positiveMarks) || 1,
-                negativeMarks: Number(metadata.negativeMarks) || 0,
-              },
-            });
-          }
-        },
-        {
-          maxWait: 10000,
-          timeout: 25000,
+      const seenKeys = new Set<string>();
+      (q.options || []).forEach((opt, optIdx) => {
+        let key = String(opt.key || String.fromCharCode(65 + optIdx)).trim().toUpperCase();
+        if (!key || seenKeys.has(key)) {
+          key = String.fromCharCode(65 + optIdx);
         }
-      );
-    }
+        seenKeys.add(key);
+        optionRows.push({
+          questionVersionId: versionId,
+          optionKey: key,
+          optionText: opt.text || "",
+          isCorrect: opt.isCorrect ?? (opt.key === q.correctOptionKey || key === q.correctOptionKey),
+          displayOrder: optIdx + 1,
+        });
+      });
+
+      questionRows.push({ id: questionId, subjectId: defaultSubject.id, currentVersion: 1, isActive: true });
+      versionRows.push({
+        id: versionId,
+        questionId,
+        version: 1,
+        questionText: q.questionText || `Question ${qIdx + 1}`,
+        explanation: q.explanation || "",
+        questionType: "SINGLE_CHOICE",
+        difficulty: "MEDIUM",
+        isActive: true,
+        createdBy: admin.id,
+      });
+      testQuestionRows.push({
+        testId: test.id,
+        questionId,
+        questionVersionId: versionId,
+        questionOrder: qIdx + 1,
+        marks: Number(metadata.positiveMarks) || 1,
+        negativeMarks: Number(metadata.negativeMarks) || 0,
+      });
+    });
+
+    await prisma.$transaction(
+      [
+        prisma.question.createMany({ data: questionRows }),
+        prisma.questionVersion.createMany({ data: versionRows }),
+        prisma.questionOption.createMany({ data: optionRows }),
+        prisma.testQuestion.createMany({ data: testQuestionRows }),
+      ],
+    );
 
     return NextResponse.json({
       success: true,
