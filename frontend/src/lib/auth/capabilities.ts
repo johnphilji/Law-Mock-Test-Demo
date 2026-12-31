@@ -1,3 +1,5 @@
+import { isDevMode } from "@/lib/security";
+
 /**
  * Which sign-in and messaging channels are actually configured on this deployment.
  * Only booleans/modes are exposed: never the values of the variables.
@@ -7,7 +9,7 @@ export type EmailMode = "code" | "supabase" | "dev" | "off";
 export function emailMode(): EmailMode {
   if (process.env.EMAIL_API_KEY && process.env.EMAIL_FROM) return "code";
   if (process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) return "supabase";
-  if (process.env.APP_ENVIRONMENT === "development") return "dev";
+  if (isDevMode()) return "dev";
   return "off";
 }
 
@@ -17,7 +19,7 @@ export function smsConfigured(): boolean {
 }
 
 export function smsAvailable(): boolean {
-  return smsConfigured() || process.env.APP_ENVIRONMENT === "development";
+  return smsConfigured() || isDevMode();
 }
 
 export function appUrl(): string {

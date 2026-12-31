@@ -130,7 +130,7 @@ export async function POST(req: NextRequest) {
 
     logger.error({ error: error.message }, "Order creation error");
     return NextResponse.json(
-      { error: error.message || "Unable to initiate payment order. Please try again." },
+      { error: "Unable to start the payment. Please try again." },
       { status: 500 }
     );
   }

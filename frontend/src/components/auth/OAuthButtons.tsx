@@ -91,14 +91,14 @@ export function OAuthButtons({
           const linked = linkedProviders.includes(id);
           const available = caps ? caps[id] : false;
           return (
-            <div key={id} className="flex items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-white p-4">
+            <div key={id} className="flex items-center justify-between gap-3 rounded-md border border-stone-200 bg-white p-4">
               <div className="flex items-center gap-3">
-                <span className="grid h-10 w-10 place-items-center rounded-lg border border-slate-200 bg-slate-50">
+                <span className="grid h-10 w-10 place-items-center rounded-lg border border-stone-200 bg-stone-50">
                   <Icon className="h-5 w-5" />
                 </span>
                 <div>
-                  <p className="text-sm font-semibold text-slate-900">{label}</p>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-sm font-semibold text-stone-900">{label}</p>
+                  <p className="text-xs text-stone-500">
                     {linked ? linkedText : available ? "Not connected" : caps ? "Not available yet" : "Checking…"}
                   </p>
                 </div>
@@ -137,10 +137,10 @@ export function OAuthButtons({
     <div className="space-y-3">
       <div className="relative my-4">
         <div className="absolute inset-0 flex items-center">
-          <span className="w-full border-t border-slate-200" />
+          <span className="w-full border-t border-stone-200" />
         </div>
-        <div className="relative flex justify-center text-xs uppercase">
-          <span className="bg-white px-2 font-medium tracking-wider text-slate-400">Or continue with</span>
+        <div className="relative flex justify-center text-[13px]">
+          <span className="bg-white px-3 text-stone-500">Or continue with</span>
         </div>
       </div>
       <div className={enabled.length > 1 ? "grid grid-cols-2 gap-3" : "grid gap-3"}>
@@ -150,7 +150,7 @@ export function OAuthButtons({
             type="button"
             onClick={() => go(id)}
             disabled={disabled}
-            className="flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold text-slate-700 shadow-xs transition hover:border-slate-300 hover:bg-slate-50 disabled:opacity-50"
+            className="flex cursor-pointer items-center justify-center gap-2 h-11 rounded-md border border-stone-300 bg-white px-3 text-sm font-medium text-brand-950 transition hover:border-stone-300 hover:bg-stone-50 disabled:opacity-50"
           >
             <Icon className="h-4 w-4" />
             <span>{label}</span>

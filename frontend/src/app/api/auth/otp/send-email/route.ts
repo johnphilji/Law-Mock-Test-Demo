@@ -5,6 +5,7 @@ import { rateLimitOr429 } from "@/lib/rateLimit/guard";
 import { RATE_LIMITS } from "@/lib/rateLimit";
 import { getClientIp } from "@/lib/request";
 import logger from "@/lib/logger";
+import { isDevMode } from "@/lib/security";
 
 /**
  * POST /api/auth/otp/send-email
@@ -38,7 +39,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({
       success: true,
       message: "Verification email sent.",
-      ...(process.env.APP_ENVIRONMENT === "development" && result.devOtp ? { devOtp: result.devOtp } : {}),
+      ...(isDevMode() && result.devOtp ? { devOtp: result.devOtp } : {}),
     });
   } catch (error: unknown) {
     logger.error({ error: error instanceof Error ? error.message : String(error) }, "Error sending email OTP");

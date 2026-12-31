@@ -16,6 +16,10 @@ export async function POST(req: Request) {
 
     const limited = await rateLimitOr429(`${getClientIp(req)}:${identifier.toLowerCase()}`, RATE_LIMITS.login);
     if (limited) return limited;
+    if (identifier) {
+      const accountLimited = await rateLimitOr429(`account:${identifier.toLowerCase()}`, RATE_LIMITS.loginAccount);
+      if (accountLimited) return accountLimited;
+    }
 
     // 1. Accept either an email address or a VERIFIED mobile number.
     const isEmail = identifier.includes("@");

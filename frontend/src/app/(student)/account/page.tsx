@@ -253,8 +253,8 @@ export default function AccountSettingsPage() {
   return (
     <div className="mx-auto max-w-4xl space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">Account settings</h1>
-        <p className="mt-1 text-sm text-slate-500">Your profile, contact details and the accounts you sign in with.</p>
+        <h1 className="text-2xl font-bold tracking-tight text-stone-900">Account settings</h1>
+        <p className="mt-1 text-sm text-stone-500">Your profile, contact details and the accounts you sign in with.</p>
       </div>
 
       {notice && (
@@ -264,7 +264,7 @@ export default function AccountSettingsPage() {
       )}
 
       {/* Profile */}
-      <section className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-card">
+      <section className="overflow-hidden rounded-2xl border border-stone-200/80 bg-white shadow-card">
         <div className="hero-navy px-6 py-6 text-white sm:px-8">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
             <div className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-accent-500 text-xl font-bold text-brand-950 shadow-lg ring-4 ring-white/10">
@@ -286,7 +286,7 @@ export default function AccountSettingsPage() {
                         setNameDraft(e.target.value);
                         setNameError(null);
                       }}
-                      className="h-10 w-full rounded-lg border border-white/20 bg-white/10 px-3 text-sm font-semibold text-white outline-none placeholder:text-brand-300 focus:border-accent-300 focus:ring-4 focus:ring-accent-400/20 sm:max-w-sm"
+                      className="h-10 w-full rounded-lg border border-white/20 bg-white/10 px-3 text-sm font-semibold text-white outline-none placeholder:text-brand-300 focus:border-accent-300 focus:ring-1 focus:ring-accent-400/20 sm:max-w-sm"
                       placeholder="Your full name"
                     />
                     <div className="flex gap-2">
@@ -338,15 +338,15 @@ export default function AccountSettingsPage() {
         {/* Contact details */}
         <div id="verification" className="grid gap-4 p-6 sm:p-8 md:grid-cols-2">
           {/* Email */}
-          <div className="flex flex-col rounded-xl border border-slate-200/80 bg-slate-50/50 p-5">
+          <div className="flex flex-col rounded-xl border border-stone-200/80 bg-stone-50/50 p-5">
             <div className="flex items-start justify-between gap-3">
               <div className="flex min-w-0 items-center gap-3">
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-slate-200 bg-white text-brand-700">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-stone-200 bg-white text-brand-700">
                   <Mail className="h-4 w-4" />
                 </span>
                 <div className="min-w-0">
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Email</p>
-                  <p className="truncate text-sm font-semibold text-slate-900" title={profile.email}>
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-stone-500">Email</p>
+                  <p className="truncate text-sm font-semibold text-stone-900" title={profile.email}>
                     {profile.email}
                   </p>
                 </div>
@@ -355,16 +355,16 @@ export default function AccountSettingsPage() {
             </div>
             <div className="mt-4 flex-1">
               {profile.isEmailVerified ? (
-                <p className="text-xs leading-relaxed text-slate-500">
+                <p className="text-xs leading-relaxed text-stone-500">
                   Confirmed. Receipts and password-reset codes are sent here.
                 </p>
               ) : emailUnavailable ? (
-                <p className="text-xs leading-relaxed text-slate-600">
+                <p className="text-xs leading-relaxed text-stone-600">
                   Email verification isn&apos;t switched on yet. Please contact support to verify your account.
                 </p>
               ) : (
                 <div className="space-y-3">
-                  <p className="text-xs leading-relaxed text-slate-600">
+                  <p className="text-xs leading-relaxed text-stone-600">
                     Verify your email before buying a plan, so we can send your receipt and help you recover your account.
                   </p>
                   <Button onClick={sendEmailCode} loading={sendingEmail} className="w-full">
@@ -376,27 +376,27 @@ export default function AccountSettingsPage() {
           </div>
 
           {/* Mobile */}
-          <div className="flex flex-col rounded-xl border border-slate-200/80 bg-slate-50/50 p-5">
+          <div className="flex flex-col rounded-xl border border-stone-200/80 bg-stone-50/50 p-5">
             <div className="flex items-start justify-between gap-3">
               <div className="flex min-w-0 items-center gap-3">
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-slate-200 bg-white text-brand-700">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-stone-200 bg-white text-brand-700">
                   <Phone className="h-4 w-4" />
                 </span>
                 <div className="min-w-0">
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Mobile</p>
-                  <p className="truncate text-sm font-semibold text-slate-900">{profile.phone || "Not added"}</p>
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-stone-500">Mobile</p>
+                  <p className="truncate text-sm font-semibold text-stone-900">{profile.phone || "Not added"}</p>
                 </div>
               </div>
               {profile.phone && <StatusPill ok={profile.isPhoneVerified} okText="Verified" offText="Not verified" />}
             </div>
             <div className="mt-4 flex-1">
               {!caps?.sms ? (
-                <p className="text-xs leading-relaxed text-slate-500">
+                <p className="text-xs leading-relaxed text-stone-500">
                   Mobile verification will be available soon. Your email is all you need for now.
                 </p>
               ) : profile.isPhoneVerified && !editingPhone ? (
                 <div className="flex items-center justify-between">
-                  <p className="text-xs text-slate-500">You can sign in with this number.</p>
+                  <p className="text-xs text-stone-500">You can sign in with this number.</p>
                   <button onClick={() => setEditingPhone(true)} className="text-xs font-semibold text-brand-700 hover:text-brand-900">
                     Change
                   </button>
@@ -418,7 +418,7 @@ export default function AccountSettingsPage() {
                     </Button>
                   </div>
                   {editingPhone && (
-                    <button type="button" onClick={() => setEditingPhone(false)} className="text-xs text-slate-500 hover:text-slate-700">
+                    <button type="button" onClick={() => setEditingPhone(false)} className="text-xs text-stone-500 hover:text-stone-700">
                       Cancel
                     </button>
                   )}
@@ -430,35 +430,35 @@ export default function AccountSettingsPage() {
       </section>
 
       {/* Sign-in methods */}
-      <section className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-card sm:p-8">
+      <section className="rounded-2xl border border-stone-200/80 bg-white p-6 shadow-card sm:p-8">
         <div className="flex items-start gap-3">
           <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-brand-50 text-brand-700 ring-1 ring-inset ring-brand-100">
             <Link2 className="h-4 w-4" />
           </span>
           <div>
-            <h3 className="text-base font-bold text-slate-900">Sign-in methods</h3>
-            <p className="text-sm text-slate-500">Connect Google or Microsoft to sign in with one click.</p>
+            <h3 className="text-base font-bold text-stone-900">Sign-in methods</h3>
+            <p className="text-sm text-stone-500">Connect Google or Microsoft to sign in with one click.</p>
           </div>
         </div>
         <div className="mt-5">
           <OAuthButtons isLinking linkedProviders={linkedProviders} onUnlink={(p) => setUnlinkTarget(p)} disabled={unlinking} />
         </div>
 
-        <div className="mt-5 flex flex-col gap-3 rounded-xl border border-slate-200/80 bg-slate-50/50 p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-5 flex flex-col gap-3 rounded-xl border border-stone-200/80 bg-stone-50/50 p-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
-            <span className="grid h-10 w-10 place-items-center rounded-lg border border-slate-200 bg-white text-brand-700">
+            <span className="grid h-10 w-10 place-items-center rounded-lg border border-stone-200 bg-white text-brand-700">
               <KeyRound className="h-4 w-4" />
             </span>
             <div>
-              <p className="text-sm font-semibold text-slate-900">Password</p>
-              <p className="text-xs text-slate-500">
+              <p className="text-sm font-semibold text-stone-900">Password</p>
+              <p className="text-xs text-stone-500">
                 {profile.hasPassword ? "Set. You can sign in with your email and password." : "Not set. You sign in with Google or Microsoft."}
               </p>
             </div>
           </div>
           <Link
             href={`/forgot-password?email=${encodeURIComponent(profile.email)}`}
-            className="inline-flex h-9 items-center justify-center rounded-lg border border-border-strong bg-white px-4 text-sm font-semibold text-slate-700 transition hover:border-brand-300 hover:bg-brand-50/60"
+            className="inline-flex h-9 items-center justify-center rounded-lg border border-border-strong bg-white px-4 text-sm font-semibold text-stone-700 transition hover:border-brand-300 hover:bg-brand-50/60"
           >
             {profile.hasPassword ? "Change password" : "Set a password"}
           </Link>

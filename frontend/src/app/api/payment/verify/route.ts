@@ -177,7 +177,7 @@ export async function POST(req: NextRequest) {
 
     logger.error({ error: error.message }, "Payment verification error");
     return NextResponse.json(
-      { error: error.message || "An unexpected error occurred during payment verification." },
+      { error: "We couldn't confirm this payment right now. If money was taken, your plan will activate automatically within a few minutes." },
       { status: 500 }
     );
   }

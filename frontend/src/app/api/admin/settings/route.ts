@@ -44,6 +44,16 @@ export async function GET() {
           vars: ["AUTH_SECRET"],
         },
         {
+          id: "adminallow",
+          group: "Core",
+          name: "Admin owner allowlist",
+          ok: set("ADMIN_EMAILS"),
+          detail: set("ADMIN_EMAILS")
+            ? "Only the listed owner emails can open the admin panel"
+            : "Not set: any account marked admin in the database can open the admin panel",
+          vars: ["ADMIN_EMAILS"],
+        },
+        {
           id: "appurl",
           group: "Core",
           name: "Public site URL",

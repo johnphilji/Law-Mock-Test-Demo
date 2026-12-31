@@ -1,12 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentSession } from "@/lib/session";
 import { prisma } from "@/lib/db/client";
+import { isDevMode } from "@/lib/security";
 
 export async function POST(req: NextRequest) {
   try {
     // SECURITY: This endpoint grants a subscription WITHOUT payment. It exists only
     // for local development/demo. In any other environment it must not exist.
-    if (process.env.APP_ENVIRONMENT !== "development") {
+    if (!isDevMode()) {
       return NextResponse.json({ error: "Not found" }, { status: 404 });
     }
 

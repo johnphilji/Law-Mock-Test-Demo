@@ -72,8 +72,8 @@ export default function StudentTestsCatalog() {
     <div className="space-y-6">
       <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Mock tests</h1>
-          <p className="mt-1 text-sm text-slate-500">Full-length papers, sectional tests and topic drills, timed and marked like the real exam.</p>
+          <h1 className="text-2xl font-bold tracking-tight text-stone-900">Mock tests</h1>
+          <p className="mt-1 text-sm text-stone-500">Full-length papers, sectional tests and topic drills, timed and marked like the real exam.</p>
         </div>
       </div>
 
@@ -116,14 +116,14 @@ export default function StudentTestsCatalog() {
         ))}
 
       {/* Filters */}
-      <div className="flex flex-col gap-3 rounded-xl border border-slate-200/80 bg-white shadow-card p-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 rounded-xl border border-stone-200/80 bg-white shadow-card p-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex gap-1 overflow-x-auto">
           {TYPES.map((t) => (
             <button
               key={t.id}
               onClick={() => setFilterType(t.id)}
               className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-                filterType === t.id ? "bg-brand-800 text-white" : "text-slate-600 hover:bg-slate-100"
+                filterType === t.id ? "bg-brand-800 text-white" : "text-stone-600 hover:bg-stone-100"
               }`}
             >
               {t.label}
@@ -135,7 +135,7 @@ export default function StudentTestsCatalog() {
             <select
               value={exam}
               onChange={(e) => setExam(e.target.value)}
-              className="h-9 rounded-lg border border-slate-200 bg-white px-2 text-sm text-slate-700 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-200"
+              className="h-9 rounded-md border border-stone-300 bg-white px-2 text-sm text-stone-700 focus:outline-none focus:border-brand-950 focus:shadow-[0_0_0_1px_var(--color-brand-950)] hover:border-stone-400"
             >
               <option value="ALL">All exams</option>
               {exams.map((e) => (
@@ -144,12 +144,12 @@ export default function StudentTestsCatalog() {
             </select>
           )}
           <div className="relative w-full sm:w-64">
-            <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+            <Search className="absolute left-3 top-2.5 h-4 w-4 text-stone-400" />
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search tests"
-              className="h-9 w-full rounded-lg border border-slate-200 pl-9 pr-3 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-200"
+              className="h-9 w-full rounded-md border border-stone-300 pl-9 pr-3 text-sm focus:outline-none focus:border-brand-950 focus:shadow-[0_0_0_1px_var(--color-brand-950)] hover:border-stone-400"
             />
           </div>
         </div>
@@ -159,7 +159,7 @@ export default function StudentTestsCatalog() {
       {!data && !failed ? (
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
           {[0, 1, 2].map((i) => (
-            <div key={i} className="h-60 animate-pulse rounded-2xl bg-slate-200/70" />
+            <div key={i} className="h-60 animate-pulse rounded-2xl bg-stone-200/70" />
           ))}
         </div>
       ) : failed ? (
@@ -167,12 +167,12 @@ export default function StudentTestsCatalog() {
           We couldn&apos;t load the tests. Please refresh the page.
         </div>
       ) : tests.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-14 text-center">
+        <div className="rounded-2xl border border-dashed border-stone-300 bg-white p-14 text-center">
           <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-50 text-brand-700">
             <BookOpen className="h-7 w-7" />
           </div>
-          <h3 className="text-base font-semibold text-slate-900">{data!.tests.length ? "No tests match your filters" : "Tests are on the way"}</h3>
-          <p className="mx-auto mt-1 max-w-md text-sm text-slate-500">
+          <h3 className="text-base font-semibold text-stone-900">{data!.tests.length ? "No tests match your filters" : "Tests are on the way"}</h3>
+          <p className="mx-auto mt-1 max-w-md text-sm text-stone-500">
             {data!.tests.length ? "Try a different filter or search term." : "New mock tests are being prepared. They'll appear here as soon as they're published."}
           </p>
         </div>
@@ -181,7 +181,7 @@ export default function StudentTestsCatalog() {
           {tests.map((t) => {
             const Icon = typeIcon[t.type] ?? FileText;
             return (
-              <article key={t.id} className="lift group flex flex-col rounded-2xl border border-slate-200/80 bg-white shadow-card transition hover:border-brand-300 hover:shadow-md">
+              <article key={t.id} className="lift group flex flex-col rounded-2xl border border-stone-200/80 bg-white shadow-card transition hover:border-brand-300 hover:shadow-md">
                 <div className="flex-1 p-5">
                   <div className="flex items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 rounded-md bg-brand-50 px-2 py-1 text-[11px] font-semibold uppercase tracking-wide text-brand-700">
@@ -196,33 +196,33 @@ export default function StudentTestsCatalog() {
                       </span>
                     ) : null}
                   </div>
-                  <h3 className="mt-3 text-base font-semibold leading-snug text-slate-900">{t.title}</h3>
-                  <p className="mt-0.5 text-xs font-medium text-slate-500">{t.examName}</p>
-                  {t.description && <p className="mt-2 line-clamp-2 text-sm text-slate-600">{t.description}</p>}
+                  <h3 className="mt-3 text-base font-semibold leading-snug text-stone-900">{t.title}</h3>
+                  <p className="mt-0.5 text-xs font-medium text-stone-500">{t.examName}</p>
+                  {t.description && <p className="mt-2 line-clamp-2 text-sm text-stone-600">{t.description}</p>}
 
-                  <dl className="mt-4 grid grid-cols-3 divide-x divide-slate-100 rounded-xl border border-slate-100 bg-slate-50 text-center">
+                  <dl className="mt-4 grid grid-cols-3 divide-x divide-stone-100 rounded-xl border border-stone-100 bg-stone-50 text-center">
                     <div className="px-2 py-2.5">
-                      <dt className="text-[10px] font-medium uppercase tracking-wide text-slate-400">Questions</dt>
-                      <dd className="text-sm font-semibold tabular-nums text-slate-800">{t.totalQuestions}</dd>
+                      <dt className="text-[10px] font-medium uppercase tracking-wide text-stone-400">Questions</dt>
+                      <dd className="text-sm font-semibold tabular-nums text-stone-800">{t.totalQuestions}</dd>
                     </div>
                     <div className="px-2 py-2.5">
-                      <dt className="text-[10px] font-medium uppercase tracking-wide text-slate-400">Marks</dt>
-                      <dd className="text-sm font-semibold tabular-nums text-slate-800">{t.totalMarks}</dd>
+                      <dt className="text-[10px] font-medium uppercase tracking-wide text-stone-400">Marks</dt>
+                      <dd className="text-sm font-semibold tabular-nums text-stone-800">{t.totalMarks}</dd>
                     </div>
                     <div className="px-2 py-2.5">
-                      <dt className="text-[10px] font-medium uppercase tracking-wide text-slate-400">Time</dt>
-                      <dd className="flex items-center justify-center gap-1 text-sm font-semibold text-slate-800">
-                        <Clock className="h-3 w-3 text-slate-400" />
+                      <dt className="text-[10px] font-medium uppercase tracking-wide text-stone-400">Time</dt>
+                      <dd className="flex items-center justify-center gap-1 text-sm font-semibold text-stone-800">
+                        <Clock className="h-3 w-3 text-stone-400" />
                         {formatDuration(t.durationMinutes)}
                       </dd>
                     </div>
                   </dl>
                 </div>
 
-                <div className="flex items-center justify-between gap-3 border-t border-slate-100 px-5 py-3.5">
+                <div className="flex items-center justify-between gap-3 border-t border-stone-100 px-5 py-3.5">
                   {t.isPurchased ? (
                     <>
-                      <span className="text-xs text-slate-500">{t.attempted ? "You can take it again" : "Included in your plan"}</span>
+                      <span className="text-xs text-stone-500">{t.attempted ? "You can take it again" : "Included in your plan"}</span>
                       <Link
                         href={`/test/${t.id}`}
                         className="inline-flex items-center gap-1.5 rounded-lg bg-brand-800 px-4 py-2 text-xs font-semibold text-white transition hover:bg-brand-900"
@@ -233,7 +233,7 @@ export default function StudentTestsCatalog() {
                     </>
                   ) : (
                     <>
-                      <span className="inline-flex items-center gap-1.5 text-xs text-slate-500">
+                      <span className="inline-flex items-center gap-1.5 text-xs text-stone-500">
                         <Lock className="h-3.5 w-3.5" /> Needs the ₹49 pass
                       </span>
                       <Link

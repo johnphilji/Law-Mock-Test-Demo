@@ -105,7 +105,7 @@ function ResetPasswordForm() {
   return (
     <>
       <div className="mb-6">
-        <h2 className="font-display text-2xl font-bold tracking-tight text-brand-900">Set new password</h2>
+        <h2 className="font-display text-[28px] font-semibold leading-tight tracking-tight text-brand-950">Set new password</h2>
         <p className="mt-1 text-sm text-muted-foreground">
           Enter and confirm your new secure account password.
         </p>

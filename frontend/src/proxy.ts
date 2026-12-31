@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { verifySessionToken, SESSION_COOKIE_NAME } from "@/lib/session";
+import { isAdminEmailAllowed } from "@/lib/security";
 
 // Route configurations
 const studentProtectedPrefixes = ["/dashboard", "/tests", "/checkout", "/results", "/test"];
@@ -8,12 +9,48 @@ const adminProtectedPrefix = "/admin";
 const adminLoginPath = "/admin/login";
 const authPages = ["/login", "/register"];
 
+// Called by Razorpay's servers, which send no browser Origin; protected by its signature instead.
+const crossSiteAllowedApi = ["/api/payment/webhook"];
+const unsafeMethods = new Set(["POST", "PUT", "PATCH", "DELETE"]);
+
+/**
+ * Cross-site request forgery guard: a browser always sends Origin on these
+ * requests, so one from another site is refused before it reaches any route.
+ */
+function isCrossSiteWrite(request: NextRequest): boolean {
+  if (!unsafeMethods.has(request.method)) return false;
+  const { pathname } = request.nextUrl;
+  if (crossSiteAllowedApi.some((p) => pathname === p || pathname.startsWith(`${p}/`))) return false;
+  const origin = request.headers.get("origin");
+  const fetchSite = request.headers.get("sec-fetch-site");
+  if (fetchSite === "cross-site") return true;
+  if (!origin) return false;
+  try {
+    const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host") ?? request.nextUrl.host;
+    return new URL(origin).host !== host;
+  } catch {
+    return true;
+  }
+}
+
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
+  if (pathname.startsWith("/api/")) {
+    if (isCrossSiteWrite(request)) {
+      return NextResponse.json({ error: "Cross-site request refused." }, { status: 403 });
+    }
+    return NextResponse.next();
+  }
+
   // Retrieve session token from cookies
   const token = request.cookies.get(SESSION_COOKIE_NAME)?.value;
-  const session = token ? await verifySessionToken(token) : null;
+  const verified = token ? await verifySessionToken(token) : null;
+  // An ADMIN token for an address outside the owner allowlist counts as a student.
+  const session =
+    verified && verified.role === "ADMIN" && !isAdminEmailAllowed(verified.email)
+      ? { ...verified, role: "STUDENT" as const }
+      : verified;
 
   const isStudentRoute = studentProtectedPrefixes.some(
     (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
@@ -72,11 +109,10 @@ export const config = {
   matcher: [
     /*
      * Match all request paths except for:
-     * - API routes (/api/*)
      * - Next.js internal files (_next/static, _next/image)
      * - Public assets and images (favicon.ico, png, svg, etc.)
      */
-    "/((?!api|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
   ],
 };
 

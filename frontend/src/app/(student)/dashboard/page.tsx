@@ -84,13 +84,13 @@ export default function StudentDashboard() {
   if (!data) {
     return (
       <div className="space-y-6">
-        <div className="h-40 animate-pulse rounded-2xl bg-slate-200/70" />
+        <div className="h-40 animate-pulse rounded-2xl bg-stone-200/70" />
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {[0, 1, 2, 3].map((i) => (
-            <div key={i} className="h-28 animate-pulse rounded-xl bg-slate-200/70" />
+            <div key={i} className="h-28 animate-pulse rounded-xl bg-stone-200/70" />
           ))}
         </div>
-        <div className="h-72 animate-pulse rounded-2xl bg-slate-200/70" />
+        <div className="h-72 animate-pulse rounded-2xl bg-stone-200/70" />
       </div>
     );
   }
@@ -202,11 +202,11 @@ export default function StudentDashboard() {
 
       <div className="grid gap-6 lg:grid-cols-5">
         {/* Recent results */}
-        <section className="rounded-2xl border border-slate-200/80 bg-white shadow-card lg:col-span-3">
-          <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+        <section className="rounded-2xl border border-stone-200/80 bg-white shadow-card lg:col-span-3">
+          <div className="flex items-center justify-between border-b border-stone-100 px-5 py-4">
             <div>
-              <h2 className="text-sm font-semibold text-slate-900">Recent results</h2>
-              <p className="text-xs text-slate-500">Your latest completed attempts</p>
+              <h2 className="text-sm font-semibold text-stone-900">Recent results</h2>
+              <p className="text-xs text-stone-500">Your latest completed attempts</p>
             </div>
             <Link href="/results" className="inline-flex items-center gap-1 text-xs font-semibold text-brand-700 hover:underline">
               All results <ChevronRight className="h-3.5 w-3.5" />
@@ -218,38 +218,38 @@ export default function StudentDashboard() {
               <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-brand-50 text-brand-700">
                 <Target className="h-6 w-6" />
               </div>
-              <p className="text-sm font-semibold text-slate-900">No results yet</p>
-              <p className="mt-1 text-xs text-slate-500">Finish your first test to see your score, accuracy and trend here.</p>
+              <p className="text-sm font-semibold text-stone-900">No results yet</p>
+              <p className="mt-1 text-xs text-stone-500">Finish your first test to see your score, accuracy and trend here.</p>
             </div>
           ) : (
             <>
               {trend.length > 1 && (
-                <div className="border-b border-slate-100 px-5 py-4">
-                  <p className="mb-2 text-[11px] font-medium uppercase tracking-wide text-slate-400">Score trend</p>
+                <div className="border-b border-stone-100 px-5 py-4">
+                  <p className="mb-2 text-[11px] font-medium uppercase tracking-wide text-stone-400">Score trend</p>
                   <div className="flex h-20 items-end gap-2">
                     {trend.map((r) => (
                       <div key={r.attemptId} className="group relative flex h-full flex-1 flex-col items-center justify-end" title={`${r.title}: ${r.percentage}%`}>
-                        <span className="mb-1 text-[10px] font-semibold tabular-nums text-slate-500 opacity-0 transition group-hover:opacity-100">{r.percentage}%</span>
+                        <span className="mb-1 text-[10px] font-semibold tabular-nums text-stone-500 opacity-0 transition group-hover:opacity-100">{r.percentage}%</span>
                         <div className="w-full max-w-10 rounded-t bg-accent-400 transition group-hover:bg-accent-600" style={{ height: `${Math.max(4, r.percentage)}%` }} />
                       </div>
                     ))}
                   </div>
                 </div>
               )}
-              <ul className="divide-y divide-slate-100">
+              <ul className="divide-y divide-stone-100">
                 {data.recentResults.map((r) => (
                   <li key={r.attemptId}>
-                    <Link href={`/results?attemptId=${r.attemptId}`} className="flex items-center gap-4 px-5 py-3 transition hover:bg-slate-50">
+                    <Link href={`/results?attemptId=${r.attemptId}`} className="flex items-center gap-4 px-5 py-3 transition hover:bg-stone-50">
                       <span className={`flex h-11 w-14 shrink-0 items-center justify-center rounded-lg text-sm font-bold tabular-nums ${scoreTone(r.percentage)}`}>
                         {Math.round(r.percentage)}%
                       </span>
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-medium text-slate-900">{r.title}</p>
-                        <p className="text-xs text-slate-500">
+                        <p className="truncate text-sm font-medium text-stone-900">{r.title}</p>
+                        <p className="text-xs text-stone-500">
                           {r.score} / {r.totalMarks} marks · {r.correct} correct · {r.incorrect} wrong · {fmtDate(r.submittedAt)}
                         </p>
                       </div>
-                      <ChevronRight className="h-4 w-4 shrink-0 text-slate-300" />
+                      <ChevronRight className="h-4 w-4 shrink-0 text-stone-300" />
                     </Link>
                   </li>
                 ))}
@@ -259,11 +259,11 @@ export default function StudentDashboard() {
         </section>
 
         {/* Your mock tests */}
-        <section className="rounded-2xl border border-slate-200/80 bg-white shadow-card lg:col-span-2">
-          <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+        <section className="rounded-2xl border border-stone-200/80 bg-white shadow-card lg:col-span-2">
+          <div className="flex items-center justify-between border-b border-stone-100 px-5 py-4">
             <div>
-              <h2 className="text-sm font-semibold text-slate-900">Your mock tests</h2>
-              <p className="text-xs text-slate-500">
+              <h2 className="text-sm font-semibold text-stone-900">Your mock tests</h2>
+              <p className="text-xs text-stone-500">
                 {plan.active ? "All tests are unlocked with your plan" : "Get a plan to unlock every test"}
               </p>
             </div>
@@ -272,9 +272,9 @@ export default function StudentDashboard() {
             </Link>
           </div>
           {data.myTests.length === 0 ? (
-            <p className="px-5 py-12 text-center text-sm text-slate-500">Tests are being prepared. Check back soon.</p>
+            <p className="px-5 py-12 text-center text-sm text-stone-500">Tests are being prepared. Check back soon.</p>
           ) : (
-            <ul className="divide-y divide-slate-100">
+            <ul className="divide-y divide-stone-100">
               {data.myTests.map((t) => {
                 const locked = !plan.active && t.status !== "in_progress";
                 const label = locked ? "Unlock" : t.status === "in_progress" ? "Resume" : t.status === "completed" ? "Retake" : "Start";
@@ -282,7 +282,7 @@ export default function StudentDashboard() {
                   <li key={t.id} className="flex items-center gap-3 px-5 py-3.5">
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2">
-                        <p className="truncate text-sm font-medium text-slate-900">{t.title}</p>
+                        <p className="truncate text-sm font-medium text-stone-900">{t.title}</p>
                         {t.status === "completed" && (
                           <span className="shrink-0 rounded-full bg-success-50 px-2 py-0.5 text-[10px] font-semibold text-success-700 ring-1 ring-inset ring-success-200">
                             Attempted
@@ -294,7 +294,7 @@ export default function StudentDashboard() {
                           </span>
                         )}
                       </div>
-                      <p className="mt-0.5 flex items-center gap-1.5 text-xs text-slate-500">
+                      <p className="mt-0.5 flex items-center gap-1.5 text-xs text-stone-500">
                         <span>{typeLabel[t.type] ?? t.type}</span>·<span>{t.totalQuestions} Qs</span>·
                         <Clock className="h-3 w-3" />
                         <span>{t.durationMinutes} min</span>
@@ -306,7 +306,7 @@ export default function StudentDashboard() {
                         locked
                           ? "border border-brand-200 text-brand-800 hover:bg-brand-50"
                           : t.status === "completed"
-                            ? "border border-slate-200 text-slate-700 hover:bg-slate-50"
+                            ? "border border-stone-200 text-stone-700 hover:bg-stone-50"
                             : "bg-brand-800 text-white hover:bg-brand-900"
                       }`}
                     >

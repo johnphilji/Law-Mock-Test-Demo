@@ -1,5 +1,6 @@
 import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
+import { ADMIN_SESSION_SECONDS, STUDENT_SESSION_SECONDS } from "@/lib/security";
 
 export interface UserSession {
   id: string;
@@ -9,7 +10,6 @@ export interface UserSession {
 }
 
 const SESSION_COOKIE_NAME = "auth_session";
-const SESSION_EXPIRATION_DAYS = 7;
 
 function getEncodedKey(): Uint8Array {
   const secret = process.env.AUTH_SECRET;
@@ -37,7 +37,7 @@ export async function signSessionToken(payload: UserSession): Promise<string> {
   })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
-    .setExpirationTime(`${SESSION_EXPIRATION_DAYS}d`)
+    .setExpirationTime(`${payload.role === "ADMIN" ? ADMIN_SESSION_SECONDS : STUDENT_SESSION_SECONDS}s`)
     .sign(key);
 }
 
@@ -72,7 +72,10 @@ export async function verifySessionToken(token: string): Promise<UserSession | n
  */
 export async function setSessionCookie(token: string): Promise<void> {
   const cookieStore = await cookies();
-  const expires = new Date(Date.now() + SESSION_EXPIRATION_DAYS * 24 * 60 * 60 * 1000);
+  // The cookie lives exactly as long as the token inside it (shorter for admins).
+  const session = await verifySessionToken(token);
+  const seconds = session?.role === "ADMIN" ? ADMIN_SESSION_SECONDS : STUDENT_SESSION_SECONDS;
+  const expires = new Date(Date.now() + seconds * 1000);
 
   cookieStore.set(SESSION_COOKIE_NAME, token, {
     httpOnly: true,

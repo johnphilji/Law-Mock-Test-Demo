@@ -113,7 +113,7 @@ export default function NewTestPage() {
 
         <label className="block">
           <span className="mb-1 block text-sm font-medium text-foreground">
-            Test title <span className="text-danger-500">*</span>
+            Test title
           </span>
           <input autoFocus className="input" placeholder="e.g. AIBE XXI Full Mock Test 1" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
         </label>

@@ -35,6 +35,7 @@ import { RateLimitError } from "@/lib/errors";
 export const SECURITY_SENSITIVE_ENDPOINTS = new Set([
   "auth:register",
   "auth:login",
+  "auth:login-account",
   "auth:forgot-password",
   "auth:reset-password",
   "auth:send-otp",
@@ -308,6 +309,13 @@ export const RATE_LIMITS = {
     limit: 10,
     windowSeconds: 900,
     endpointId: "auth:login",
+  } satisfies RateLimitConfig,
+
+  /** Login, per account from any address: stops password guessing spread over many IPs. */
+  loginAccount: {
+    limit: 30,
+    windowSeconds: 3600,
+    endpointId: "auth:login-account",
   } satisfies RateLimitConfig,
 
   /** Forgot password: 3 per 60 minutes per IP. Security-sensitive. */

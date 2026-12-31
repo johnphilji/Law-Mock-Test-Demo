@@ -96,7 +96,7 @@ export default function NewExamPage() {
 
           <div>
             <label className="block text-xs font-medium text-foreground mb-1">
-              Exam Name <span className="text-danger-500">*</span>
+              Exam Name
             </label>
             <Input
               value={name}
@@ -113,7 +113,7 @@ export default function NewExamPage() {
 
           <div>
             <label className="block text-xs font-medium text-foreground mb-1">
-              URL Slug <span className="text-danger-500">*</span>
+              URL Slug
             </label>
             <Input
               value={slug}

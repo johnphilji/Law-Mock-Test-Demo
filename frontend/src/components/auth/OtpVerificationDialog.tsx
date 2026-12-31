@@ -136,12 +136,12 @@ export function OtpVerificationDialog({
       aria-modal="true"
       aria-labelledby="otp-title"
     >
-      <div className="relative w-full max-w-md rounded-2xl border border-slate-200/80 bg-white p-6 text-center shadow-2xl sm:p-7">
+      <div className="relative w-full max-w-md rounded-2xl border border-stone-200/80 bg-white p-6 text-center shadow-2xl sm:p-7">
         {onClose && (
           <button
             type="button"
             onClick={onClose}
-            className="absolute right-3 top-3 rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+            className="absolute right-3 top-3 rounded-lg p-1.5 text-stone-400 hover:bg-stone-100 hover:text-stone-600"
             aria-label="Close"
           >
             <X className="h-4 w-4" />
@@ -151,16 +151,16 @@ export function OtpVerificationDialog({
           <Icon className="h-6 w-6" />
         </div>
 
-        <h3 id="otp-title" className="text-lg font-bold text-slate-900">
+        <h3 id="otp-title" className="text-lg font-bold text-stone-900">
           {title || (type === "email" ? "Verify your email" : "Verify your mobile number")}
         </h3>
-        <p className="mt-1.5 text-sm leading-relaxed text-slate-500">
+        <p className="mt-1.5 text-sm leading-relaxed text-stone-500">
           {description || (
             <>
               {linkMode
                 ? "We've emailed "
                 : `Enter the 6-digit code we sent to `}
-              <span className="font-semibold text-slate-700">{target}</span>
+              <span className="font-semibold text-stone-700">{target}</span>
               {linkMode ? ". Click the link in that email, or enter the code if it contains one." : "."}
             </>
           )}
@@ -182,7 +182,7 @@ export function OtpVerificationDialog({
           <div className="mt-4 flex items-center justify-between rounded-lg border border-accent-200 bg-accent-50 p-2.5 text-left text-xs">
             <div>
               <p className="text-[10px] font-bold uppercase tracking-wider text-accent-800">Development mode</p>
-              <p className="mt-0.5 font-mono text-sm font-bold text-slate-900">Code: {devOtpCode}</p>
+              <p className="mt-0.5 font-mono text-sm font-bold text-stone-900">Code: {devOtpCode}</p>
             </div>
             <button
               type="button"
@@ -209,13 +209,13 @@ export function OtpVerificationDialog({
               setError(null);
             }}
             disabled={loading}
-            className="h-14 w-full rounded-xl border border-slate-300 bg-slate-50 text-center font-mono text-2xl font-bold tracking-[0.5em] text-slate-900 outline-none transition placeholder:tracking-[0.3em] placeholder:text-slate-300 focus:border-brand-500 focus:bg-white focus:ring-4 focus:ring-brand-100"
+            className="h-14 w-full rounded-md border border-stone-300 bg-stone-50 text-center font-mono text-2xl font-bold tracking-[0.5em] text-stone-900 outline-none transition placeholder:tracking-[0.3em] placeholder:text-stone-300 focus:bg-white focus:border-brand-950 focus:shadow-[0_0_0_1px_var(--color-brand-950)] hover:border-stone-400"
           />
 
-          <div className="flex items-center justify-between px-1 text-xs text-slate-500">
+          <div className="flex items-center justify-between px-1 text-xs text-stone-500">
             <span>{type === "email" ? "Didn't get the email? Check spam." : "Didn't get the SMS?"}</span>
             {cooldown > 0 ? (
-              <span className="font-medium tabular-nums text-slate-400">Resend in {cooldown}s</span>
+              <span className="font-medium tabular-nums text-stone-400">Resend in {cooldown}s</span>
             ) : (
               <button
                 type="button"
@@ -235,7 +235,7 @@ export function OtpVerificationDialog({
                 type="button"
                 onClick={onClose}
                 disabled={loading}
-                className="flex-1 rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-50"
+                className="flex-1 rounded-lg border border-stone-200 px-4 py-2.5 text-sm font-medium text-stone-600 transition hover:bg-stone-50"
               >
                 Later
               </button>
