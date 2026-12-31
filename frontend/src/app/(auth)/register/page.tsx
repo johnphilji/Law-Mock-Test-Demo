@@ -1,10 +1,10 @@
 "use client";
 
-import { useState, useMemo, type FormEvent } from "react";
+import { useState, useMemo, Suspense, type FormEvent } from "react";
 import { BrandMark, Wordmark } from "@/components/ui/brand";
 import { AuthShowcase } from "@/components/auth/AuthShowcase";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input, PasswordInput, Checkbox } from "@/components/ui/input";
 import { Alert } from "@/components/ui/components";
@@ -12,7 +12,7 @@ import { useOAuthCaps } from "@/components/auth/OAuthButtons";
 import { PASSWORD_MIN_LENGTH } from "@/lib/constants";
 import { isPlaceholderName } from "@/lib/names";
 import { OAuthButtons } from "@/components/auth/OAuthButtons";
-import { OtpVerificationDialog } from "@/components/auth/OtpVerificationDialog";
+import { EmailCodeStep } from "@/components/auth/EmailCodeStep";
 import { ArrowLeft } from "lucide-react";
 
 function PasswordStrength({ password }: { password: string }) {
@@ -64,7 +64,7 @@ function PasswordStrength({ password }: { password: string }) {
   );
 }
 
-export default function RegisterPage() {
+function RegisterForm() {
   // The mobile field only appears once SMS verification is switched on.
   const smsOn = Boolean(useOAuthCaps()?.sms);
   const [formData, setFormData] = useState({
@@ -76,7 +76,6 @@ export default function RegisterPage() {
     agreeTerms: false,
   });
   const [loading, setLoading] = useState(false);
-  const [emailPending, setEmailPending] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
@@ -117,10 +116,31 @@ export default function RegisterPage() {
     return Object.keys(errors).length === 0;
   };
 
-  const router = useRouter();
-  const [showOtpModal, setShowOtpModal] = useState(false);
+  const searchParams = useSearchParams();
+  // Step 2: the account is only created once the emailed code is entered.
+  const [codeStep, setCodeStep] = useState<{ email: string; devOtp: string | null; cooldown?: number } | null>(null);
 
-  const [initialDevOtp, setInitialDevOtp] = useState<string | null>(null);
+  // A message passed in the address bar (e.g. from Microsoft sign-in), until the form is used.
+  const urlError = searchParams.get("error");
+  const shownError = error ?? (loading || codeStep ? null : urlError);
+
+  const details = () => ({
+    name: formData.name.trim(),
+    email: formData.email.trim(),
+    phone: formData.phone.trim(),
+    password: formData.password,
+    confirmPassword: formData.confirmPassword,
+  });
+
+  const sendCode = async (): Promise<{ ok: boolean; data: Record<string, unknown> }> => {
+    const res = await fetch("/api/auth/register", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(details()),
+    });
+    const data = await res.json().catch(() => ({}));
+    return { ok: res.ok, data };
+  };
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -129,53 +149,58 @@ export default function RegisterPage() {
 
     setLoading(true);
     try {
-      const res = await fetch("/api/auth/register", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: formData.name.trim(),
-          email: formData.email.trim(),
-          phone: formData.phone.trim(),
-          password: formData.password,
-          confirmPassword: formData.confirmPassword,
-        }),
-      });
-
-      const data = await res.json();
-      if (!res.ok) {
-        if (data.fieldErrors) {
-          setFieldErrors((prev) => ({ ...prev, ...data.fieldErrors }));
-        }
-        setError(data.error || "Failed to create account. Please check your details.");
-        setLoading(false);
+      const { ok, data } = await sendCode();
+      setLoading(false);
+      if (!ok && !data.cooldownRemaining) {
+        if (data.fieldErrors) setFieldErrors((prev) => ({ ...prev, ...(data.fieldErrors as Record<string, string>) }));
+        setError((data.error as string) || "Failed to create account. Please check your details.");
         return;
       }
-
-      // Send the verification email straight away. If it can't be sent, the account
-      // still exists: show the welcome screen and let them verify later from Account settings.
-      let sent = false;
-      try {
-        const otpRes = await fetch("/api/auth/otp/send-email", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email: formData.email.trim() }),
-        });
-        const otpData = await otpRes.json().catch(() => ({}));
-        sent = otpRes.ok;
-        if (otpData.devOtp) setInitialDevOtp(otpData.devOtp);
-      } catch {
-        sent = false;
-      }
-
-      setLoading(false);
-      if (sent) setShowOtpModal(true);
-      else {
-        setEmailPending(true);
-        setSuccess(true);
-      }
+      // A code sent a moment ago is still valid: go to the code step and wait out the cooldown.
+      setCodeStep({
+        email: (data.email as string) || formData.email.trim().toLowerCase(),
+        devOtp: (data.devOtp as string) ?? null,
+        cooldown: (data.cooldownRemaining as number) || undefined,
+      });
     } catch {
       setError("Network error connecting to the registration service. Please try again.");
       setLoading(false);
+    }
+  };
+
+  const confirmCode = async (code: string): Promise<string | null> => {
+    try {
+      const res = await fetch("/api/auth/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...details(), code }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        if (res.status === 409) {
+          setCodeStep(null);
+          setError(data.error);
+          return null;
+        }
+        return data.error || "That code is not correct.";
+      }
+      setSuccess(true);
+      return null;
+    } catch {
+      return "Network error. Please try again.";
+    }
+  };
+
+  const resendCode = async () => {
+    try {
+      const { ok, data } = await sendCode();
+      return {
+        error: ok ? undefined : (data.error as string) || "Couldn't send a new code.",
+        cooldownRemaining: data.cooldownRemaining as number | undefined,
+        devOtp: data.devOtp as string | undefined,
+      };
+    } catch {
+      return { error: "Network error. Please try again." };
     }
   };
 
@@ -188,10 +213,9 @@ export default function RegisterPage() {
               <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
             </svg>
           </div>
-          <h2 className="text-lg font-semibold text-foreground">Account Created Successfully</h2>
+          <h2 className="font-display text-2xl font-semibold text-brand-950">Account created</h2>
           <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
-            Welcome to Educhase, <strong>{formData.name.trim()}</strong>. Your account is ready.
-            {emailPending && " You can verify your email any time from Account settings."}
+            Welcome to Educhase, <strong>{formData.name.trim()}</strong>. Your email is verified and your account is ready.
           </p>
           <div className="pt-4 flex flex-col gap-2.5">
             <Link href="/dashboard">
@@ -217,8 +241,8 @@ export default function RegisterPage() {
       {/* Right panel — Registration form */}
       <div className="flex-1 flex items-center justify-center bg-white px-6 py-10 sm:px-10">
         <div className="w-full max-w-[440px]">
-          {/* Back to Home Navigation */}
-          <div className="mb-4 flex items-center justify-between">
+          {/* Back to Home Navigation (the code step has its own back link) */}
+          <div className={`mb-4 flex items-center justify-between ${codeStep ? "hidden" : ""}`}>
             <Link
               href="/"
               className="group inline-flex items-center gap-1.5 text-sm text-stone-600 transition-colors hover:text-brand-950"
@@ -234,17 +258,30 @@ export default function RegisterPage() {
             <Wordmark className="text-xl" />
           </div>
 
+          {codeStep ? (
+            <EmailCodeStep
+              email={codeStep.email}
+              title="Verify your email"
+              submitLabel="Verify and create account"
+              onSubmit={confirmCode}
+              onResend={resendCode}
+              onBack={() => setCodeStep(null)}
+              backLabel="Change details"
+              initialDevOtp={codeStep.devOtp}
+              initialCooldown={codeStep.cooldown}
+            />
+          ) : (
           <div>
             <div className="mb-6">
               <h2 className="font-display text-[28px] font-semibold leading-tight tracking-tight text-brand-950">Create your account</h2>
               <p className="mt-1 text-sm text-muted-foreground">
-                Fill in your details to get started.
+                Fill in your details. We&apos;ll email you a code to verify your address.
               </p>
             </div>
 
-            {error && (
+            {shownError && (
               <Alert variant="error" className="mb-5">
-                {error}
+                {shownError}
               </Alert>
             )}
 
@@ -339,7 +376,7 @@ export default function RegisterPage() {
                 size="lg"
                 loading={loading}
               >
-                Create Account
+                Continue
               </Button>
             </form>
 
@@ -357,26 +394,18 @@ export default function RegisterPage() {
               </p>
             </div>
           </div>
+          )}
         </div>
       </div>
 
-      {showOtpModal && (
-        <OtpVerificationDialog
-          type="email"
-          target={formData.email.trim()}
-          isOpen={showOtpModal}
-          initialDevOtp={initialDevOtp}
-          onSuccess={() => {
-            setShowOtpModal(false);
-            setSuccess(true);
-          }}
-          onClose={() => {
-            setShowOtpModal(false);
-            router.push("/dashboard");
-          }}
-          title="Verify your email"
-        />
-      )}
     </div>
+  );
+}
+
+export default function RegisterPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen flex items-center justify-center p-6 bg-muted text-muted-foreground text-sm">Loading…</div>}>
+      <RegisterForm />
+    </Suspense>
   );
 }

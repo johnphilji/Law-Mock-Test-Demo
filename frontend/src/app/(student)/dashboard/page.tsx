@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Award, BarChart3, CalendarClock, ChevronRight, Clock, FileCheck2, MailWarning, PlayCircle, Sparkles, Target, TrendingUp } from "lucide-react";
+import { ArrowRight, Award, BarChart3, CalendarClock, ChevronRight, Clock, FileCheck2, PlayCircle, Sparkles, Target, TrendingUp } from "lucide-react";
 import { LOWEST_PLAN_PRICE_PAISE } from "@/lib/constants";
 
 interface Dashboard {
@@ -106,19 +106,6 @@ export default function StudentDashboard() {
 
   return (
     <div className="space-y-6">
-      {!user.isEmailVerified && (
-        <div className="flex flex-col gap-3 rounded-xl border border-warning-200 bg-warning-50 p-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-3">
-            <MailWarning className="h-5 w-5 shrink-0 text-warning-600" />
-            <p className="text-sm text-warning-800">
-              <span className="font-semibold">Verify your email.</span> Confirm {user.email} to buy a plan and receive receipts.
-            </p>
-          </div>
-          <Link href="/account" className="shrink-0 rounded-lg bg-warning-500 px-3 py-1.5 text-xs font-semibold text-white hover:bg-warning-600">
-            Verify now
-          </Link>
-        </div>
-      )}
 
       {/* Hero */}
       <section className="hero-navy relative overflow-hidden rounded-2xl px-6 py-7 text-white sm:px-8">

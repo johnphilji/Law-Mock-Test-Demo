@@ -42,7 +42,15 @@ export default function StudentLayout({
 
   useEffect(() => {
     fetch("/api/auth/me")
-      .then((res) => (res.ok ? res.json() : null))
+      .then(async (res) => {
+        if (res.ok) return res.json();
+        const body = await res.json().catch(() => null);
+        // An unverified email ends the session; signing in again asks for the code.
+        if (body?.code === "EMAIL_VERIFICATION_REQUIRED") {
+          window.location.replace(`/login?verify=1&callbackUrl=${encodeURIComponent(window.location.pathname)}`);
+        }
+        return null;
+      })
       .then((data) => {
         if (data?.user) {
           setCurrentUser(data.user);
