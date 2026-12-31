@@ -4,10 +4,18 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { AlertCircle, ArrowRight, BarChart3, CalendarClock, CheckCircle2, Clock, FileCheck2, Loader2, Lock, MessageSquareWarning, RotateCcw, ShieldCheck } from "lucide-react";
 
+interface PlanOption {
+  id: string;
+  name: string;
+  durationDays: number;
+  pricePaise: number;
+}
+
 interface Billing {
-  plan: { pricePaise: number; durationDays: number; publishedTests: number };
+  plans: PlanOption[];
+  publishedTests: number;
   emailVerified: boolean;
-  active: { startedAt: string | null; expiresAt: string; daysLeft: number } | null;
+  active: { startedAt: string | null; expiresAt: string; daysLeft: number; totalDays: number } | null;
   payments: { id: string; amountPaise: number; status: string; createdAt: string; razorpayPaymentId: string | null }[];
 }
 
@@ -60,6 +68,7 @@ export default function PlanAndBillingPage() {
   const [stage, setStage] = useState<"idle" | "creating" | "paying" | "verifying">("idle");
   const [error, setError] = useState<string | null>(null);
   const [justPaid, setJustPaid] = useState(false);
+  const [planId, setPlanId] = useState("90d");
 
   const load = useCallback(async () => {
     try {
@@ -76,6 +85,8 @@ export default function PlanAndBillingPage() {
     void loadRazorpay();
   }, [load]);
 
+  const selected = billing?.plans.find((p) => p.id === planId) ?? billing?.plans[0];
+
   async function pay() {
     setError(null);
     setStage("creating");
@@ -83,7 +94,7 @@ export default function PlanAndBillingPage() {
       const res = await fetch("/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({}),
+        body: JSON.stringify({ planId: selected?.id }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || "Couldn't start the payment. Please try again.");
@@ -98,7 +109,7 @@ export default function PlanAndBillingPage() {
         amount: data.amount,
         currency: data.currency || "INR",
         name: "Educhase",
-        description: `Mock test access — ${billing?.plan.durationDays ?? 30} days`,
+        description: `Mock test access — ${selected?.durationDays ?? 30} days`,
         order_id: data.orderId,
         prefill: { name: data.student?.name || "", email: data.student?.email || "" },
         theme: { color: "#211b12" },
@@ -164,15 +175,17 @@ export default function PlanAndBillingPage() {
     );
   }
 
-  const { plan, active } = billing;
+  const { active, plans, publishedTests } = billing;
   const daysLeft = active ? Math.max(0, active.daysLeft) : 0;
+  const lowest = Math.min(...plans.map((p) => p.pricePaise));
+  const longest = plans.reduce((a, b) => (b.durationDays > a.durationDays ? b : a), plans[0]!);
   const busy = stage !== "idle";
 
   return (
     <div className="mx-auto max-w-5xl space-y-6">
       <div>
         <h1 className="text-2xl font-bold tracking-tight text-stone-900">Plan &amp; billing</h1>
-        <p className="mt-1 text-sm text-stone-500">One simple plan. Every mock test on the platform, for {plan.durationDays} days.</p>
+        <p className="mt-1 text-sm text-stone-500">Every mock test on the platform. Choose {plans.map((p) => p.name).join(" or ")} of access.</p>
       </div>
 
       {justPaid && (
@@ -194,11 +207,11 @@ export default function PlanAndBillingPage() {
           <div className="hero-navy px-6 py-6 text-white">
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent-400">Full access pass</p>
             <div className="mt-2 flex items-end gap-2">
-              <span className="text-4xl font-bold tracking-tight">{inr(plan.pricePaise)}</span>
-              <span className="pb-1 text-sm text-brand-200">for {plan.durationDays} days</span>
+              <span className="pb-1 text-sm text-brand-200">from</span>
+              <span className="text-4xl font-bold tracking-tight">{inr(lowest)}</span>
             </div>
             <p className="mt-1 text-sm text-brand-200">
-              {plan.publishedTests} test{plan.publishedTests === 1 ? "" : "s"} available now · new tests added during your access are included
+              {publishedTests} test{publishedTests === 1 ? "" : "s"} available now · new tests added during your access are included
             </p>
           </div>
           <ul className="space-y-3 px-6 py-5">
@@ -212,7 +225,7 @@ export default function PlanAndBillingPage() {
             ))}
           </ul>
           <div className="border-t border-stone-100 bg-stone-50 px-6 py-3 text-xs text-stone-500">
-            One-time payment — no auto-renewal. Buying again while active adds {plan.durationDays} days to your current end date.
+            One-time payment, no auto-renewal. Buying again while active adds the new days to your current end date.
           </div>
         </section>
 
@@ -235,13 +248,52 @@ export default function PlanAndBillingPage() {
                     {daysLeft} day{daysLeft === 1 ? "" : "s"} left
                   </p>
                   <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-stone-200">
-                    <div className="h-full rounded-full bg-success-500" style={{ width: `${Math.min(100, (daysLeft / plan.durationDays) * 100)}%` }} />
+                    <div className="h-full rounded-full bg-success-500" style={{ width: `${Math.min(100, (daysLeft / Math.max(1, active.totalDays)) * 100)}%` }} />
                   </div>
                 </div>
               </div>
             ) : (
-              <p className="mt-3 text-sm text-stone-600">You don&apos;t have an active plan. Buy the pass to unlock every test.</p>
+              <p className="mt-3 text-sm text-stone-600">You don&apos;t have an active plan. Choose one to unlock every test.</p>
             )}
+
+            <fieldset className="mt-5">
+              <legend className="mb-2 text-sm font-medium text-brand-900">{active ? "Add more time" : "Choose your plan"}</legend>
+              <div className="space-y-2">
+                {plans.map((p) => {
+                  const checked = selected?.id === p.id;
+                  const perMonth = Math.round(p.pricePaise / 100 / (p.durationDays / 30));
+                  return (
+                    <label
+                      key={p.id}
+                      className={`flex cursor-pointer items-center gap-3 rounded-md border px-4 py-3 transition-colors ${
+                        checked ? "border-brand-950 bg-stone-50 shadow-[0_0_0_1px_var(--color-brand-950)]" : "border-stone-300 hover:border-stone-400"
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="plan"
+                        value={p.id}
+                        checked={checked}
+                        onChange={() => setPlanId(p.id)}
+                        className="h-4 w-4 shrink-0"
+                      />
+                      <span className="flex-1">
+                        <span className="flex items-center gap-2 text-sm font-semibold text-brand-950">
+                          {p.name}
+                          {p.id === longest.id && plans.length > 1 && (
+                            <span className="rounded bg-accent-100 px-1.5 py-0.5 text-[11px] font-semibold text-accent-900">Best value</span>
+                          )}
+                        </span>
+                        <span className="block text-xs text-stone-500">
+                          {p.durationDays > 30 ? `About ₹${perMonth} a month` : "Every test, for a month"}
+                        </span>
+                      </span>
+                      <span className="text-base font-semibold tabular-nums text-brand-950">{inr(p.pricePaise)}</span>
+                    </label>
+                  );
+                })}
+              </div>
+            </fieldset>
 
             {!billing.emailVerified ? (
               <div className="mt-4 rounded-xl border border-warning-200 bg-warning-50 p-3 text-xs text-warning-800">
@@ -260,7 +312,7 @@ export default function PlanAndBillingPage() {
                 )}
                 <button
                   onClick={pay}
-                  disabled={busy || plan.publishedTests === 0}
+                  disabled={busy || publishedTests === 0 || !selected}
                   className="mt-4 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-brand-800 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-900 disabled:cursor-not-allowed disabled:bg-stone-300"
                 >
                   {busy ? (
@@ -270,12 +322,12 @@ export default function PlanAndBillingPage() {
                     </>
                   ) : (
                     <>
-                      {active ? `Extend by ${plan.durationDays} days` : "Buy access"} · {inr(plan.pricePaise)}
+                      {selected ? `${active ? `Add ${selected.durationDays} days` : `Pay ${inr(selected.pricePaise)}`}${active ? ` · ${inr(selected.pricePaise)}` : ` · ${selected.name}`}` : "Choose a plan"}
                       <ArrowRight className="h-4 w-4" />
                     </>
                   )}
                 </button>
-                {plan.publishedTests === 0 && <p className="mt-2 text-center text-xs text-stone-500">Tests are being prepared — check back soon.</p>}
+                {publishedTests === 0 && <p className="mt-2 text-center text-xs text-stone-500">Tests are being prepared — check back soon.</p>}
               </>
             )}
             <p className="mt-3 flex items-center justify-center gap-1.5 text-[11px] text-stone-400">

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireAdmin, handleAuthError } from "@/lib/auth-server";
 import { prisma } from "@/lib/db/client";
-import { SUBSCRIPTION_DURATION_DAYS, SUBSCRIPTION_PRICE_PAISE } from "@/lib/constants";
+import { PLANS } from "@/lib/constants";
 
 const set = (...names: string[]) => names.every((n) => Boolean(process.env[n]?.trim()));
 
@@ -25,7 +25,7 @@ export async function GET() {
     return NextResponse.json({
       environment: process.env.APP_ENVIRONMENT || process.env.NODE_ENV || "unknown",
       appUrl: process.env.NEXT_PUBLIC_APP_URL || null,
-      plan: { pricePaise: SUBSCRIPTION_PRICE_PAISE, durationDays: SUBSCRIPTION_DURATION_DAYS },
+      plans: PLANS.map((p) => ({ id: p.id, pricePaise: p.pricePaise, durationDays: p.durationDays })),
       integrations: [
         {
           id: "database",

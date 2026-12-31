@@ -13,14 +13,43 @@
 // SUBSCRIPTION
 // =============================================================================
 
-/** The subscription price in Indian Paise (₹49 = 4900 paise). */
-export const SUBSCRIPTION_PRICE_PAISE = 4900 as const;
+/**
+ * The plans a student can buy. Prices are in paise and are set only here, on
+ * the server: the browser sends just the plan id. Every plan unlocks every
+ * published test; plans differ only in how long access lasts.
+ */
+export const PLANS = [
+  { id: "30d", name: "30 days", durationDays: 30, pricePaise: 5900 },
+  { id: "90d", name: "90 days", durationDays: 90, pricePaise: 9900 },
+] as const;
 
-/** The subscription price in INR (for display purposes only). */
-export const SUBSCRIPTION_PRICE_INR = 49 as const;
+export type Plan = (typeof PLANS)[number];
+export type PlanId = Plan["id"];
 
-/** Subscription duration in days. */
-export const SUBSCRIPTION_DURATION_DAYS = 30 as const;
+export const DEFAULT_PLAN: Plan = PLANS[0];
+
+/** The plan with this id, or undefined for anything else. */
+export function findPlan(id: unknown): Plan | undefined {
+  return PLANS.find((p) => p.id === id);
+}
+
+/** Cheapest plan price, for "from ₹59" style labels. */
+export const LOWEST_PLAN_PRICE_PAISE = Math.min(...PLANS.map((p) => p.pricePaise));
+
+/**
+ * How many days a captured payment of this amount unlocks. The amount was set
+ * by the server when the order was created, so it identifies the plan. Orders
+ * from the earlier single ₹49 plan still unlock 30 days.
+ */
+export function durationDaysForAmount(amountPaise: number): number {
+  const plan = PLANS.find((p) => p.pricePaise === amountPaise);
+  if (plan) return plan.durationDays;
+  if (amountPaise === LEGACY_PLAN_PRICE_PAISE) return 30;
+  return DEFAULT_PLAN.durationDays;
+}
+
+/** The single plan offered before December 2026 (₹49 for 30 days). */
+export const LEGACY_PLAN_PRICE_PAISE = 4900;
 
 /** Currency code. */
 export const PAYMENT_CURRENCY = "INR" as const;

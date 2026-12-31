@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, BookOpen, CheckCircle2, Clock, FileText, Lock, PlayCircle, Search, Sparkles, Target } from "lucide-react";
+import { LOWEST_PLAN_PRICE_PAISE } from "@/lib/constants";
 
 interface TestItem {
   id: string;
@@ -102,8 +103,8 @@ export default function StudentTestsCatalog() {
             <div className="flex items-start gap-3">
               <Sparkles className="mt-0.5 h-5 w-5 shrink-0 text-accent-400" />
               <div>
-                <p className="font-semibold">Unlock every test for ₹49</p>
-                <p className="text-sm text-brand-200">30 days of access to all {data.tests.length} published tests and any added during that time.</p>
+                <p className="font-semibold">Unlock every test from ₹{LOWEST_PLAN_PRICE_PAISE / 100}</p>
+                <p className="text-sm text-brand-200">30 or 90 days of access to all {data.tests.length} published tests and any added during that time.</p>
               </div>
             </div>
             <Link
@@ -234,7 +235,7 @@ export default function StudentTestsCatalog() {
                   ) : (
                     <>
                       <span className="inline-flex items-center gap-1.5 text-xs text-stone-500">
-                        <Lock className="h-3.5 w-3.5" /> Needs the ₹49 pass
+                        <Lock className="h-3.5 w-3.5" /> Needs a plan
                       </span>
                       <Link
                         href="/checkout"

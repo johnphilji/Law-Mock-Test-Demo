@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db/client";
 import { getCurrentSession } from "@/lib/session";
+import { LOWEST_PLAN_PRICE_PAISE } from "@/lib/constants";
 
 /**
  * GET /api/tests/:testId
@@ -66,7 +67,7 @@ export async function GET(
           negativeValues.length === 1 ? negativeValues[0] : Number(test.negativeMarking) || null,
         sections,
         instructions: test.instructions,
-        pricePaise: 4900,
+        pricePaise: LOWEST_PLAN_PRICE_PAISE,
         discountedPricePaise: null,
         isFree: false,
       },

@@ -27,7 +27,7 @@ export default function TermsPage() {
 
       <h2>Plans and payments</h2>
       <ul>
-        <li>A plan gives access to all published tests for the period shown at checkout (currently 30 days).</li>
+        <li>A plan gives access to all published tests for the period shown at checkout (currently 30 or 90 days, depending on the plan you choose).</li>
         <li>Plans are a one-time payment and do not renew automatically.</li>
         <li>Prices are shown in Indian rupees and include applicable taxes unless stated otherwise.</li>
         <li>

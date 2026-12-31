@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Award, BarChart3, CalendarClock, ChevronRight, Clock, FileCheck2, MailWarning, PlayCircle, Sparkles, Target, TrendingUp } from "lucide-react";
+import { LOWEST_PLAN_PRICE_PAISE } from "@/lib/constants";
 
 interface Dashboard {
   user: { name: string; email: string; isEmailVerified: boolean };
@@ -150,7 +151,7 @@ export default function StudentDashboard() {
                   href="/checkout"
                   className="inline-flex items-center gap-2 rounded-lg btn-teal px-4 py-2.5 text-sm font-semibold text-brand-950"
                 >
-                  <Sparkles className="h-4 w-4" /> Unlock all tests · ₹49
+                  <Sparkles className="h-4 w-4" /> Unlock all tests · from ₹{LOWEST_PLAN_PRICE_PAISE / 100}
                 </Link>
               ) : null}
               <Link
@@ -177,7 +178,7 @@ export default function StudentDashboard() {
             ) : (
               <>
                 <p className="mt-2 text-lg font-semibold">No active plan</p>
-                <p className="text-xs text-brand-300">₹49 unlocks all {stats.publishedTests} tests for 30 days.</p>
+                <p className="text-xs text-brand-300">From ₹{LOWEST_PLAN_PRICE_PAISE / 100}, unlock all {stats.publishedTests} tests for 30 or 90 days.</p>
                 <Link href="/checkout" className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-accent-400 hover:underline">
                   See plan <ChevronRight className="h-3.5 w-3.5" />
                 </Link>

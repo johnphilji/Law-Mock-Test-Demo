@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireVerifiedEmail, AuthError } from "@/lib/auth-server";
 import { prisma } from "@/lib/db/client";
 import { getRazorpay, getRazorpayKeyId } from "@/lib/razorpay";
-import { SUBSCRIPTION_PRICE_PAISE, PAYMENT_CURRENCY } from "@/lib/constants";
+import { DEFAULT_PLAN, findPlan, PAYMENT_CURRENCY } from "@/lib/constants";
 import logger from "@/lib/logger";
 
 /**
@@ -35,8 +35,13 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // 2. Server-authoritative pricing (₹49 = 4900 paise per enrollment pass)
-    const amountPaise = SUBSCRIPTION_PRICE_PAISE;
+    // 2. Server-authoritative pricing from the chosen plan
+    // The browser picks a plan by id; the price always comes from the server.
+    const plan = body.planId === undefined ? DEFAULT_PLAN : findPlan(body.planId);
+    if (!plan) {
+      return NextResponse.json({ error: "Please choose a valid plan." }, { status: 400 });
+    }
+    const amountPaise = plan.pricePaise;
     const currency = PAYMENT_CURRENCY;
 
     // 3. Check for an existing recently-created (last 10 minutes) pending payment record for this student
@@ -87,7 +92,8 @@ export async function POST(req: NextRequest) {
       notes: {
         userId: student.id,
         userEmail: student.email,
-        planType: "ALL_INDIA_MOCK_SERIES_30D",
+        planType: `ALL_TESTS_${plan.id.toUpperCase()}`,
+        planDays: String(plan.durationDays),
         testIds: testIds.join(","),
       },
     });
