@@ -18,7 +18,7 @@ interface Integration {
 interface SettingsData {
   environment: string;
   appUrl: string | null;
-  plan: { pricePaise: number; durationDays: number };
+  plans: { id: string; pricePaise: number; durationDays: number }[];
   integrations: Integration[];
 }
 
@@ -91,9 +91,13 @@ export default function SettingsPage() {
               <p className="mt-1 truncate text-xs text-muted-foreground">{data.appUrl ?? "Public URL not set"}</p>
             </Card>
             <Card>
-              <p className="text-xs font-medium text-muted-foreground">Student plan</p>
-              <p className="mt-1.5 text-2xl font-semibold tabular-nums text-foreground">₹{data.plan.pricePaise / 100}</p>
-              <p className="mt-1 text-xs text-muted-foreground">{data.plan.durationDays} days of access to every published test</p>
+              <p className="text-xs font-medium text-muted-foreground">Student plans</p>
+              <p className="mt-1.5 text-2xl font-semibold tabular-nums text-foreground">
+                {data.plans.map((p) => `₹${p.pricePaise / 100}`).join(" / ")}
+              </p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                {data.plans.map((p) => `${p.durationDays} days`).join(" or ")} of access to every published test
+              </p>
             </Card>
           </div>
 

@@ -4,6 +4,11 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, BarChart3, Check, ChevronDown, Clock, Flag, LayoutGrid, Menu, Timer, X } from "lucide-react";
 import { BrandLogo, BrandMark, Wordmark } from "@/components/ui/brand";
+import { PLANS } from "@/lib/constants";
+
+const rupees = (paise: number) => `₹${paise / 100}`;
+const [SHORT_PLAN, LONG_PLAN] = PLANS;
+const FROM_PRICE = rupees(Math.min(...PLANS.map((p) => p.pricePaise)));
 
 const NAV = [
   { href: "#library", label: "Test series" },
@@ -38,8 +43,8 @@ const SUBJECTS = [
 
 const FAQS = [
   {
-    q: "What happens after the 30 days end?",
-    a: "Your account and past scores stay saved; only the tests lock. Pay ₹49 again whenever you like to unlock another 30 days. Nothing renews or charges you automatically.",
+    q: "What happens when my access ends?",
+    a: `Your account and past scores stay saved; only the tests lock. Buy again whenever you like: ${rupees(SHORT_PLAN.pricePaise)} for ${SHORT_PLAN.durationDays} days or ${rupees(LONG_PLAN.pricePaise)} for ${LONG_PLAN.durationDays} days. Nothing renews or charges you automatically.`,
   },
   {
     q: "Is Educhase affiliated with the Bar Council of India?",
@@ -47,7 +52,7 @@ const FAQS = [
   },
   {
     q: "Can I retake a test?",
-    a: "Yes. Every mock, sectional and topic test can be attempted as often as you like within your 30-day window, and each attempt is scored and saved.",
+    a: "Yes. Every mock, sectional and topic test can be attempted as often as you like while your access is active, and each attempt is scored and saved.",
   },
   {
     q: "Does the test screen work like the real exam?",
@@ -55,10 +60,10 @@ const FAQS = [
   },
   {
     q: "Do you offer refunds?",
-    a: "Because ₹49 unlocks the full library straight away, payments aren't refundable. The price is kept low so you can try it without much risk.",
+    a: `Because a plan unlocks the full library straight away, payments aren't refundable. Plans start at ${FROM_PRICE} so you can try it without much risk.`,
   },
   {
-    q: "Will more tests be added during my 30 days?",
+    q: "Will more tests be added during my access?",
     a: "Yes. New tests are added over time, and anything published while your access is active is included at no extra cost.",
   },
 ];
@@ -154,7 +159,7 @@ export default function Home() {
             </p>
             <div className="mt-9 flex flex-col gap-4 sm:flex-row sm:items-center">
               <Link href="/checkout" className="btn-brand inline-flex items-center justify-center gap-2 rounded-md px-6 py-3.5 text-[15px] font-semibold">
-                Get 30-day access · ₹49
+                Get access · from {FROM_PRICE}
               </Link>
               <a href="#library" className="group inline-flex items-center justify-center gap-1.5 px-2 py-3 text-[15px] font-semibold text-brand-900">
                 See the test series
@@ -166,7 +171,7 @@ export default function Home() {
                 ["100", "questions per mock"],
                 ["3h 30m", "timed, like the exam"],
                 ["19", "subjects covered"],
-                ["₹49", "for 30 days"],
+                [FROM_PRICE, `for ${SHORT_PLAN.durationDays} days`],
               ].map(([v, k], i) => (
                 <div key={k} className={`pt-5 ${i % 2 ? "pl-5" : ""} ${i > 0 ? "sm:border-l sm:border-[#e2ddd5] sm:pl-5" : ""}`}>
                   <dt className="sr-only">{k}</dt>
@@ -280,11 +285,11 @@ export default function Home() {
           <div>
             <SectionHead
               label="Pricing"
-              title="One plan. ₹49 for 30 days."
-              text="Pay once and the entire library opens for 30 days. When it ends, it simply ends: no card is stored and nothing renews."
+              title={`Two simple plans, from ${FROM_PRICE}.`}
+              text="Pay once and the entire library opens for the period you choose. When it ends, it simply ends: no card is stored and nothing renews."
             />
             <ul className="mt-9 space-y-3 text-[15px] text-[#4a3d57]">
-              {["Secure payment by Razorpay: UPI, cards and net banking", "Instant access once payment is confirmed", "Buy again any time to add another 30 days"].map((t) => (
+              {["Secure payment by Razorpay: UPI, cards and net banking", "Instant access once payment is confirmed", "Buy again any time to add more days"].map((t) => (
                 <li key={t} className="flex gap-3">
                   <Check className="mt-0.5 h-[18px] w-[18px] shrink-0 text-accent-600" strokeWidth={2.5} />
                   {t}
@@ -293,16 +298,22 @@ export default function Home() {
             </ul>
           </div>
           <div className="rounded-xl border border-[#e2ddd5] bg-white p-8 shadow-[0_1px_0_#e2ddd5,0_24px_48px_-32px_rgb(42_1_64/0.35)] sm:p-10">
-            <div className="flex items-baseline justify-between gap-4 border-b border-[#ebe7e1] pb-7">
-              <div>
-                <div className="text-[13px] font-semibold uppercase tracking-[0.14em] text-accent-600">Full access</div>
-                <div className="mt-3 flex items-baseline gap-2">
-                  <span className="font-display text-[3.6rem] font-semibold leading-none text-brand-950">₹49</span>
-                  <span className="text-[#6b6255]">/ 30 days</span>
-                </div>
-              </div>
+            <div className="flex items-center justify-between gap-4">
+              <div className="text-[13px] font-semibold uppercase tracking-[0.14em] text-accent-600">Full access</div>
               <span className="rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-800">One-time</span>
             </div>
+            <div className="mt-5 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-[#e2ddd5] bg-[#e2ddd5]">
+              {PLANS.map((p) => (
+                <div key={p.id} className="relative bg-white px-5 py-5">
+                  {p.id === LONG_PLAN.id && (
+                    <span className="absolute right-3 top-3 rounded bg-accent-100 px-1.5 py-0.5 text-[11px] font-semibold text-accent-900">Best value</span>
+                  )}
+                  <div className="text-[13px] text-[#6b6255]">{p.durationDays} days</div>
+                  <div className="mt-2 font-display text-[2.6rem] font-semibold leading-none text-brand-950">{rupees(p.pricePaise)}</div>
+                </div>
+              ))}
+            </div>
+            <div className="border-b border-[#ebe7e1] pb-7" />
             <ul className="mt-7 space-y-3.5">
               {[
                 "Every full mock test, with unlimited attempts",

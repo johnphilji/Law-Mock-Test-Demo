@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/db/client";
-import { SUBSCRIPTION_DURATION_DAYS } from "@/lib/constants";
+import { durationDaysForAmount } from "@/lib/constants";
 import logger from "@/lib/logger";
 
 interface FulfillmentParams {
@@ -27,8 +27,8 @@ export interface FulfillmentResult {
  * - Uses atomic database operations.
  * - Idempotent: If already CAPTURED, returns existing subscription without double-extending.
  * - Safely extends active subscription duration:
- *   If candidate already has an active subscription expiring in the future, extends from current expiresAt (+30 days).
- *   If expired or no subscription, sets from now (+30 days).
+ *   If candidate already has an active subscription expiring in the future, extends from current expiresAt (+ the plan's days).
+ *   If expired or no subscription, sets from now (+ the plan's days).
  * - Avoids race conditions between simultaneous verification and webhook calls.
  */
 export async function fulfillPayment({
@@ -37,9 +37,6 @@ export async function fulfillPayment({
   razorpaySignature,
   amountPaise,
 }: FulfillmentParams): Promise<FulfillmentResult> {
-  const durationDays = SUBSCRIPTION_DURATION_DAYS; // 30 days
-  const durationMs = durationDays * 24 * 60 * 60 * 1000;
-
   return await prisma.$transaction(async (tx) => {
     // 1. Fetch payment record within transaction
     const payment = await tx.payment.findUnique({
@@ -50,6 +47,10 @@ export async function fulfillPayment({
     if (!payment) {
       return { success: false, alreadyFulfilled: false, error: "Payment record not found." };
     }
+
+    // The plan bought decides the length of access (30 or 90 days).
+    const durationDays = durationDaysForAmount(payment.amountPaise);
+    const durationMs = durationDays * 24 * 60 * 60 * 1000;
 
     // 2. Check if already captured & fulfilled
     if (payment.status === "CAPTURED" && payment.subscription?.status === "ACTIVE") {

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { BrandLogo } from "@/components/ui/brand";
+import { LOWEST_PLAN_PRICE_PAISE } from "@/lib/constants";
 
 const COPY = {
   login: {
@@ -8,7 +9,7 @@ const COPY = {
   },
   register: {
     title: "Start preparing for the AIBE.",
-    text: "Create a free account, look through the test series, and unlock every test for 30 days when you're ready.",
+    text: "Create a free account, look through the test series, and unlock every test for 30 or 90 days when you're ready.",
   },
 };
 
@@ -39,7 +40,7 @@ export function AuthShowcase({ variant }: { variant: "login" | "register" }) {
       </div>
 
       <div className="flex items-center justify-between gap-4 text-xs text-brand-100/60">
-        <span>₹49 for 30 days · no auto-renewal</span>
+        <span>From ₹{LOWEST_PLAN_PRICE_PAISE / 100} · no auto-renewal</span>
         <span className="flex gap-4">
           <Link href="/privacy" className="hover:text-white">
             Privacy

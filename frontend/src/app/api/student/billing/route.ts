@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getCurrentSession } from "@/lib/session";
 import { prisma } from "@/lib/db/client";
-import { SUBSCRIPTION_DURATION_DAYS, SUBSCRIPTION_PRICE_PAISE } from "@/lib/constants";
+import { PLANS } from "@/lib/constants";
 
 /** GET /api/student/billing — the signed-in student's plan status and payment history. */
 export async function GET() {
@@ -25,15 +25,13 @@ export async function GET() {
   ]);
 
   return NextResponse.json({
-    plan: {
-      pricePaise: SUBSCRIPTION_PRICE_PAISE,
-      durationDays: SUBSCRIPTION_DURATION_DAYS,
-      publishedTests,
-    },
+    plans: PLANS.map((p) => ({ id: p.id, name: p.name, durationDays: p.durationDays, pricePaise: p.pricePaise })),
+    publishedTests,
     emailVerified: user?.isEmailVerified ?? false,
     active: active?.expiresAt
       ? {
           startedAt: active.startedAt,
+          totalDays: Math.max(1, Math.round((active.expiresAt.getTime() - (active.startedAt ?? active.createdAt).getTime()) / 86_400_000)),
           expiresAt: active.expiresAt,
           daysLeft: Math.ceil((active.expiresAt.getTime() - now.getTime()) / 86_400_000),
         }

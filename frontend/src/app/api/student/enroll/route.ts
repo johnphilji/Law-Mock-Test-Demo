@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getCurrentSession } from "@/lib/session";
 import { prisma } from "@/lib/db/client";
 import { isDevMode } from "@/lib/security";
+import { DEFAULT_PLAN } from "@/lib/constants";
 
 export async function POST(req: NextRequest) {
   try {
@@ -35,7 +36,7 @@ export async function POST(req: NextRequest) {
           userId: session.id,
           razorpayOrderId: `order_${Math.random().toString(36).substring(2, 12)}`,
           razorpayPaymentId: `pay_${Math.random().toString(36).substring(2, 12)}`,
-          amountPaise: 4900,
+          amountPaise: DEFAULT_PLAN.pricePaise,
           currency: "INR",
           status: "CAPTURED",
         },
