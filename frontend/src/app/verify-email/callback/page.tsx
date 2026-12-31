@@ -55,12 +55,12 @@ export default function VerifyEmailCallbackPage() {
       <div className="mb-8">
         <BrandLogo href="/" size={36} />
       </div>
-      <div className="w-full max-w-md rounded-2xl border border-slate-200/80 bg-white p-8 text-center shadow-card">
+      <div className="w-full max-w-md rounded-2xl border border-stone-200/80 bg-white p-8 text-center shadow-card">
         {state.status === "working" && (
           <>
             <Loader2 className="mx-auto h-10 w-10 animate-spin text-brand-600" />
-            <h1 className="mt-4 text-xl font-bold text-slate-900">Verifying your email…</h1>
-            <p className="mt-1.5 text-sm text-slate-500">This only takes a moment.</p>
+            <h1 className="mt-4 text-xl font-bold text-stone-900">Verifying your email…</h1>
+            <p className="mt-1.5 text-sm text-stone-500">This only takes a moment.</p>
           </>
         )}
         {state.status === "done" && (
@@ -68,15 +68,15 @@ export default function VerifyEmailCallbackPage() {
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-success-50 text-success-600">
               <CheckCircle2 className="h-7 w-7" />
             </div>
-            <h1 className="mt-4 text-xl font-bold text-slate-900">Email verified</h1>
-            <p className="mt-1.5 text-sm text-slate-500">
-              <span className="font-semibold text-slate-700">{state.email}</span> is now confirmed.
+            <h1 className="mt-4 text-xl font-bold text-stone-900">Email verified</h1>
+            <p className="mt-1.5 text-sm text-stone-500">
+              <span className="font-semibold text-stone-700">{state.email}</span> is now confirmed.
             </p>
             <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-center">
               <Link href="/dashboard" className="rounded-lg bg-brand-800 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-900">
                 Go to dashboard
               </Link>
-              <Link href="/checkout" className="rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+              <Link href="/checkout" className="rounded-lg border border-stone-200 px-4 py-2.5 text-sm font-semibold text-stone-700 hover:bg-stone-50">
                 View plans
               </Link>
             </div>
@@ -87,8 +87,8 @@ export default function VerifyEmailCallbackPage() {
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-danger-50 text-danger-600">
               <AlertCircle className="h-7 w-7" />
             </div>
-            <h1 className="mt-4 text-xl font-bold text-slate-900">We couldn&apos;t verify your email</h1>
-            <p className="mt-1.5 text-sm text-slate-500">{state.message}</p>
+            <h1 className="mt-4 text-xl font-bold text-stone-900">We couldn&apos;t verify your email</h1>
+            <p className="mt-1.5 text-sm text-stone-500">{state.message}</p>
             <Link href="/account" className="mt-6 inline-block rounded-lg bg-brand-800 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-900">
               Send a new email
             </Link>

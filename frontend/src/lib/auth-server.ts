@@ -1,6 +1,8 @@
 import { getCurrentSession, type UserSession } from "@/lib/session";
 import prisma from "@/lib/db/client";
 import { NextResponse } from "next/server";
+import { isAdminEmailAllowed } from "@/lib/security";
+import logger from "@/lib/logger";
 
 export class AuthError extends Error {
   statusCode: number;
@@ -63,6 +65,10 @@ export async function requireVerifiedEmail(): Promise<UserSession> {
 export async function requireAdmin(): Promise<UserSession> {
   const user = await requireAuth();
   if (user.role !== "ADMIN") {
+    throw new AuthError("Forbidden: Administrator privileges required.", 403);
+  }
+  if (!isAdminEmailAllowed(user.email)) {
+    logger.warn({ userId: user.id }, "Admin access refused: account is not on the ADMIN_EMAILS allowlist");
     throw new AuthError("Forbidden: Administrator privileges required.", 403);
   }
   return user;

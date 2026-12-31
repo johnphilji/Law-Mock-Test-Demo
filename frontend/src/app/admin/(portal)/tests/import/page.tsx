@@ -352,7 +352,7 @@ export default function ImportMockTestPage() {
                   value={metadata.title}
                   onChange={(e) => setMetadata({ ...metadata, title: e.target.value })}
                   placeholder="e.g. AIBE Mock Test 1"
-                  className="w-full mt-1 px-3 py-2 border border-border rounded-lg text-sm focus:outline-hidden focus:ring-2 focus:ring-brand-500"
+                  className="w-full mt-1 px-3 py-2 border border-stone-300 rounded-md text-sm focus:outline-none focus:border-brand-950 focus:shadow-[0_0_0_1px_var(--color-brand-950)] hover:border-stone-400"
                 />
               </div>
 
@@ -521,7 +521,7 @@ export default function ImportMockTestPage() {
                         onChange={(e) => handleUpdateSubject(originalIndex, e.target.value)}
                         placeholder="Subject"
                         aria-label={`Subject for question ${originalIndex + 1}`}
-                        className="h-7 w-44 rounded-md border border-border bg-white px-2 text-xs text-brand-950 focus:border-brand-400 focus:outline-none focus:ring-3 focus:ring-brand-500/15"
+                        className="h-7 w-44 rounded-md border border-stone-300 bg-white px-2 text-xs text-brand-950 focus:outline-none focus:border-brand-950 focus:shadow-[0_0_0_1px_var(--color-brand-950)] hover:border-stone-400"
                       />
                       {q.warnings.map((w) => (
                         <span key={w} className="inline-flex items-center gap-1 rounded-full bg-warning-100 px-2.5 py-0.5 text-[11px] font-semibold text-warning-800">
@@ -551,7 +551,7 @@ export default function ImportMockTestPage() {
                       value={q.questionText}
                       onChange={(e) => handleUpdateQuestionText(originalIndex, e.target.value)}
                       rows={Math.min(8, Math.max(2, Math.ceil(q.questionText.length / 110)))}
-                      className="mt-1.5 w-full resize-y rounded-lg border border-border px-3 py-2.5 text-sm text-brand-950 focus:border-brand-400 focus:outline-none focus:ring-3 focus:ring-brand-500/15"
+                      className="mt-1.5 w-full resize-y rounded-md border border-stone-300 px-3 py-2.5 text-sm text-brand-950 focus:outline-none focus:border-brand-950 focus:shadow-[0_0_0_1px_var(--color-brand-950)] hover:border-stone-400"
                     />
                   </div>
 
@@ -590,7 +590,7 @@ export default function ImportMockTestPage() {
                               rows={Math.min(5, Math.max(1, Math.ceil(opt.text.length / 90)))}
                               placeholder={`Option ${opt.key}`}
                               aria-label={`Option ${opt.key}`}
-                              className="min-h-8 flex-1 resize-y rounded-md border border-transparent bg-transparent px-2 py-1 text-sm text-brand-950 hover:border-border focus:border-brand-400 focus:bg-white focus:outline-none focus:ring-3 focus:ring-brand-500/15"
+                              className="min-h-8 flex-1 resize-y rounded-md border border-transparent bg-transparent px-2 py-1 text-sm text-brand-950 hover:border-stone-300 focus:bg-white focus:outline-none focus:border-brand-950 focus:shadow-[0_0_0_1px_var(--color-brand-950)]"
                             />
                             <button
                               type="button"
@@ -627,7 +627,7 @@ export default function ImportMockTestPage() {
                       onChange={(e) => handleUpdateExplanation(originalIndex, e.target.value)}
                       rows={Math.min(6, Math.max(2, Math.ceil(q.explanation.length / 110)))}
                       placeholder="Explain why the correct answer is right"
-                      className="mt-1.5 w-full resize-y rounded-lg border border-border bg-white px-3 py-2.5 text-sm text-brand-950 focus:border-brand-400 focus:outline-none focus:ring-3 focus:ring-brand-500/15"
+                      className="mt-1.5 w-full resize-y rounded-md border border-stone-300 bg-white px-3 py-2.5 text-sm text-brand-950 focus:outline-none focus:border-brand-950 focus:shadow-[0_0_0_1px_var(--color-brand-950)] hover:border-stone-400"
                     />
                   </div>
                 </div>

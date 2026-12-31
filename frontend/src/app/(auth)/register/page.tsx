@@ -182,7 +182,7 @@ export default function RegisterPage() {
   if (success) {
     return (
       <div className="app-shell app-canvas min-h-screen flex items-center justify-center p-6">
-        <div className="w-full max-w-[420px] bg-white border border-border rounded-2xl p-8 shadow-card text-center">
+        <div className="w-full max-w-[420px] rounded-lg border border-stone-200 bg-white p-8 text-center">
           <div className="w-12 h-12 bg-success-100 rounded-full flex items-center justify-center mx-auto mb-4">
             <svg className="w-6 h-6 text-success-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
@@ -215,15 +215,15 @@ export default function RegisterPage() {
       <AuthShowcase variant="register" />
 
       {/* Right panel — Registration form */}
-      <div className="flex-1 flex items-center justify-center p-6 sm:p-10 app-canvas">
+      <div className="flex-1 flex items-center justify-center bg-white px-6 py-10 sm:px-10">
         <div className="w-full max-w-[440px]">
           {/* Back to Home Navigation */}
           <div className="mb-4 flex items-center justify-between">
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-600 hover:text-brand-900 transition group"
+              className="group inline-flex items-center gap-1.5 text-sm text-stone-600 transition-colors hover:text-brand-950"
             >
-              <ArrowLeft className="w-4 h-4 text-brand-400 group-hover:-translate-x-0.5 transition-transform" />
+              <ArrowLeft className="h-3.5 w-3.5 text-stone-400 transition-transform group-hover:-translate-x-0.5" />
               <span>Back to Home</span>
             </Link>
           </div>
@@ -234,9 +234,9 @@ export default function RegisterPage() {
             <Wordmark className="text-xl" />
           </div>
 
-          <div className="rounded-2xl border border-border bg-white p-6 shadow-[0_24px_64px_-32px_rgb(33_27_18/0.4)] sm:p-9">
+          <div>
             <div className="mb-6">
-              <h2 className="font-display text-2xl font-bold tracking-tight text-brand-900">Create your account</h2>
+              <h2 className="font-display text-[28px] font-semibold leading-tight tracking-tight text-brand-950">Create your account</h2>
               <p className="mt-1 text-sm text-muted-foreground">
                 Fill in your details to get started.
               </p>

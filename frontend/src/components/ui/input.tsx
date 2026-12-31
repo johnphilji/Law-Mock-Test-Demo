@@ -1,11 +1,51 @@
 /**
  * Reusable form input components.
+ *
+ * One field style everywhere: a 44px box with a hairline border, a crisp ink
+ * outline on focus (no glow), and plain labels above. Errors show a red border
+ * and a short message underneath.
  */
 "use client";
 
 import { forwardRef, type InputHTMLAttributes, type ReactNode, type TextareaHTMLAttributes, type SelectHTMLAttributes, useState } from "react";
 import { cn } from "@/utils/cn";
-import { Eye, EyeOff } from "lucide-react";
+import { AlertCircle } from "lucide-react";
+
+/** Shared look of every text field, select and textarea. Also used by raw inputs. */
+export const fieldBase =
+  "field-control block w-full rounded-md border bg-white text-[15px] text-brand-950 transition-[border-color,box-shadow] duration-150 placeholder:text-stone-400 hover:border-stone-400 focus:outline-none disabled:cursor-not-allowed disabled:bg-stone-50 disabled:text-stone-500 disabled:hover:border-stone-300";
+const fieldOk = "border-stone-300 focus:border-brand-950 focus:shadow-[0_0_0_1px_var(--color-brand-950)]";
+const fieldBad = "border-danger-500 hover:border-danger-600 focus:border-danger-600 focus:shadow-[0_0_0_1px_var(--color-danger-600)]";
+
+function FieldLabel({ htmlFor, children }: { htmlFor?: string; children: ReactNode }) {
+  return (
+    <label htmlFor={htmlFor} className="mb-1.5 block text-sm font-medium text-brand-900">
+      {children}
+    </label>
+  );
+}
+
+function FieldMessage({ id, error, hint }: { id?: string; error?: string; hint?: string }) {
+  if (error) {
+    return (
+      <p id={id ? `${id}-error` : undefined} className="mt-1.5 flex items-start gap-1.5 text-[13px] text-danger-700" role="alert">
+        <AlertCircle className="mt-[2px] h-3.5 w-3.5 shrink-0" aria-hidden />
+        <span>{error}</span>
+      </p>
+    );
+  }
+  if (hint) {
+    return (
+      <p id={id ? `${id}-hint` : undefined} className="mt-1.5 text-[13px] text-stone-500">
+        {hint}
+      </p>
+    );
+  }
+  return null;
+}
+
+const describedBy = (id: string | undefined, error?: string, hint?: string) =>
+  id && error ? `${id}-error` : id && hint ? `${id}-hint` : undefined;
 
 // =============================================================================
 // INPUT
@@ -20,42 +60,18 @@ export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
 const Input = forwardRef<HTMLInputElement, InputProps>(
   ({ className, label, error, hint, id, type, ...props }, ref) => {
     return (
-      <div className="space-y-1.5">
-        {label && (
-          <label htmlFor={id} className="block text-sm font-medium text-foreground">
-            {label}
-            {props.required && <span className="ml-0.5 text-danger-500">*</span>}
-          </label>
-        )}
+      <div>
+        {label && <FieldLabel htmlFor={id}>{label}</FieldLabel>}
         <input
           ref={ref}
           id={id}
           type={type}
-          className={cn(
-            "flex h-10 w-full rounded-lg border bg-white px-3 py-2 text-sm shadow-[0_1px_2px_rgb(33_27_18/0.04)] transition-[border-color,box-shadow]",
-            "placeholder:text-muted-foreground",
-            "focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500",
-            "disabled:cursor-not-allowed disabled:opacity-50 disabled:bg-muted",
-            "transition-colors duration-150",
-            error
-              ? "border-danger-400 focus:ring-danger-500/30 focus:border-danger-500"
-              : "border-border",
-            className,
-          )}
+          className={cn(fieldBase, "h-11 px-3.5", error ? fieldBad : fieldOk, className)}
           aria-invalid={error ? "true" : undefined}
-          aria-describedby={error ? `${id}-error` : hint ? `${id}-hint` : undefined}
+          aria-describedby={describedBy(id, error, hint)}
           {...props}
         />
-        {error && (
-          <p id={`${id}-error`} className="text-xs text-danger-600" role="alert">
-            {error}
-          </p>
-        )}
-        {!error && hint && (
-          <p id={`${id}-hint`} className="text-xs text-muted-foreground">
-            {hint}
-          </p>
-        )}
+        <FieldMessage id={id} error={error} hint={hint} />
       </div>
     );
   },
@@ -69,57 +85,33 @@ Input.displayName = "Input";
 export type PasswordInputProps = Omit<InputProps, "type">;
 
 const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
-  ({ className, label, error, hint, id, required, ...props }, ref) => {
+  ({ className, label, error, hint, id, ...props }, ref) => {
     const [showPassword, setShowPassword] = useState(false);
 
     return (
-      <div className="space-y-1.5">
-        {label && (
-          <label htmlFor={id} className="block text-sm font-medium text-foreground">
-            {label}
-            {required && <span className="ml-0.5 text-danger-500">*</span>}
-          </label>
-        )}
+      <div>
+        {label && <FieldLabel htmlFor={id}>{label}</FieldLabel>}
         <div className="relative">
           <input
             ref={ref}
             id={id}
-            required={required}
             type={showPassword ? "text" : "password"}
-            className={cn(
-              "flex h-9 w-full rounded-md border bg-white px-3 py-2 pr-10 text-sm",
-              "placeholder:text-muted-foreground",
-              "focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500",
-              "disabled:cursor-not-allowed disabled:opacity-50 disabled:bg-muted",
-              "transition-colors duration-150",
-              error
-                ? "border-danger-400 focus:ring-danger-500/30 focus:border-danger-500"
-                : "border-border",
-              className,
-            )}
+            className={cn(fieldBase, "h-11 pl-3.5 pr-16", error ? fieldBad : fieldOk, className)}
             aria-invalid={error ? "true" : undefined}
+            aria-describedby={describedBy(id, error, hint)}
             {...props}
           />
           <button
             type="button"
-            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+            className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded px-2.5 py-1 text-[13px] font-medium text-stone-600 transition-colors hover:bg-stone-100 hover:text-brand-950 focus-visible:outline-2 focus-visible:outline-brand-950"
             onClick={() => setShowPassword((v) => !v)}
-            tabIndex={-1}
             aria-label={showPassword ? "Hide password" : "Show password"}
+            aria-controls={id}
           >
-            {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+            {showPassword ? "Hide" : "Show"}
           </button>
         </div>
-        {error && (
-          <p className="text-xs text-danger-600" role="alert">
-            {error}
-          </p>
-        )}
-        {!error && hint && (
-          <p className="text-xs text-muted-foreground">
-            {hint}
-          </p>
-        )}
+        <FieldMessage id={id} error={error} hint={hint} />
       </div>
     );
   },
@@ -139,39 +131,17 @@ export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElemen
 const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
   ({ className, label, error, hint, id, ...props }, ref) => {
     return (
-      <div className="space-y-1.5">
-        {label && (
-          <label htmlFor={id} className="block text-sm font-medium text-foreground">
-            {label}
-            {props.required && <span className="ml-0.5 text-danger-500">*</span>}
-          </label>
-        )}
+      <div>
+        {label && <FieldLabel htmlFor={id}>{label}</FieldLabel>}
         <textarea
           ref={ref}
           id={id}
-          className={cn(
-            "flex min-h-[80px] w-full rounded-md border bg-white px-3 py-2 text-sm",
-            "placeholder:text-muted-foreground",
-            "focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500",
-            "disabled:cursor-not-allowed disabled:opacity-50 disabled:bg-muted",
-            "transition-colors duration-150 resize-y",
-            error
-              ? "border-danger-400 focus:ring-danger-500/30 focus:border-danger-500"
-              : "border-border",
-            className,
-          )}
+          className={cn(fieldBase, "min-h-[96px] resize-y px-3.5 py-2.5 leading-relaxed", error ? fieldBad : fieldOk, className)}
+          aria-invalid={error ? "true" : undefined}
+          aria-describedby={describedBy(id, error, hint)}
           {...props}
         />
-        {error && (
-          <p className="text-xs text-danger-600" role="alert">
-            {error}
-          </p>
-        )}
-        {!error && hint && (
-          <p className="text-xs text-muted-foreground">
-            {hint}
-          </p>
-        )}
+        <FieldMessage id={id} error={error} hint={hint} />
       </div>
     );
   },
@@ -199,28 +169,14 @@ export interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
 const Select = forwardRef<HTMLSelectElement, SelectProps>(
   ({ className, label, error, hint, id, options, placeholder, ...props }, ref) => {
     return (
-      <div className="space-y-1.5">
-        {label && (
-          <label htmlFor={id} className="block text-sm font-medium text-foreground">
-            {label}
-            {props.required && <span className="ml-0.5 text-danger-500">*</span>}
-          </label>
-        )}
+      <div>
+        {label && <FieldLabel htmlFor={id}>{label}</FieldLabel>}
         <select
           ref={ref}
           id={id}
-          className={cn(
-            "flex h-10 w-full rounded-lg border bg-white px-3 py-2 text-sm shadow-[0_1px_2px_rgb(33_27_18/0.04)] transition-[border-color,box-shadow]",
-            "focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500",
-            "disabled:cursor-not-allowed disabled:opacity-50 disabled:bg-muted",
-            "transition-colors duration-150 appearance-none",
-            "bg-[url('data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2212%22%20height%3D%2212%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23627d98%22%20stroke-width%3D%222%22%3E%3Cpath%20d%3D%22m6%209%206%206%206-6%22%2F%3E%3C%2Fsvg%3E')]",
-            "bg-no-repeat bg-[right_8px_center]",
-            error
-              ? "border-danger-400 focus:ring-danger-500/30 focus:border-danger-500"
-              : "border-border",
-            className,
-          )}
+          className={cn(fieldBase, "field-select h-11 appearance-none pl-3.5 pr-10", error ? fieldBad : fieldOk, className)}
+          aria-invalid={error ? "true" : undefined}
+          aria-describedby={describedBy(id, error, hint)}
           {...props}
         >
           {placeholder && (
@@ -234,16 +190,7 @@ const Select = forwardRef<HTMLSelectElement, SelectProps>(
             </option>
           ))}
         </select>
-        {error && (
-          <p className="text-xs text-danger-600" role="alert">
-            {error}
-          </p>
-        )}
-        {!error && hint && (
-          <p className="text-xs text-muted-foreground">
-            {hint}
-          </p>
-        )}
+        <FieldMessage id={id} error={error} hint={hint} />
       </div>
     );
   },
@@ -262,24 +209,19 @@ export interface CheckboxProps extends Omit<InputHTMLAttributes<HTMLInputElement
 const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
   ({ className, label, error, id, ...props }, ref) => {
     return (
-      <div className="space-y-1">
-        <label htmlFor={id} className="flex items-start gap-2 cursor-pointer select-none">
+      <div>
+        <label htmlFor={id} className="flex cursor-pointer select-none items-start gap-2.5">
           <input
             ref={ref}
             id={id}
             type="checkbox"
-            className={cn(
-              "mt-0.5 h-4 w-4 rounded border-border text-brand-700",
-              "focus:ring-2 focus:ring-brand-500/30",
-              "cursor-pointer accent-brand-700",
-              className,
-            )}
+            className={cn("field-check mt-[3px]", className)}
             {...props}
           />
-          <span className="text-sm text-foreground">{label}</span>
+          <span className="text-sm text-brand-900">{label}</span>
         </label>
         {error && (
-          <p className="text-xs text-danger-600 ml-6" role="alert">
+          <p className="ml-[26px] mt-1 text-[13px] text-danger-700" role="alert">
             {error}
           </p>
         )}

@@ -155,10 +155,10 @@ export default function PlanAndBillingPage() {
   if (!billing) {
     return (
       <div className="mx-auto max-w-5xl space-y-4">
-        <div className="h-8 w-64 animate-pulse rounded bg-slate-200" />
+        <div className="h-8 w-64 animate-pulse rounded bg-stone-200" />
         <div className="grid gap-6 lg:grid-cols-5">
-          <div className="h-96 animate-pulse rounded-2xl bg-slate-200 lg:col-span-3" />
-          <div className="h-96 animate-pulse rounded-2xl bg-slate-200 lg:col-span-2" />
+          <div className="h-96 animate-pulse rounded-2xl bg-stone-200 lg:col-span-3" />
+          <div className="h-96 animate-pulse rounded-2xl bg-stone-200 lg:col-span-2" />
         </div>
       </div>
     );
@@ -171,8 +171,8 @@ export default function PlanAndBillingPage() {
   return (
     <div className="mx-auto max-w-5xl space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">Plan &amp; billing</h1>
-        <p className="mt-1 text-sm text-slate-500">One simple plan. Every mock test on the platform, for {plan.durationDays} days.</p>
+        <h1 className="text-2xl font-bold tracking-tight text-stone-900">Plan &amp; billing</h1>
+        <p className="mt-1 text-sm text-stone-500">One simple plan. Every mock test on the platform, for {plan.durationDays} days.</p>
       </div>
 
       {justPaid && (
@@ -190,7 +190,7 @@ export default function PlanAndBillingPage() {
 
       <div className="grid items-start gap-6 lg:grid-cols-5">
         {/* Plan card */}
-        <section className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-card lg:col-span-3">
+        <section className="overflow-hidden rounded-2xl border border-stone-200/80 bg-white shadow-card lg:col-span-3">
           <div className="hero-navy px-6 py-6 text-white">
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent-400">Full access pass</p>
             <div className="mt-2 flex items-end gap-2">
@@ -203,7 +203,7 @@ export default function PlanAndBillingPage() {
           </div>
           <ul className="space-y-3 px-6 py-5">
             {FEATURES.map(({ icon: Icon, text }) => (
-              <li key={text} className="flex items-center gap-3 text-sm text-slate-700">
+              <li key={text} className="flex items-center gap-3 text-sm text-stone-700">
                 <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-brand-50 text-brand-700">
                   <Icon className="h-4 w-4" />
                 </span>
@@ -211,36 +211,36 @@ export default function PlanAndBillingPage() {
               </li>
             ))}
           </ul>
-          <div className="border-t border-slate-100 bg-slate-50 px-6 py-3 text-xs text-slate-500">
+          <div className="border-t border-stone-100 bg-stone-50 px-6 py-3 text-xs text-stone-500">
             One-time payment — no auto-renewal. Buying again while active adds {plan.durationDays} days to your current end date.
           </div>
         </section>
 
         {/* Status + pay */}
         <aside className="space-y-4 lg:col-span-2">
-          <div className="rounded-2xl border border-slate-200/80 bg-white shadow-card p-6 shadow-sm">
-            <h2 className="text-sm font-semibold text-slate-900">Your access</h2>
+          <div className="rounded-2xl border border-stone-200/80 bg-white shadow-card p-6 shadow-sm">
+            <h2 className="text-sm font-semibold text-stone-900">Your access</h2>
             {active ? (
               <div className="mt-3 space-y-3">
                 <div className="flex items-center gap-2">
                   <span className="h-2 w-2 rounded-full bg-success-500" />
                   <span className="text-sm font-semibold text-success-700">Active</span>
                 </div>
-                <div className="rounded-xl bg-slate-50 p-4">
-                  <div className="flex items-center gap-2 text-xs text-slate-500">
+                <div className="rounded-xl bg-stone-50 p-4">
+                  <div className="flex items-center gap-2 text-xs text-stone-500">
                     <CalendarClock className="h-4 w-4" /> Valid until
                   </div>
-                  <p className="mt-1 text-lg font-semibold text-slate-900">{fmtDate(active.expiresAt)}</p>
-                  <p className="text-xs text-slate-500">
+                  <p className="mt-1 text-lg font-semibold text-stone-900">{fmtDate(active.expiresAt)}</p>
+                  <p className="text-xs text-stone-500">
                     {daysLeft} day{daysLeft === 1 ? "" : "s"} left
                   </p>
-                  <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-200">
+                  <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-stone-200">
                     <div className="h-full rounded-full bg-success-500" style={{ width: `${Math.min(100, (daysLeft / plan.durationDays) * 100)}%` }} />
                   </div>
                 </div>
               </div>
             ) : (
-              <p className="mt-3 text-sm text-slate-600">You don&apos;t have an active plan. Buy the pass to unlock every test.</p>
+              <p className="mt-3 text-sm text-stone-600">You don&apos;t have an active plan. Buy the pass to unlock every test.</p>
             )}
 
             {!billing.emailVerified ? (
@@ -261,7 +261,7 @@ export default function PlanAndBillingPage() {
                 <button
                   onClick={pay}
                   disabled={busy || plan.publishedTests === 0}
-                  className="mt-4 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-brand-800 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-900 disabled:cursor-not-allowed disabled:bg-slate-300"
+                  className="mt-4 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-brand-800 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-900 disabled:cursor-not-allowed disabled:bg-stone-300"
                 >
                   {busy ? (
                     <>
@@ -275,28 +275,28 @@ export default function PlanAndBillingPage() {
                     </>
                   )}
                 </button>
-                {plan.publishedTests === 0 && <p className="mt-2 text-center text-xs text-slate-500">Tests are being prepared — check back soon.</p>}
+                {plan.publishedTests === 0 && <p className="mt-2 text-center text-xs text-stone-500">Tests are being prepared — check back soon.</p>}
               </>
             )}
-            <p className="mt-3 flex items-center justify-center gap-1.5 text-[11px] text-slate-400">
+            <p className="mt-3 flex items-center justify-center gap-1.5 text-[11px] text-stone-400">
               <Lock className="h-3 w-3" /> Payments processed securely by Razorpay · UPI, cards, netbanking
             </p>
           </div>
 
-          <div className="rounded-2xl border border-slate-200/80 bg-white shadow-card p-6 shadow-sm">
-            <h2 className="text-sm font-semibold text-slate-900">Payment history</h2>
+          <div className="rounded-2xl border border-stone-200/80 bg-white shadow-card p-6 shadow-sm">
+            <h2 className="text-sm font-semibold text-stone-900">Payment history</h2>
             {billing.payments.length === 0 ? (
-              <p className="mt-3 text-sm text-slate-500">No payments yet.</p>
+              <p className="mt-3 text-sm text-stone-500">No payments yet.</p>
             ) : (
-              <ul className="mt-3 divide-y divide-slate-100">
+              <ul className="mt-3 divide-y divide-stone-100">
                 {billing.payments.map((p) => (
                   <li key={p.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
                     <div className="min-w-0">
-                      <p className="font-medium text-slate-800">{fmtDate(p.createdAt)}</p>
-                      <p className="truncate font-mono text-[11px] text-slate-400">{p.razorpayPaymentId ?? "—"}</p>
+                      <p className="font-medium text-stone-800">{fmtDate(p.createdAt)}</p>
+                      <p className="truncate font-mono text-[11px] text-stone-400">{p.razorpayPaymentId ?? "—"}</p>
                     </div>
                     <div className="text-right">
-                      <p className="font-semibold tabular-nums text-slate-900">{inr(p.amountPaise)}</p>
+                      <p className="font-semibold tabular-nums text-stone-900">{inr(p.amountPaise)}</p>
                       <p
                         className={`text-[11px] font-medium ${
                           p.status === "CAPTURED" ? "text-success-700" : p.status === "REFUNDED" ? "text-warning-700" : "text-danger-600"
@@ -311,8 +311,8 @@ export default function PlanAndBillingPage() {
             )}
           </div>
 
-          <p className="flex items-start gap-2 px-1 text-xs text-slate-500">
-            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
+          <p className="flex items-start gap-2 px-1 text-xs text-stone-500">
+            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-stone-400" />
             Questions about a payment? Email support@educhase.com with your payment ID.
           </p>
         </aside>

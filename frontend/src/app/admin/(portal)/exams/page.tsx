@@ -252,7 +252,7 @@ export default function ExamsPage() {
           )}
           <Input
             id="exam-name"
-            label="Examination Name *"
+            label="Examination Name"
             placeholder="e.g. All India Bar Examination (AIBE) XXI"
             value={name}
             onChange={(e) => {
@@ -265,7 +265,7 @@ export default function ExamsPage() {
           />
           <Input
             id="exam-slug"
-            label="Identifier Slug *"
+            label="Identifier Slug"
             placeholder="aibe-xxi"
             value={slug}
             onChange={(e) => setSlug(e.target.value)}

@@ -6,7 +6,7 @@ export default function TermsPage() {
   return (
     <>
       <h1>Terms of Service</h1>
-      <p className="text-xs text-slate-400">Last updated: 19 December 2026</p>
+      <p className="text-xs text-stone-400">Last updated: 19 December 2026</p>
       <p>
         These terms apply when you use Educhase. By creating an account you agree to them.
       </p>

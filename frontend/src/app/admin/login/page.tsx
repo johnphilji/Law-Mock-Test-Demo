@@ -77,9 +77,9 @@ function AdminLoginForm() {
           <p className="text-sm text-brand-300 mt-0.5">Administration Portal</p>
         </div>
 
-        <div className="bg-white border border-border rounded-lg p-6 sm:p-8 shadow-lg">
+        <div className="rounded-lg bg-white p-6 sm:p-8">
           <div className="mb-6">
-            <h2 className="text-lg font-semibold text-foreground">Admin Sign In</h2>
+            <h2 className="font-display text-2xl font-semibold tracking-tight text-brand-950">Admin sign in</h2>
             <p className="mt-1 text-sm text-muted-foreground">
               Access restricted to authorized administrators.
             </p>

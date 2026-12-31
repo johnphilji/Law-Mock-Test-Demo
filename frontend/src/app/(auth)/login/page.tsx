@@ -88,15 +88,15 @@ function LoginForm() {
       <AuthShowcase variant="login" />
 
       {/* Right panel — Login form */}
-      <div className="flex-1 flex items-center justify-center p-6 sm:p-10 app-canvas">
-        <div className="w-full max-w-[400px]">
+      <div className="flex-1 flex items-center justify-center bg-white px-6 py-10 sm:px-10">
+        <div className="w-full max-w-[380px]">
           {/* Back to Home Navigation */}
           <div className="mb-4 flex items-center justify-between">
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-600 hover:text-brand-900 transition group"
+              className="group inline-flex items-center gap-1.5 text-sm text-stone-600 transition-colors hover:text-brand-950"
             >
-              <ArrowLeft className="w-4 h-4 text-brand-400 group-hover:-translate-x-0.5 transition-transform" />
+              <ArrowLeft className="h-3.5 w-3.5 text-stone-400 transition-transform group-hover:-translate-x-0.5" />
               <span>Back to Home</span>
             </Link>
           </div>
@@ -107,9 +107,9 @@ function LoginForm() {
             <Wordmark className="text-xl" />
           </div>
 
-          <div className="rounded-2xl border border-border bg-white p-6 shadow-[0_24px_64px_-32px_rgb(33_27_18/0.4)] sm:p-9">
+          <div>
             <div className="mb-6">
-              <h2 className="font-display text-2xl font-bold tracking-tight text-brand-900">Sign in to your account</h2>
+              <h2 className="font-display text-[28px] font-semibold leading-tight tracking-tight text-brand-950">Sign in to your account</h2>
               <p className="mt-1 text-sm text-muted-foreground">
                 Enter your credentials to access your dashboard.
               </p>

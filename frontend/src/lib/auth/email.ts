@@ -13,6 +13,7 @@ import { createAndSaveOtp, verifyOtp, type OtpPurpose } from "@/lib/auth/otp";
 import { supabase } from "@/lib/supabase";
 import { emailLogger } from "@/lib/logger";
 import { appUrl } from "@/lib/auth/capabilities";
+import { isDevMode } from "@/lib/security";
 
 export type EmailCodePurpose = Extract<OtpPurpose, "email" | "reset">;
 
@@ -71,7 +72,7 @@ export async function sendEmailCode(
   }
 
   // Refuse before creating a code, so a misconfiguration doesn't start a resend cooldown.
-  if (p === "dev-log" && process.env.APP_ENVIRONMENT !== "development") {
+  if (p === "dev-log" && !isDevMode()) {
     emailLogger.error("No email provider configured (set EMAIL_API_KEY and EMAIL_FROM)");
     return { success: false, error: "Email delivery is not configured. Please contact support." };
   }

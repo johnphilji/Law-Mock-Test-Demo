@@ -6,7 +6,7 @@ export default function PrivacyPage() {
   return (
     <>
       <h1>Privacy Policy</h1>
-      <p className="text-xs text-slate-400">Last updated: 19 December 2026</p>
+      <p className="text-xs text-stone-400">Last updated: 19 December 2026</p>
       <p>
         Educhase (&quot;we&quot;, &quot;us&quot;) runs an online mock-test service for law examinations. This policy
         explains what personal information we collect, why, and the choices you have.

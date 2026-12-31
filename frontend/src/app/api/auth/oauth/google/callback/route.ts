@@ -77,7 +77,7 @@ export async function GET(req: NextRequest) {
     }
 
     // Ensure email is verified by Google
-    if (profile.email_verified === false) {
+    if (profile.email_verified !== true && profile.email_verified !== "true") {
       const loginUrl = new URL("/login", appUrl);
       loginUrl.searchParams.set("error", "Your Google email address is not verified.");
       return NextResponse.redirect(loginUrl);

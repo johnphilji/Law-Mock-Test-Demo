@@ -709,7 +709,7 @@ export function SearchInput({
         className={cn(
           "h-9 w-full rounded-lg border border-border bg-white pl-9 pr-3 text-sm",
           "placeholder:text-muted-foreground",
-          "focus:outline-none focus:ring-3 focus:ring-brand-500/15 focus:border-brand-400",
+          "focus:outline-none focus:border-brand-950 focus:shadow-[0_0_0_1px_var(--color-brand-950)] hover:border-stone-400",
           "transition-colors",
         )}
       />

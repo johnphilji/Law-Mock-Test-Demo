@@ -258,7 +258,7 @@ export function QuestionEditor({ initialData }: QuestionEditorProps) {
             <div className="mt-4 space-y-4">
               <Textarea
                 id="q-text"
-                label="Question Text *"
+                label="Question Text"
                 placeholder="Enter the full question statement..."
                 required
                 value={questionText}
@@ -269,7 +269,7 @@ export function QuestionEditor({ initialData }: QuestionEditorProps) {
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
                   <label className="block text-xs font-semibold text-stone-700">
-                    Answer Options <span className="text-danger-500">*</span>
+                    Answer Options
                   </label>
                   <Button variant="ghost" size="sm" onClick={handleAddOption} disabled={options.length >= 6}>
                     <Plus className="w-3.5 h-3.5" /> Add Option
@@ -289,7 +289,7 @@ export function QuestionEditor({ initialData }: QuestionEditorProps) {
                         <input
                           type="radio"
                           name="correct-option"
-                          className="w-4 h-4 text-success-600 focus:ring-success-500 cursor-pointer"
+                          className="h-4 w-4 cursor-pointer"
                           checked={opt.isCorrect}
                           onChange={() => handleSetCorrect(index)}
                           title="Mark as correct answer"
@@ -336,7 +336,7 @@ export function QuestionEditor({ initialData }: QuestionEditorProps) {
             <div className="mt-4 space-y-4">
               <Select
                 id="q-subject"
-                label="Subject *"
+                label="Subject"
                 options={subjectOptions}
                 value={subjectId}
                 onChange={(e) => setSubjectId(e.target.value)}
@@ -351,7 +351,7 @@ export function QuestionEditor({ initialData }: QuestionEditorProps) {
               />
               <Select
                 id="q-difficulty"
-                label="Difficulty Tier *"
+                label="Difficulty Tier"
                 options={difficultyOptions}
                 value={difficulty}
                 onChange={(e) => setDifficulty(e.target.value as "EASY" | "MEDIUM" | "HARD")}

@@ -228,7 +228,7 @@ export default function SubjectsPage() {
           )}
           <Input
             id="sub-name"
-            label="Subject Name *"
+            label="Subject Name"
             required
             placeholder="e.g. Constitutional Law"
             value={newName}
@@ -241,7 +241,7 @@ export default function SubjectsPage() {
           />
           <Input
             id="sub-slug"
-            label="URL-Friendly Slug *"
+            label="URL-Friendly Slug"
             required
             placeholder="constitutional-law"
             value={newSlug}
@@ -276,14 +276,14 @@ export default function SubjectsPage() {
             )}
             <Input
               id="edit-sub-name"
-              label="Subject Name *"
+              label="Subject Name"
               required
               value={editSubject.name}
               onChange={(e) => setEditSubject({ ...editSubject, name: e.target.value })}
             />
             <Input
               id="edit-sub-slug"
-              label="Slug *"
+              label="Slug"
               required
               value={editSubject.slug}
               onChange={(e) => setEditSubject({ ...editSubject, slug: e.target.value })}

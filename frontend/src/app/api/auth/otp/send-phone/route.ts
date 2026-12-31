@@ -8,6 +8,7 @@ import logger from "@/lib/logger";
 import { rateLimitOr429 } from "@/lib/rateLimit/guard";
 import { RATE_LIMITS } from "@/lib/rateLimit";
 import { getClientIp } from "@/lib/request";
+import { isDevMode } from "@/lib/security";
 
 /**
  * POST /api/auth/otp/send-phone
@@ -106,7 +107,7 @@ export async function POST(req: NextRequest) {
       success: true,
       phone: normalized,
       message: `Verification code sent to ${normalized}.`,
-      ...(process.env.APP_ENVIRONMENT === "development" ? { devOtp: otpResult.otp } : {}),
+      ...(isDevMode() ? { devOtp: otpResult.otp } : {}),
     });
   } catch (error: unknown) {
     logger.error({ error: error instanceof Error ? error.message : String(error) }, "Error sending phone OTP");

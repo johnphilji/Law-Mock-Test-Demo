@@ -90,7 +90,7 @@ export default function StudentLayout({
   ];
 
   return (
-    <div className="app-shell app-canvas min-h-screen text-slate-900 flex flex-col font-sans">
+    <div className="app-shell app-canvas min-h-screen text-stone-900 flex flex-col font-sans">
       <NameDialog
         open={askName}
         onDone={(name) => {
@@ -149,45 +149,45 @@ export default function StudentLayout({
                     {currentUser?.name ? currentUser.name.split(" ").filter(Boolean).map((p) => p[0]).join("").slice(0, 2).toUpperCase() : <User className="w-3.5 h-3.5" />}
                   </div>
                   <div className="hidden sm:flex flex-col text-left leading-none">
-                    <span className="text-xs font-semibold text-slate-800 max-w-[120px] truncate">
+                    <span className="text-xs font-semibold text-stone-800 max-w-[120px] truncate">
                       {currentUser?.name || "Student"}
                     </span>
-                    <span className="text-[10px] text-slate-400 max-w-[120px] truncate mt-0.5">
+                    <span className="text-[10px] text-stone-400 max-w-[120px] truncate mt-0.5">
                       {currentUser?.email || "Account"}
                     </span>
                   </div>
-                  <ChevronDown className={`w-3.5 h-3.5 text-slate-400 group-hover:text-slate-600 transition-transform ${userMenuOpen ? "rotate-180" : ""}`} />
+                  <ChevronDown className={`w-3.5 h-3.5 text-stone-400 group-hover:text-stone-600 transition-transform ${userMenuOpen ? "rotate-180" : ""}`} />
                 </button>
 
                 {/* Profile Dropdown Menu */}
                 {userMenuOpen && (
-                  <div className="absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-xl shadow-slate-900/10 border border-slate-200/90 py-1.5 z-50 animate-in fade-in slide-in-from-top-2 duration-150">
-                    <div className="px-3.5 py-2.5 border-b border-slate-100">
-                      <p className="text-xs font-semibold text-slate-900 truncate">{currentUser?.name || "Student"}</p>
-                      <p className="text-[11px] text-slate-500 truncate">{currentUser?.email || ""}</p>
+                  <div className="absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-xl shadow-stone-900/10 border border-stone-200/90 py-1.5 z-50 animate-in fade-in slide-in-from-top-2 duration-150">
+                    <div className="px-3.5 py-2.5 border-b border-stone-100">
+                      <p className="text-xs font-semibold text-stone-900 truncate">{currentUser?.name || "Student"}</p>
+                      <p className="text-[11px] text-stone-500 truncate">{currentUser?.email || ""}</p>
                     </div>
 
                     <div className="py-1">
                       <Link
                         href="/account"
                         onClick={() => setUserMenuOpen(false)}
-                        className="flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-brand-700 transition"
+                        className="flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-stone-700 hover:bg-stone-50 hover:text-brand-700 transition"
                       >
-                        <User className="w-4 h-4 text-slate-400" />
+                        <User className="w-4 h-4 text-stone-400" />
                         Profile & settings
                       </Link>
 
                       <Link
                         href="/account#verification"
                         onClick={() => setUserMenuOpen(false)}
-                        className="flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-brand-700 transition"
+                        className="flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-stone-700 hover:bg-stone-50 hover:text-brand-700 transition"
                       >
-                        <ShieldCheck className="w-4 h-4 text-slate-400" />
+                        <ShieldCheck className="w-4 h-4 text-stone-400" />
                         Verification
                       </Link>
                     </div>
 
-                    <div className="pt-1 border-t border-slate-100">
+                    <div className="pt-1 border-t border-stone-100">
                       <button
                         onClick={handleLogout}
                         className="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-red-600 hover:bg-red-50/80 transition"
@@ -203,7 +203,7 @@ export default function StudentLayout({
               {/* Mobile Hamburger toggle */}
               <button
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="md:hidden p-2 text-slate-600 hover:bg-slate-100 rounded-xl"
+                className="md:hidden p-2 text-stone-600 hover:bg-stone-100 rounded-xl"
                 aria-label="Toggle Navigation"
               >
                 {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -214,7 +214,7 @@ export default function StudentLayout({
 
         {/* Mobile dropdown drawer */}
         {mobileMenuOpen && (
-          <div className="md:hidden bg-white/98 backdrop-blur-md border-b border-slate-200 px-4 pt-2 pb-4 space-y-1 animate-in fade-in duration-150">
+          <div className="md:hidden bg-white/98 backdrop-blur-md border-b border-stone-200 px-4 pt-2 pb-4 space-y-1 animate-in fade-in duration-150">
             {navLinks.map((item) => {
               const Icon = item.icon;
               const isActive = pathname === item.href;
@@ -224,10 +224,10 @@ export default function StudentLayout({
                   href={item.href}
                   onClick={() => setMobileMenuOpen(false)}
                   className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold ${
-                    isActive ? "bg-brand-50 text-brand-800" : "text-slate-600 hover:bg-slate-50"
+                    isActive ? "bg-brand-50 text-brand-800" : "text-stone-600 hover:bg-stone-50"
                   }`}
                 >
-                  <Icon className={`w-4 h-4 ${isActive ? "text-brand-700" : "text-slate-400"}`} />
+                  <Icon className={`w-4 h-4 ${isActive ? "text-brand-700" : "text-stone-400"}`} />
                   {item.label}
                 </Link>
               );
@@ -235,9 +235,9 @@ export default function StudentLayout({
             <Link
               href="/account"
               onClick={() => setMobileMenuOpen(false)}
-              className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-50"
+              className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-stone-600 hover:bg-stone-50"
             >
-              <User className="w-4 h-4 text-slate-400" />
+              <User className="w-4 h-4 text-stone-400" />
               Security & Account
             </Link>
             {currentUser?.role === "ADMIN" && (
@@ -260,14 +260,14 @@ export default function StudentLayout({
       </main>
 
       {/* Footer */}
-      <footer className="bg-white border-t border-slate-200/80 mt-auto py-5">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-xs text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <footer className="bg-white border-t border-stone-200/80 mt-auto py-5">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-xs text-stone-500 flex flex-col sm:flex-row items-center justify-between gap-3">
           <p>© {new Date().getFullYear()} Educhase. An independent mock-test resource, not affiliated with the Bar Council of India.</p>
           <div className="flex gap-4">
-            <Link href="/account" className="hover:text-slate-700">Account</Link>
-            <Link href="/privacy" className="hover:text-slate-700">Privacy</Link>
-            <Link href="/terms" className="hover:text-slate-700">Terms</Link>
-            <a href="mailto:support@educhase.com" className="hover:text-slate-700">Contact support</a>
+            <Link href="/account" className="hover:text-stone-700">Account</Link>
+            <Link href="/privacy" className="hover:text-stone-700">Privacy</Link>
+            <Link href="/terms" className="hover:text-stone-700">Terms</Link>
+            <a href="mailto:support@educhase.com" className="hover:text-stone-700">Contact support</a>
           </div>
         </div>
       </footer>

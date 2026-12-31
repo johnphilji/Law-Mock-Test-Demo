@@ -38,6 +38,11 @@ const nextConfig: NextConfig = {
       {
         source: "/(.*)",
         headers: [
+          // Always use HTTPS for this site and its subdomains, for two years.
+          { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
+          // Keep other sites' windows from scripting ours.
+          { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },
+          { key: "X-Permitted-Cross-Domain-Policies", value: "none" },
           // Prevent browsers from MIME-sniffing.
           { key: "X-Content-Type-Options", value: "nosniff" },
           // Disallow embedding in iframes (clickjacking protection).
@@ -60,13 +65,23 @@ const nextConfig: NextConfig = {
               "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
               "font-src 'self' https://fonts.gstatic.com",
               "img-src 'self' data: blob: https:",
-              "connect-src 'self' https://api.razorpay.com https://lumberjack.razorpay.com https://*.supabase.co",
+              "connect-src 'self' https://api.razorpay.com https://lumberjack.razorpay.com",
               "frame-src https://api.razorpay.com https://*.razorpay.com",
               "frame-ancestors 'none'",
+              "object-src 'none'",
+              "upgrade-insecure-requests",
               "base-uri 'self'",
               "form-action 'self'",
             ].join("; "),
           },
+        ],
+      },
+      // The admin panel is never indexed or cached.
+      {
+        source: "/admin/:path*",
+        headers: [
+          { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
+          { key: "Cache-Control", value: "no-store, max-age=0" },
         ],
       },
       // API routes must not be cached by browsers or CDNs by default.
