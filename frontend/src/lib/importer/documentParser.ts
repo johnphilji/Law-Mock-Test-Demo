@@ -65,6 +65,46 @@ export async function extractRawTextFromFile(
   }
 }
 
+/** Matches a line that starts an option: (A) Text, A) Text, A. Text, [A] Text. */
+const OPTION_START = /^(?:\(([A-Da-d])\)|([A-Da-d])[\.\)]|\[([A-Da-d])\])\s+(.*)$/;
+
+const LAST_OPTION = "D".charCodeAt(0);
+
+function findSequence(key: string, text: string, strict: boolean): ExtractedOption[] | null {
+  const parts: ExtractedOption[] = [{ key, text: "" }];
+  let rest = text;
+  for (let code = key.charCodeAt(0) + 1; code <= LAST_OPTION; code++) {
+    const next = String.fromCharCode(code);
+    // strict: uppercase markers after any whitespace, and the run must reach D.
+    // loose: markers in either case, but only after a wide gap (2+ spaces or a tab).
+    const re = strict
+      ? new RegExp(`\\s(?:\\(${next}\\)|\\[${next}\\]|${next}[.)])\\s+`)
+      : new RegExp(`(?:\\s{2,}|\\t)(?:\\(${next}\\)|\\[${next}\\]|${next}[.)])\\s+`, "i");
+    const m = re.exec(rest);
+    if (!m) {
+      if (strict) return null;
+      break;
+    }
+    const last = parts[parts.length - 1]!;
+    last.text = (last.text + " " + rest.slice(0, m.index)).trim();
+    rest = rest.slice(m.index + m[0].length);
+    parts.push({ key: next, text: "" });
+  }
+  const last = parts[parts.length - 1]!;
+  last.text = (last.text + " " + rest).trim();
+  return parts;
+}
+
+/**
+ * Splits text that follows option `key` into that option and any later options
+ * written on the same line, e.g. "(A) Yes (B) No (C) Maybe (D) Never".
+ * Options separated by single spaces are only split when every following letter
+ * up to D appears in order, so "clause (b) of Section 3" inside an option is left alone.
+ */
+function splitInlineOptions(key: string, text: string): ExtractedOption[] {
+  return findSequence(key, text, true) ?? findSequence(key, text, false) ?? [{ key, text }];
+}
+
 /**
  * Parses raw document text into structured exam metadata, questions, options, and answer keys.
  */
@@ -275,39 +315,38 @@ export function parseDocumentContent(rawText: string, defaultTitle?: string): Ex
     const options: ExtractedOption[] = [];
     let currentOption: ExtractedOption | null = null;
 
-    for (const line of rawLines) {
-      // Check if line starts an option: (A) Text, A) Text, A. Text, [A] Text
-      const optMatch = line.match(/^(?:\(([A-Da-d])\)|([A-Da-d])[\.\)]|\[([A-Da-d])\])\s+(.*)$/);
+    for (const rawLine of rawLines) {
+      let line = rawLine;
+
+      // An option list can start part-way through the question line, e.g.
+      // "... occurs when: (A) One person ... (B) Two persons ...".
+      if (options.length === 0 && !OPTION_START.test(line)) {
+        const inlineStart = line.search(/\s(?:\(A\)|\[A\])\s/);
+        const tail = inlineStart > 0 ? line.slice(inlineStart).trim().replace(/^(?:\(A\)|\[A\])\s+/, "") : "";
+        // Only when B, C and D follow in order: "Assertion (A) and Reason (R)" stays question text.
+        if (inlineStart > 0 && (findSequence("A", tail, true)?.length ?? 0) === 4) {
+          qTextLines.push(line.slice(0, inlineStart).trim());
+          line = line.slice(inlineStart).trim();
+        }
+      }
+
+      const optMatch = line.match(OPTION_START);
       if (optMatch && optMatch[4] !== undefined) {
         const key = (optMatch[1] || optMatch[2] || optMatch[3] || "").toUpperCase();
-        let text = optMatch[4].trim();
-
-        // Check if multiple options are on the same line, e.g. "(A) Yes  (B) No"
-        const inlineSplit = text.split(/(?=\s{2,}(?:\([B-Db-d]\)|[B-Db-d][\.\)]\s+))/);
-        if (inlineSplit.length > 1 && inlineSplit[0]) {
-          text = inlineSplit[0].trim();
-          currentOption = { key, text };
+        // Several options may share one line ("(A) Yes (B) No"), however they are spaced.
+        for (const part of splitInlineOptions(key, optMatch[4].trim())) {
+          currentOption = part;
           options.push(currentOption);
-          for (let s = 1; s < inlineSplit.length; s++) {
-            const item = inlineSplit[s];
-            if (!item) continue;
-            const sub = item.trim();
-            const subMatch = sub.match(/^(?:\(([A-Da-d])\)|([A-Da-d])[\.\)]|\[([A-Da-d])\])\s+(.*)$/);
-            if (subMatch && subMatch[4] !== undefined) {
-              const subKey = (subMatch[1] || subMatch[2] || subMatch[3] || "").toUpperCase();
-              const subText = subMatch[4].trim();
-              currentOption = { key: subKey, text: subText };
-              options.push(currentOption);
-            }
-          }
-          continue;
         }
-
-        currentOption = { key, text };
-        options.push(currentOption);
       } else if (currentOption) {
-        // Continuation of current option text
-        currentOption.text += " " + line;
+        // Continuation of the current option. It may itself hold the next options.
+        const parts = splitInlineOptions(currentOption.key, " " + line);
+        const first = parts[0];
+        if (first && first.text) currentOption.text += " " + first.text;
+        for (const part of parts.slice(1)) {
+          currentOption = part;
+          options.push(currentOption);
+        }
       } else {
         // Question text line
         qTextLines.push(line);

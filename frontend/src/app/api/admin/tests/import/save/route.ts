@@ -21,6 +21,26 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "At least one question is required to create a mock test" }, { status: 400 });
     }
 
+    // Drop options left empty in the review screen, and refuse to publish a
+    // question students couldn't answer (fewer than 2 options, or no correct one).
+    for (const q of questions) {
+      q.options = (q.options || []).filter((o: { text?: string }) => (o?.text || "").trim().length > 0);
+    }
+    if (status === "PUBLISHED") {
+      const broken = questions
+        .map((q: { options: { key?: string; isCorrect?: boolean }[]; correctOptionKey?: string; questionText?: string }, i: number) => {
+          const hasCorrect = q.options.some((o) => o.isCorrect || (q.correctOptionKey && o.key === q.correctOptionKey));
+          return q.options.length < 2 || !hasCorrect || (q.questionText || "").trim().length < 5 ? i + 1 : null;
+        })
+        .filter((n: number | null): n is number => n !== null);
+      if (broken.length > 0) {
+        return NextResponse.json(
+          { error: `Question${broken.length === 1 ? "" : "s"} ${broken.slice(0, 10).join(", ")}${broken.length > 10 ? "…" : ""} still need fixing before publishing (at least 2 options and a correct answer). You can save as a draft instead.` },
+          { status: 400 },
+        );
+      }
+    }
+
     // Generate unique slug for test
     const baseSlug = metadata.title
       .toLowerCase()
@@ -144,7 +164,43 @@ export async function POST(request: NextRequest) {
     }[] = [];
 
     type ImportedOption = { key?: string; text?: string; isCorrect?: boolean };
-    type ImportedQuestion = { questionText?: string; explanation?: string; correctOptionKey?: string; options?: ImportedOption[] };
+    type ImportedQuestion = { questionText?: string; explanation?: string; correctOptionKey?: string; subject?: string; options?: ImportedOption[] };
+
+    // File each question under the subject the document gave it, creating any
+    // subject the exam doesn't have yet; questions without one use the default.
+    const slugify = (v: string) => v.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    const subjectNames = [
+      ...new Set(
+        (questions as ImportedQuestion[])
+          .map((q) => (q.subject || "").trim())
+          .filter((n) => n && n.toLowerCase() !== "general" && slugify(n)),
+      ),
+    ];
+    const subjectIdByName = new Map<string, string>();
+    if (subjectNames.length > 0) {
+      const existingSubjects = await prisma.subject.findMany({ where: { examId: exam.id } });
+      const bySlug = new Map(existingSubjects.map((sub) => [sub.slug, sub.id]));
+      const byName = new Map(existingSubjects.map((sub) => [sub.name.toLowerCase(), sub.id]));
+      const missing = subjectNames.filter((n) => !byName.has(n.toLowerCase()) && !bySlug.has(slugify(n)));
+      if (missing.length > 0) {
+        await prisma.subject.createMany({
+          data: missing.map((name, i) => ({
+            examId: exam.id,
+            name,
+            slug: slugify(name),
+            displayOrder: existingSubjects.length + i + 1,
+            isActive: true,
+          })),
+          skipDuplicates: true,
+        });
+        const created = await prisma.subject.findMany({ where: { examId: exam.id, slug: { in: missing.map(slugify) } } });
+        for (const sub of created) bySlug.set(sub.slug, sub.id);
+      }
+      for (const n of subjectNames) {
+        const sid = byName.get(n.toLowerCase()) ?? bySlug.get(slugify(n));
+        if (sid) subjectIdByName.set(n.toLowerCase(), sid);
+      }
+    }
 
     (questions as ImportedQuestion[]).forEach((q, qIdx) => {
       const questionId = randomUUID();
@@ -166,7 +222,12 @@ export async function POST(request: NextRequest) {
         });
       });
 
-      questionRows.push({ id: questionId, subjectId: defaultSubject.id, currentVersion: 1, isActive: true });
+      questionRows.push({
+        id: questionId,
+        subjectId: subjectIdByName.get((q.subject || "").trim().toLowerCase()) ?? defaultSubject.id,
+        currentVersion: 1,
+        isActive: true,
+      });
       versionRows.push({
         id: versionId,
         questionId,

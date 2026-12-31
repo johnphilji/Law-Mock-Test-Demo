@@ -37,7 +37,7 @@ export default function EditQuestionPage({ params }: { params: Promise<{ id: str
 
   if (loading) {
     return (
-      <div className="flex flex-col items-center justify-center py-20 text-slate-500 space-y-2">
+      <div className="flex flex-col items-center justify-center py-20 text-stone-500 space-y-2">
         <Loader2 className="w-7 h-7 text-brand-600 animate-spin" />
         <p className="text-xs">Loading question from database...</p>
       </div>
@@ -55,7 +55,7 @@ export default function EditQuestionPage({ params }: { params: Promise<{ id: str
           ]}
         />
         <div className="bg-white p-12 text-center rounded-2xl border border-border space-y-3">
-          <div className="w-12 h-12 bg-red-50 text-red-600 rounded-full flex items-center justify-center mx-auto">
+          <div className="w-12 h-12 bg-danger-50 text-danger-600 rounded-full flex items-center justify-center mx-auto">
             <AlertCircle className="w-6 h-6" />
           </div>
           <h2 className="text-base font-bold text-foreground">Question Not Found</h2>

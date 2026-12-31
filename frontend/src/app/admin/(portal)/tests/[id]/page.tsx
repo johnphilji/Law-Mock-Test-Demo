@@ -285,7 +285,7 @@ export default function TestBuilderPage({ params }: { params: Promise<{ id: stri
             <div>
               <h2 className="font-semibold text-foreground">Questions</h2>
               <p className="text-xs text-muted-foreground">
-                Questions are locked to the version shown when added. {issues > 0 && <span className="text-danger-600">{issues} need attention.</span>}
+                Edits to a question apply to new attempts; past attempts keep what they were answered on. {issues > 0 && <span className="text-danger-600">{issues} need attention.</span>}
               </p>
             </div>
             <Button onClick={() => setPickerOpen(true)}>
@@ -350,7 +350,7 @@ export default function TestBuilderPage({ params }: { params: Promise<{ id: stri
                     </div>
                     <div className="flex shrink-0 items-start gap-2 text-xs">
                       <label className="flex flex-col items-center gap-0.5">
-                        <span className="text-[10px] uppercase text-muted-foreground">+Marks</span>
+                        <span className="text-xs text-muted-foreground">+Marks</span>
                         <input
                           type="number"
                           min={0}
@@ -362,7 +362,7 @@ export default function TestBuilderPage({ params }: { params: Promise<{ id: stri
                         />
                       </label>
                       <label className="flex flex-col items-center gap-0.5">
-                        <span className="text-[10px] uppercase text-muted-foreground">−Neg</span>
+                        <span className="text-xs text-muted-foreground">−Neg</span>
                         <input
                           type="number"
                           min={0}
@@ -398,22 +398,22 @@ export default function TestBuilderPage({ params }: { params: Promise<{ id: stri
             <h2 className="font-semibold text-foreground">Paper summary</h2>
             <dl className="mt-3 grid grid-cols-3 gap-2 text-center">
               <div className="rounded-lg bg-muted p-2.5">
-                <dt className="text-[11px] uppercase text-muted-foreground">Questions</dt>
+                <dt className="text-xs text-muted-foreground">Questions</dt>
                 <dd className="text-lg font-bold text-foreground">{test.questions.length}</dd>
               </div>
               <div className="rounded-lg bg-muted p-2.5">
-                <dt className="text-[11px] uppercase text-muted-foreground">Marks</dt>
+                <dt className="text-xs text-muted-foreground">Marks</dt>
                 <dd className="text-lg font-bold text-foreground">{fmt(test.totalMarks)}</dd>
               </div>
               <div className="rounded-lg bg-muted p-2.5">
-                <dt className="text-[11px] uppercase text-muted-foreground">Minutes</dt>
+                <dt className="text-xs text-muted-foreground">Minutes</dt>
                 <dd className="text-lg font-bold text-foreground">{test.durationMinutes}</dd>
               </div>
             </dl>
             {sections.length > 0 && (
               <table className="mt-4 w-full text-sm">
                 <thead>
-                  <tr className="text-left text-[11px] uppercase text-muted-foreground">
+                  <tr className="text-left text-xs text-muted-foreground">
                     <th className="pb-1 font-medium">Section</th>
                     <th className="pb-1 text-right font-medium">Qs</th>
                     <th className="pb-1 text-right font-medium">Marks</th>

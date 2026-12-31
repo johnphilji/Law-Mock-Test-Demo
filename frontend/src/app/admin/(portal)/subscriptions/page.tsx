@@ -120,8 +120,8 @@ export default function SubscriptionsPage() {
       </div>
 
       {error && (
-        <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm flex items-start gap-3">
-          <AlertCircle className="w-5 h-5 shrink-0 mt-0.5 text-red-500" />
+        <div className="p-4 rounded-xl bg-danger-50 border border-danger-200 text-danger-700 text-sm flex items-start gap-3">
+          <AlertCircle className="w-5 h-5 shrink-0 mt-0.5 text-danger-500" />
           <div className="flex-1">
             <p className="font-semibold">Failed to fetch subscription records</p>
             <p className="text-xs mt-0.5">{error}</p>
@@ -153,10 +153,10 @@ export default function SubscriptionsPage() {
             <DataTable columns={columns} data={subscriptions} emptyTitle="No subscriptions found" />
           ) : (
             <div className="p-16 text-center">
-              <div className="w-12 h-12 rounded-xl bg-slate-100 flex items-center justify-center mx-auto mb-3 text-slate-500">
+              <div className="w-12 h-12 rounded-xl bg-stone-100 flex items-center justify-center mx-auto mb-3 text-stone-500">
                 <Key className="w-6 h-6" />
               </div>
-              <p className="text-sm font-semibold text-slate-800">No active entitlements found</p>
+              <p className="text-sm font-semibold text-stone-800">No active entitlements found</p>
               <p className="text-xs text-muted-foreground mt-1 max-w-sm mx-auto">
                 {search ? "No subscriptions match your search filter." : "Student subscriptions and test series purchases will appear here."}
               </p>

@@ -100,16 +100,16 @@ export default function ResultsPage() {
     { key: "pct", header: "Percentage", render: (r) => (
       <span className={`text-xs font-bold px-2 py-0.5 rounded ${
         r.percentage >= 40
-          ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-          : "bg-red-50 text-red-700 border border-red-200"
+          ? "bg-success-50 text-success-700 border border-success-200"
+          : "bg-danger-50 text-danger-700 border border-danger-200"
       }`}>
         {r.percentage}%
       </span>
     ), className: "w-24" },
     { key: "breakdown", header: "Performance", render: (r) => (
       <div className="text-xs space-x-1.5">
-        <span className="text-emerald-700 font-semibold">{r.correctCount}✓</span>
-        <span className="text-red-600 font-semibold">{r.incorrectCount}✗</span>
+        <span className="text-success-700 font-semibold">{r.correctCount}✓</span>
+        <span className="text-danger-600 font-semibold">{r.incorrectCount}✗</span>
         <span className="text-muted-foreground">{r.unansweredCount} skipped</span>
       </div>
     ), className: "w-32" },
@@ -131,7 +131,7 @@ export default function ResultsPage() {
       </div>
     )},
     { key: "attempts", header: "Attempts", render: (r) => (
-      <span className="tabular-nums font-semibold text-xs text-slate-800">
+      <span className="tabular-nums font-semibold text-xs text-stone-800">
         {r.completedAttempts} completed <span className="text-muted-foreground font-normal">/ {r.totalAttempts}</span>
       </span>
     ), className: "w-36" },
@@ -142,7 +142,7 @@ export default function ResultsPage() {
     ), className: "w-28" },
     { key: "pass", header: "Pass Rate (≥40%)", render: (r) => (
       r.passRate !== null ? (
-        <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+        <span className="text-xs font-bold text-success-700 bg-success-50 px-2 py-0.5 rounded border border-success-200">
           {r.passRate}%
         </span>
       ) : (
@@ -177,8 +177,8 @@ export default function ResultsPage() {
       </div>
 
       {error && (
-        <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm flex items-start gap-3">
-          <AlertCircle className="w-5 h-5 shrink-0 mt-0.5 text-red-500" />
+        <div className="p-4 rounded-xl bg-danger-50 border border-danger-200 text-danger-700 text-sm flex items-start gap-3">
+          <AlertCircle className="w-5 h-5 shrink-0 mt-0.5 text-danger-500" />
           <div className="flex-1">
             <p className="font-semibold">Failed to fetch performance analytics</p>
             <p className="text-xs mt-0.5">{error}</p>
@@ -266,10 +266,10 @@ export default function ResultsPage() {
             <DataTable columns={resultColumns} data={recentResults} />
           ) : (
             <div className="p-16 text-center">
-              <div className="w-12 h-12 rounded-xl bg-slate-100 flex items-center justify-center mx-auto mb-3 text-slate-500">
+              <div className="w-12 h-12 rounded-xl bg-stone-100 flex items-center justify-center mx-auto mb-3 text-stone-500">
                 <Award className="w-6 h-6" />
               </div>
-              <p className="text-sm font-semibold text-slate-800">No evaluated exam results yet</p>
+              <p className="text-sm font-semibold text-stone-800">No evaluated exam results yet</p>
               <p className="text-xs text-muted-foreground mt-1 max-w-sm mx-auto">
                 Candidate scorecards will appear here immediately upon completing and submitting a mock test.
               </p>

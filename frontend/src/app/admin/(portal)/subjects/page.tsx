@@ -132,7 +132,7 @@ export default function SubjectsPage() {
         <p className="font-semibold text-foreground text-sm">{r.name}</p>
         <div className="flex items-center gap-2 mt-0.5">
           <span className="text-[11px] text-muted-foreground font-mono">/{r.slug}</span>
-          <span className="text-[10px] bg-slate-100 text-slate-600 px-1.5 py-0.2 rounded">{r.examName}</span>
+          <span className="text-[10px] bg-stone-100 text-stone-600 px-1.5 py-0.2 rounded">{r.examName}</span>
         </div>
       </div>
     )},
@@ -185,8 +185,8 @@ export default function SubjectsPage() {
       </div>
 
       {error && (
-        <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm flex items-start gap-3">
-          <AlertCircle className="w-5 h-5 shrink-0 mt-0.5 text-red-500" />
+        <div className="p-4 rounded-xl bg-danger-50 border border-danger-200 text-danger-700 text-sm flex items-start gap-3">
+          <AlertCircle className="w-5 h-5 shrink-0 mt-0.5 text-danger-500" />
           <div className="flex-1">
             <p className="font-semibold">Error querying subject repository</p>
             <p className="text-xs mt-0.5">{error}</p>
@@ -206,10 +206,10 @@ export default function SubjectsPage() {
             <DataTable columns={columns} data={subjects} emptyTitle="No subjects found" />
           ) : (
             <div className="p-16 text-center">
-              <div className="w-12 h-12 rounded-xl bg-slate-100 flex items-center justify-center mx-auto mb-3 text-slate-500">
+              <div className="w-12 h-12 rounded-xl bg-stone-100 flex items-center justify-center mx-auto mb-3 text-stone-500">
                 <BookOpen className="w-6 h-6" />
               </div>
-              <p className="text-sm font-semibold text-slate-800">No subjects found</p>
+              <p className="text-sm font-semibold text-stone-800">No subjects found</p>
               <p className="text-xs text-muted-foreground mt-1 max-w-sm mx-auto">
                 No syllabus subjects have been added to the database yet.
               </p>
@@ -222,7 +222,7 @@ export default function SubjectsPage() {
       <Modal open={showAdd} onClose={() => setShowAdd(false)} title="Add Examination Subject" size="md">
         <div className="space-y-4">
           {modalError && (
-            <div className="p-3 bg-red-50 border border-red-200 text-red-700 text-xs rounded-lg">
+            <div className="p-3 bg-danger-50 border border-danger-200 text-danger-700 text-xs rounded-lg">
               {modalError}
             </div>
           )}
@@ -270,7 +270,7 @@ export default function SubjectsPage() {
         {editSubject && (
           <div className="space-y-4">
             {modalError && (
-              <div className="p-3 bg-red-50 border border-red-200 text-red-700 text-xs rounded-lg">
+              <div className="p-3 bg-danger-50 border border-danger-200 text-danger-700 text-xs rounded-lg">
                 {modalError}
               </div>
             )}

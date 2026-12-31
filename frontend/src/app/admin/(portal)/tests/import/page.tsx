@@ -19,7 +19,8 @@ import {
   PlayCircle,
   HelpCircle,
   Clock,
-  Award
+  Award,
+  Plus
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -52,6 +53,20 @@ interface ExamMetadata {
   instructions: string[];
 }
 
+const OPTION_KEYS: readonly string[] = ["A", "B", "C", "D", "E", "F"];
+
+/** Recomputes a question's problems from what is currently on screen. */
+function validateQuestion(q: ExtractedQuestion): ExtractedQuestion {
+  const warnings: string[] = [];
+  const filled = q.options.filter((o) => o.text.trim().length > 0);
+  if (q.questionText.trim().length < 5) warnings.push("Question text is missing or too short");
+  if (filled.length < 2) warnings.push("Needs at least 2 options");
+  const empty = q.options.filter((o) => o.text.trim().length === 0).map((o) => o.key);
+  if (empty.length > 0) warnings.push(`Option ${empty.join(", ")} is empty`);
+  if (!q.correctOptionKey || !q.options.some((o) => o.key === q.correctOptionKey)) warnings.push("Choose the correct answer");
+  return { ...q, warnings, reviewRequired: warnings.length > 0 };
+}
+
 export default function ImportMockTestPage() {
   const router = useRouter();
 
@@ -77,6 +92,7 @@ export default function ImportMockTestPage() {
   // Extracted questions & filter
   const [questions, setQuestions] = useState<ExtractedQuestion[]>([]);
   const [filter, setFilter] = useState<"all" | "review">("all");
+  const [reviewSnapshot, setReviewSnapshot] = useState<Set<number> | null>(null);
   const [createdTest, setCreatedTest] = useState<{ id: string; slug: string; title: string } | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -136,7 +152,9 @@ export default function ImportMockTestPage() {
         ...data.metadata,
         title: prev.title || data.metadata.title,
       }));
-      setQuestions(data.questions);
+      setQuestions((data.questions as ExtractedQuestion[]).map(validateQuestion));
+      setFilter("all");
+      setReviewSnapshot(null);
       setStage("review");
     } catch (err: any) {
       setError(err.message || "Failed to parse document");
@@ -145,49 +163,73 @@ export default function ImportMockTestPage() {
     }
   };
 
-  // Editing helpers
-  const handleUpdateQuestionText = (index: number, text: string) => {
-    setQuestions((prev) =>
-      prev.map((q, idx) => (idx === index ? { ...q, questionText: text } : q))
-    );
+  // Editing helpers. Every edit re-validates the question so the review flag,
+  // the counts and the Publish button always reflect what is on screen.
+  const updateQuestion = (qIdx: number, change: (q: ExtractedQuestion) => ExtractedQuestion) => {
+    setQuestions((prev) => prev.map((q, idx) => (idx === qIdx ? validateQuestion(change(q)) : q)));
+  };
+
+  const handleUpdateQuestionText = (qIdx: number, questionText: string) => {
+    updateQuestion(qIdx, (q) => ({ ...q, questionText }));
   };
 
   const handleSetCorrectOption = (qIdx: number, optKey: string) => {
-    setQuestions((prev) =>
-      prev.map((q, idx) => {
-        if (idx !== qIdx) return q;
-        const options = (q.options || []).map((opt) => ({
-          ...opt,
-          isCorrect: opt.key === optKey,
-        }));
-        const warnings = (q.warnings || []).filter((w) => !w.includes("correct answer"));
-        return {
-          ...q,
-          correctOptionKey: optKey,
-          options,
-          warnings,
-          reviewRequired: warnings.length > 0,
-        };
-      })
-    );
+    updateQuestion(qIdx, (q) => ({
+      ...q,
+      correctOptionKey: optKey,
+      options: q.options.map((opt) => ({ ...opt, isCorrect: opt.key === optKey })),
+    }));
   };
 
   const handleUpdateOptionText = (qIdx: number, optIdx: number, text: string) => {
-    setQuestions((prev) =>
-      prev.map((q, idx) => {
-        if (idx !== qIdx) return q;
-        const options = (q.options || []).map((opt, oIdx) =>
-          oIdx === optIdx ? { ...opt, text } : opt
-        );
-        return { ...q, options };
-      })
-    );
+    updateQuestion(qIdx, (q) => ({
+      ...q,
+      options: q.options.map((opt, oIdx) => (oIdx === optIdx ? { ...opt, text } : opt)),
+    }));
+  };
+
+  const handleAddOption = (qIdx: number) => {
+    updateQuestion(qIdx, (q) => {
+      if (q.options.length >= OPTION_KEYS.length) return q;
+      return { ...q, options: [...q.options, { key: OPTION_KEYS[q.options.length] ?? "F", text: "" }] };
+    });
+  };
+
+  const handleRemoveOption = (qIdx: number, optIdx: number) => {
+    updateQuestion(qIdx, (q) => {
+      const removedKey = q.options[optIdx]?.key;
+      // Re-letter the remaining options A, B, C… and keep the correct answer pointing at the same option.
+      const kept = q.options.filter((_, i) => i !== optIdx);
+      let correctOptionKey: string | null = null;
+      const options = kept.map((opt, i) => {
+        const key = OPTION_KEYS[i] ?? String.fromCharCode(65 + i);
+        if (opt.key === q.correctOptionKey && removedKey !== q.correctOptionKey) correctOptionKey = key;
+        return { ...opt, key, isCorrect: opt.key === q.correctOptionKey && removedKey !== q.correctOptionKey };
+      });
+      return { ...q, options, correctOptionKey };
+    });
   };
 
   const handleUpdateExplanation = (qIdx: number, explanation: string) => {
-    setQuestions((prev) =>
-      prev.map((q, idx) => (idx === qIdx ? { ...q, explanation } : q))
-    );
+    updateQuestion(qIdx, (q) => ({ ...q, explanation }));
+  };
+
+  const handleUpdateSubject = (qIdx: number, subject: string) => {
+    updateQuestion(qIdx, (q) => ({ ...q, subject: subject || "General" }));
+  };
+
+  const handleDeleteQuestion = (qIdx: number) => {
+    const q = questions[qIdx];
+    if (!q) return;
+    if (!window.confirm(`Remove question ${q.sourceQuestionNumber} from this test? This can't be undone without re-uploading.`)) return;
+    setQuestions((prev) => prev.filter((_, idx) => idx !== qIdx));
+  };
+
+  const showFilter = (next: "all" | "review") => {
+    // Freeze the review list when it is opened, so a question doesn't vanish
+    // from view the moment its last problem is fixed.
+    setReviewSnapshot(next === "review" ? new Set(questions.filter((q) => q.reviewRequired).map((q) => q.sourceQuestionNumber)) : null);
+    setFilter(next);
   };
 
   const handleSaveToDatabase = async (publishNow: boolean) => {
@@ -233,8 +275,9 @@ export default function ImportMockTestPage() {
   };
 
   const reviewCount = questions.filter((q) => q.reviewRequired).length;
-  const filteredQuestions = filter === "review" 
-    ? questions.filter((q) => q.reviewRequired)
+  const answeredCount = questions.filter((q) => q.correctOptionKey && q.options.some((o) => o.key === q.correctOptionKey)).length;
+  const filteredQuestions = filter === "review"
+    ? questions.filter((q) => (reviewSnapshot ? reviewSnapshot.has(q.sourceQuestionNumber) : q.reviewRequired))
     : questions;
 
   return (
@@ -255,11 +298,11 @@ export default function ImportMockTestPage() {
       </div>
 
       {error && (
-        <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm flex items-start gap-3">
-          <AlertCircle className="w-5 h-5 shrink-0 mt-0.5 text-red-500" />
+        <div className="flex items-start gap-3 rounded-xl border border-danger-200 bg-danger-50 p-4 text-sm text-danger-800">
+          <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-danger-600" />
           <div>
-            <p className="font-semibold">Error</p>
-            <p className="text-xs mt-0.5">{error}</p>
+            <p className="font-semibold">Something went wrong</p>
+            <p className="mt-0.5">{error}</p>
           </div>
         </div>
       )}
@@ -272,7 +315,7 @@ export default function ImportMockTestPage() {
             <div className="md:col-span-2 space-y-4">
               <div
                 onClick={() => fileInputRef.current?.click()}
-                className="border-2 border-dashed border-border hover:border-brand-600 rounded-2xl p-10 text-center cursor-pointer bg-white transition hover:bg-slate-50 flex flex-col items-center justify-center min-h-[260px]"
+                className="flex min-h-[260px] cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-border-strong bg-white p-10 text-center transition hover:border-accent-500 hover:bg-accent-50/40"
               >
                 <input
                   ref={fileInputRef}
@@ -291,7 +334,7 @@ export default function ImportMockTestPage() {
                   Supports .docx (Word) and .pdf. Automatically extracts full questions, answer options, and matches final answer keys.
                 </p>
                 {selectedFile && (
-                  <span className="mt-3 text-xs bg-emerald-50 text-emerald-700 font-semibold px-3 py-1 rounded-full border border-emerald-200 flex items-center gap-1">
+                  <span className="mt-3 flex items-center gap-1 rounded-full bg-success-50 px-3 py-1 text-xs font-semibold text-success-700 ring-1 ring-inset ring-success-200">
                     <Check className="w-3.5 h-3.5" /> {(selectedFile.size / 1024).toFixed(1)} KB Ready to Process
                   </span>
                 )}
@@ -299,11 +342,11 @@ export default function ImportMockTestPage() {
             </div>
 
             {/* Right 1 Col: Test Metadata Configuration */}
-            <div className="bg-white p-6 rounded-2xl border border-border shadow-2xs space-y-4">
+            <div className="space-y-4 rounded-xl border border-border bg-white p-6 shadow-card">
               <h3 className="text-sm font-bold text-foreground">Exam Metadata</h3>
 
               <div>
-                <label className="text-xs font-semibold text-slate-700">Test Title</label>
+                <label className="text-xs font-semibold text-brand-950">Test Title</label>
                 <input
                   type="text"
                   value={metadata.title}
@@ -314,7 +357,7 @@ export default function ImportMockTestPage() {
               </div>
 
               <div>
-                <label className="text-xs font-semibold text-slate-700">Exam Category</label>
+                <label className="text-xs font-semibold text-brand-950">Exam Category</label>
                 <select
                   value={metadata.examType}
                   onChange={(e) => setMetadata({ ...metadata, examType: e.target.value })}
@@ -329,7 +372,7 @@ export default function ImportMockTestPage() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-semibold text-slate-700">Duration (Min)</label>
+                  <label className="text-xs font-semibold text-brand-950">Duration (Min)</label>
                   <input
                     type="number"
                     value={metadata.durationMinutes}
@@ -338,7 +381,7 @@ export default function ImportMockTestPage() {
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-slate-700">Negative Marks</label>
+                  <label className="text-xs font-semibold text-brand-950">Negative Marks</label>
                   <input
                     type="number"
                     step="0.25"
@@ -373,187 +416,218 @@ export default function ImportMockTestPage() {
       {/* STAGE 2: REVIEW & VALIDATION */}
       {stage === "review" && (
         <div className="space-y-6">
-          {/* Summary Banner */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div className="bg-white p-4 rounded-xl border border-border shadow-2xs">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Total Questions</span>
+          {/* Summary */}
+          <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-border bg-border sm:grid-cols-4">
+            <div className="bg-white px-5 py-5">
+              <span className="block text-[13px] text-muted-foreground">Total questions</span>
               <p className="mt-2 font-display text-[1.9rem] font-semibold leading-none text-brand-950 tabular-nums">{questions.length}</p>
             </div>
-            <div className="bg-white p-4 rounded-xl border border-border shadow-2xs">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Answer Key Matched</span>
-              <p className="mt-2 font-display text-[1.9rem] font-semibold leading-none text-success-700 tabular-nums">
-                {questions.filter((q) => q.correctOptionKey !== null).length}
-              </p>
+            <div className="bg-white px-5 py-5">
+              <span className="block text-[13px] text-muted-foreground">Answer key matched</span>
+              <p className="mt-2 font-display text-[1.9rem] font-semibold leading-none text-brand-950 tabular-nums">{answeredCount}</p>
             </div>
-            <div className="bg-white p-4 rounded-xl border border-border shadow-2xs">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Explanations Found</span>
+            <div className="bg-white px-5 py-5">
+              <span className="block text-[13px] text-muted-foreground">Explanations found</span>
               <p className="mt-2 font-display text-[1.9rem] font-semibold leading-none text-brand-950 tabular-nums">
-                {questions.filter((q) => q.explanation.length > 0).length}
+                {questions.filter((q) => q.explanation.trim().length > 0).length}
               </p>
             </div>
-            <div className="bg-white p-4 rounded-xl border border-border shadow-2xs">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Review Flagged</span>
-              <p className={`text-2xl font-bold mt-1 ${reviewCount > 0 ? "text-amber-600" : "text-emerald-600"}`}>
+            <div className="bg-white px-5 py-5">
+              <span className="block text-[13px] text-muted-foreground">Needs review</span>
+              <p className={`mt-2 font-display text-[1.9rem] font-semibold leading-none tabular-nums ${reviewCount > 0 ? "text-warning-700" : "text-success-700"}`}>
                 {reviewCount}
               </p>
             </div>
           </div>
 
-          {/* Action Toolbar */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-xl border border-border">
-            <div className="flex items-center gap-2">
-              <button
-                onClick={() => setFilter("all")}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
-                  filter === "all" ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-                }`}
-              >
-                All Questions ({questions.length})
-              </button>
-              <button
-                onClick={() => setFilter("review")}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
-                  filter === "review" ? "bg-amber-600 text-white" : "bg-amber-50 text-amber-700 hover:bg-amber-100"
-                }`}
-              >
-                Needs Review ({reviewCount})
-              </button>
+          {/* Toolbar */}
+          <div className="sticky top-14 z-20 flex flex-col gap-3 rounded-xl border border-border bg-white p-3 shadow-card sm:flex-row sm:items-center sm:justify-between lg:top-0">
+            <div className="flex items-center gap-1 rounded-lg bg-muted p-1">
+              {([
+                ["all", `All questions (${questions.length})`],
+                ["review", `Needs review (${reviewCount})`],
+              ] as const).map(([key, label]) => (
+                <button
+                  key={key}
+                  onClick={() => showFilter(key)}
+                  className={`rounded-md px-3 py-1.5 text-xs font-semibold transition ${
+                    filter === key ? "bg-white text-brand-950 shadow-card" : "text-muted-foreground hover:text-brand-950"
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
             </div>
 
-            <div className="flex items-center gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setStage("upload")}
-              >
-                Re-upload Document
+            <div className="flex flex-wrap items-center gap-2">
+              <Button variant="outline" size="sm" onClick={() => setStage("upload")}>
+                Re-upload document
               </Button>
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => handleSaveToDatabase(false)}
-                disabled={isSaving}
-              >
-                Save as Draft
+              <Button variant="outline" size="sm" onClick={() => handleSaveToDatabase(false)} disabled={isSaving || questions.length === 0}>
+                Save as draft
               </Button>
               <Button
                 size="sm"
                 onClick={() => handleSaveToDatabase(true)}
-                disabled={isSaving || reviewCount > 0}
-                className="bg-emerald-600 hover:bg-emerald-700"
+                disabled={isSaving || reviewCount > 0 || questions.length === 0}
+                title={reviewCount > 0 ? "Fix the questions marked for review first" : undefined}
               >
-                {isSaving ? <Loader2 className="w-4 h-4 animate-spin mr-1" /> : <Check className="w-4 h-4 mr-1" />}
-                Validate & Publish Test
+                {isSaving ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <Check className="mr-1 h-4 w-4" />}
+                Validate & publish test
               </Button>
             </div>
           </div>
 
           {reviewCount > 0 && (
-            <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-800 flex items-center gap-2">
-              <AlertTriangle className="w-4 h-4 shrink-0 text-amber-600" />
-              <span>
-                {reviewCount} question(s) require manual review before this test can be published (missing answers or incomplete options). You can still save it as a Draft.
+            <div className="flex flex-col gap-2 rounded-xl border border-warning-200 bg-warning-50 px-4 py-3 text-sm text-warning-800 sm:flex-row sm:items-center sm:justify-between">
+              <span className="flex items-start gap-2">
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning-600" />
+                {reviewCount === 1 ? "1 question needs" : `${reviewCount} questions need`} fixing before this test can be published. Edit the
+                question below, or save it as a draft and finish later.
               </span>
+              {filter === "all" && (
+                <button onClick={() => showFilter("review")} className="shrink-0 text-xs font-semibold underline underline-offset-2">
+                  Show only these
+                </button>
+              )}
             </div>
           )}
 
-          {/* Question List */}
+          {/* Question list */}
           <div className="space-y-4">
-            {filteredQuestions.map((q, idx) => {
+            {filteredQuestions.length === 0 && (
+              <div className="rounded-xl border border-border bg-white px-6 py-12 text-center text-sm text-muted-foreground">
+                {filter === "review" ? "Nothing left to review. Every question is ready." : "No questions."}
+              </div>
+            )}
+            {filteredQuestions.map((q) => {
               const originalIndex = questions.findIndex((orig) => orig.sourceQuestionNumber === q.sourceQuestionNumber);
+              const fixed = filter === "review" && !q.reviewRequired;
 
               return (
-                <div 
+                <div
                   key={q.sourceQuestionNumber}
-                  className={`bg-white rounded-2xl border p-6 space-y-4 shadow-2xs transition ${
-                    q.reviewRequired ? "border-amber-300 bg-amber-50/20" : "border-border"
+                  className={`space-y-4 rounded-xl border bg-white p-5 transition sm:p-6 ${
+                    q.reviewRequired ? "border-warning-300 ring-1 ring-warning-200" : "border-border"
                   }`}
                 >
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <span className="font-bold text-sm bg-slate-100 px-3 py-1 rounded-lg text-slate-800">
-                        Q{q.sourceQuestionNumber}
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="rounded-md bg-muted px-2.5 py-1 text-sm font-semibold text-brand-950">
+                        Q{originalIndex + 1}
                       </span>
-                      {q.reviewRequired && (
-                        <span className="text-[11px] font-semibold bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full flex items-center gap-1">
-                          <AlertTriangle className="w-3 h-3" /> Review Required: {q.warnings.join(", ")}
+                      <input
+                        value={q.subject === "General" ? "" : q.subject}
+                        onChange={(e) => handleUpdateSubject(originalIndex, e.target.value)}
+                        placeholder="Subject"
+                        aria-label={`Subject for question ${originalIndex + 1}`}
+                        className="h-7 w-44 rounded-md border border-border bg-white px-2 text-xs text-brand-950 focus:border-brand-400 focus:outline-none focus:ring-3 focus:ring-brand-500/15"
+                      />
+                      {q.warnings.map((w) => (
+                        <span key={w} className="inline-flex items-center gap-1 rounded-full bg-warning-100 px-2.5 py-0.5 text-[11px] font-semibold text-warning-800">
+                          <AlertTriangle className="h-3 w-3" /> {w}
+                        </span>
+                      ))}
+                      {fixed && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-success-100 px-2.5 py-0.5 text-[11px] font-semibold text-success-700">
+                          <Check className="h-3 w-3" /> Ready
                         </span>
                       )}
                     </div>
-
-                    <div className="flex items-center gap-2 text-xs">
-                      <span className="text-muted-foreground font-medium">Correct Key:</span>
-                      <div className="flex gap-1">
-                        {["A", "B", "C", "D"].map((key) => (
-                          <button
-                            key={key}
-                            onClick={() => handleSetCorrectOption(originalIndex, key)}
-                            className={`w-7 h-7 rounded-lg font-bold text-xs transition ${
-                              q.correctOptionKey === key
-                                ? "bg-emerald-600 text-white shadow-xs"
-                                : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-                            }`}
-                          >
-                            {key}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteQuestion(originalIndex)}
+                      className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-muted-foreground transition hover:bg-danger-50 hover:text-danger-700"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" /> Remove question
+                    </button>
                   </div>
 
-                  {/* Question Textarea */}
+                  {/* Question text */}
                   <div>
-                    <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Question Text</label>
+                    <label htmlFor={`q-${q.sourceQuestionNumber}`} className="text-xs font-semibold text-brand-950">Question</label>
                     <textarea
+                      id={`q-${q.sourceQuestionNumber}`}
                       value={q.questionText}
                       onChange={(e) => handleUpdateQuestionText(originalIndex, e.target.value)}
-                      rows={2}
-                      className="w-full mt-1 p-3 border border-border rounded-xl text-sm font-medium text-slate-900 focus:ring-2 focus:ring-brand-500"
+                      rows={Math.min(8, Math.max(2, Math.ceil(q.questionText.length / 110)))}
+                      className="mt-1.5 w-full resize-y rounded-lg border border-border px-3 py-2.5 text-sm text-brand-950 focus:border-brand-400 focus:outline-none focus:ring-3 focus:ring-brand-500/15"
                     />
                   </div>
 
-                  {/* Options List */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    {q.options.map((opt, optIdx) => (
-                      <div 
-                        key={opt.key}
-                        className={`p-3 rounded-xl border flex items-center gap-2.5 transition ${
-                          q.correctOptionKey === opt.key
-                            ? "bg-emerald-50/60 border-emerald-300"
-                            : "bg-slate-50 border-slate-200"
-                        }`}
+                  {/* Options */}
+                  <div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-semibold text-brand-950">Options</span>
+                      <span className="text-xs text-muted-foreground">Click a letter to mark the correct answer</span>
+                    </div>
+                    <div className="mt-1.5 space-y-2">
+                      {q.options.map((opt, optIdx) => {
+                        const correct = q.correctOptionKey === opt.key;
+                        return (
+                          <div
+                            key={optIdx}
+                            className={`flex items-start gap-2.5 rounded-lg border p-2 transition ${
+                              correct ? "border-success-300 bg-success-50/60" : "border-border bg-white"
+                            }`}
+                          >
+                            <button
+                              type="button"
+                              onClick={() => handleSetCorrectOption(originalIndex, opt.key)}
+                              aria-label={`Mark option ${opt.key} as the correct answer`}
+                              aria-pressed={correct}
+                              className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold transition ${
+                                correct
+                                  ? "bg-success-600 text-white"
+                                  : "border border-border-strong bg-white text-muted-foreground hover:border-success-500 hover:text-success-700"
+                              }`}
+                            >
+                              {correct ? <Check className="h-3.5 w-3.5" /> : opt.key}
+                            </button>
+                            <textarea
+                              value={opt.text}
+                              onChange={(e) => handleUpdateOptionText(originalIndex, optIdx, e.target.value)}
+                              rows={Math.min(5, Math.max(1, Math.ceil(opt.text.length / 90)))}
+                              placeholder={`Option ${opt.key}`}
+                              aria-label={`Option ${opt.key}`}
+                              className="min-h-8 flex-1 resize-y rounded-md border border-transparent bg-transparent px-2 py-1 text-sm text-brand-950 hover:border-border focus:border-brand-400 focus:bg-white focus:outline-none focus:ring-3 focus:ring-brand-500/15"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => handleRemoveOption(originalIndex, optIdx)}
+                              aria-label={`Remove option ${opt.key}`}
+                              title="Remove option"
+                              className="mt-0.5 rounded-md p-1.5 text-muted-foreground transition hover:bg-danger-50 hover:text-danger-700"
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                    {q.options.length < OPTION_KEYS.length && (
+                      <button
+                        type="button"
+                        onClick={() => handleAddOption(originalIndex)}
+                        className="mt-2 inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-semibold text-brand-800 transition hover:bg-muted"
                       >
-                        <button
-                          type="button"
-                          onClick={() => handleSetCorrectOption(originalIndex, opt.key)}
-                          className={`w-6 h-6 rounded-full font-bold text-xs flex items-center justify-center shrink-0 ${
-                            q.correctOptionKey === opt.key
-                              ? "bg-emerald-600 text-white"
-                              : "bg-white border border-slate-300 text-slate-600"
-                          }`}
-                        >
-                          {opt.key}
-                        </button>
-                        <input
-                          type="text"
-                          value={opt.text}
-                          onChange={(e) => handleUpdateOptionText(originalIndex, optIdx, e.target.value)}
-                          className="flex-1 bg-transparent text-xs font-medium text-slate-800 focus:outline-hidden"
-                          placeholder={`Option ${opt.key}`}
-                        />
-                      </div>
-                    ))}
+                        <Plus className="h-3.5 w-3.5" /> Add option {OPTION_KEYS[q.options.length]}
+                      </button>
+                    )}
                   </div>
 
-                  {/* Explanation Field */}
+                  {/* Explanation */}
                   <div>
-                    <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Explanation / Solution</label>
-                    <input
-                      type="text"
+                    <label htmlFor={`e-${q.sourceQuestionNumber}`} className="text-xs font-semibold text-brand-950">
+                      Explanation <span className="font-normal text-muted-foreground">(shown after the test)</span>
+                    </label>
+                    <textarea
+                      id={`e-${q.sourceQuestionNumber}`}
                       value={q.explanation}
                       onChange={(e) => handleUpdateExplanation(originalIndex, e.target.value)}
-                      placeholder="Enter explanation for post-submission review..."
-                      className="w-full mt-1 px-3 py-2 border border-border rounded-lg text-xs text-slate-700 bg-slate-50"
+                      rows={Math.min(6, Math.max(2, Math.ceil(q.explanation.length / 110)))}
+                      placeholder="Explain why the correct answer is right"
+                      className="mt-1.5 w-full resize-y rounded-lg border border-border bg-white px-3 py-2.5 text-sm text-brand-950 focus:border-brand-400 focus:outline-none focus:ring-3 focus:ring-brand-500/15"
                     />
                   </div>
                 </div>
@@ -565,8 +639,8 @@ export default function ImportMockTestPage() {
 
       {/* STAGE 3: COMPLETED */}
       {stage === "completed" && createdTest && (
-        <div className="bg-white rounded-2xl border border-border p-12 text-center max-w-lg mx-auto shadow-sm space-y-4">
-          <div className="w-16 h-16 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto mb-2 border-2 border-emerald-200">
+        <div className="mx-auto max-w-lg space-y-4 rounded-xl border border-border bg-white p-10 text-center shadow-card">
+          <div className="mx-auto mb-2 flex h-14 w-14 items-center justify-center rounded-full bg-success-50 text-success-600">
             <CheckCircle2 className="w-8 h-8" />
           </div>
           <h2 className="text-2xl font-semibold text-brand-950">Mock Test Successfully Imported!</h2>
@@ -577,13 +651,13 @@ export default function ImportMockTestPage() {
           <div className="pt-4 flex flex-col sm:flex-row gap-3 justify-center">
             <Link
               href={`/test/${createdTest.id}`}
-              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs transition"
+              className="inline-flex items-center justify-center gap-2 rounded-lg bg-accent-400 px-5 py-2.5 text-sm font-semibold text-brand-950 transition hover:bg-accent-300"
             >
               <PlayCircle className="w-4 h-4" /> Launch CBT Test Engine
             </Link>
             <Link
               href="/admin/tests"
-              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-xs transition"
+              className="inline-flex items-center justify-center gap-2 rounded-lg border border-border bg-white px-5 py-2.5 text-sm font-semibold text-brand-950 transition hover:bg-muted"
             >
               Manage in Admin Portal
             </Link>

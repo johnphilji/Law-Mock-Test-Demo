@@ -233,19 +233,19 @@ export function QuestionEditor({ initialData }: QuestionEditorProps) {
       </div>
 
       {error && (
-        <div className="p-3.5 bg-red-50 border border-red-200 text-red-700 text-xs rounded-xl flex items-center gap-2">
-          <AlertCircle className="w-4 h-4 shrink-0 text-red-500" />
+        <div className="p-3.5 bg-danger-50 border border-danger-200 text-danger-700 text-xs rounded-xl flex items-center gap-2">
+          <AlertCircle className="w-4 h-4 shrink-0 text-danger-500" />
           <span>{error}</span>
         </div>
       )}
 
       {isEditing && hasAttempts && (
-        <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-xs text-amber-900 space-y-1">
+        <div className="bg-warning-50 border border-warning-200 rounded-xl p-4 text-xs text-warning-900 space-y-1">
           <p className="font-bold flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-amber-500"></span>
+            <span className="w-2 h-2 rounded-full bg-warning-500"></span>
             Question Version Lock Active
           </p>
-          <p className="text-amber-800 leading-relaxed">
+          <p className="text-warning-800 leading-relaxed">
             This question has been attempted in previous student examination sessions. Saving changes will automatically generate a new version in PostgreSQL to preserve historical audit snapshots.
           </p>
         </div>
@@ -268,7 +268,7 @@ export function QuestionEditor({ initialData }: QuestionEditorProps) {
               
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
+                  <label className="block text-xs font-semibold text-stone-700">
                     Answer Options <span className="text-danger-500">*</span>
                   </label>
                   <Button variant="ghost" size="sm" onClick={handleAddOption} disabled={options.length >= 6}>
@@ -281,15 +281,15 @@ export function QuestionEditor({ initialData }: QuestionEditorProps) {
                     <div
                       key={index}
                       className={`flex items-start gap-2.5 p-3 rounded-xl border transition ${
-                        opt.isCorrect ? "border-emerald-400 bg-emerald-50/40" : "border-border bg-slate-50/50"
+                        opt.isCorrect ? "border-success-400 bg-success-50/40" : "border-border bg-stone-50/50"
                       }`}
                     >
                       <div className="flex flex-col items-center gap-1.5 mt-1">
-                        <span className="text-xs font-bold text-slate-600 w-6 text-center">{opt.optionKey}.</span>
+                        <span className="text-xs font-bold text-stone-600 w-6 text-center">{opt.optionKey}.</span>
                         <input
                           type="radio"
                           name="correct-option"
-                          className="w-4 h-4 text-emerald-600 focus:ring-emerald-500 cursor-pointer"
+                          className="w-4 h-4 text-success-600 focus:ring-success-500 cursor-pointer"
                           checked={opt.isCorrect}
                           onChange={() => handleSetCorrect(index)}
                           title="Mark as correct answer"
@@ -306,7 +306,7 @@ export function QuestionEditor({ initialData }: QuestionEditorProps) {
                       {options.length > 2 && (
                         <button
                           type="button"
-                          className="p-1 text-slate-400 hover:text-red-600 transition"
+                          className="p-1 text-stone-400 hover:text-danger-600 transition"
                           onClick={() => handleRemoveOption(index)}
                           title="Remove option"
                         >

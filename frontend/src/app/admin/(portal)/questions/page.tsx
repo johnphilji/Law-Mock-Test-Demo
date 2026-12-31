@@ -138,13 +138,13 @@ export default function QuestionsPage() {
       return <Badge variant={diffMap[diff] ?? "default"}>{diff}</Badge>;
     }, className: "w-24" },
     { key: "version", header: "Version", render: (r) => (
-      <span className="tabular-nums text-xs font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-700">
+      <span className="tabular-nums text-xs font-semibold px-2 py-0.5 rounded bg-stone-100 text-stone-700">
         v{r.currentVersion}
       </span>
     ), className: "w-20" },
     { key: "used", header: "Tests / Attempts", render: (r) => (
       <div className="text-xs space-y-0.5">
-        <span className="font-semibold text-slate-800">{r.usedInTests} test{r.usedInTests !== 1 ? "s" : ""}</span>
+        <span className="font-semibold text-stone-800">{r.usedInTests} test{r.usedInTests !== 1 ? "s" : ""}</span>
         <span className="text-muted-foreground block text-[11px]">{r.usedInAttempts} attempt{r.usedInAttempts !== 1 ? "s" : ""}</span>
       </div>
     ), className: "w-28" },
@@ -200,8 +200,8 @@ export default function QuestionsPage() {
       </div>
 
       {error && (
-        <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm flex items-start gap-3">
-          <AlertCircle className="w-5 h-5 shrink-0 mt-0.5 text-red-500" />
+        <div className="p-4 rounded-xl bg-danger-50 border border-danger-200 text-danger-700 text-sm flex items-start gap-3">
+          <AlertCircle className="w-5 h-5 shrink-0 mt-0.5 text-danger-500" />
           <div className="flex-1">
             <p className="font-semibold">Failed to fetch questions from database</p>
             <p className="text-xs mt-0.5">{error}</p>
@@ -254,10 +254,10 @@ export default function QuestionsPage() {
             />
           ) : (
             <div className="p-16 text-center">
-              <div className="w-12 h-12 rounded-xl bg-slate-100 flex items-center justify-center mx-auto mb-3 text-slate-500">
+              <div className="w-12 h-12 rounded-xl bg-stone-100 flex items-center justify-center mx-auto mb-3 text-stone-500">
                 <BookOpen className="w-6 h-6" />
               </div>
-              <p className="text-sm font-semibold text-slate-800">No questions found</p>
+              <p className="text-sm font-semibold text-stone-800">No questions found</p>
               <p className="text-xs text-muted-foreground mt-1 max-w-sm mx-auto">
                 {search || subjectFilter || difficultyFilter
                   ? "No questions match your filter criteria."

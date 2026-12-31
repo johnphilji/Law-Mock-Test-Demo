@@ -112,7 +112,7 @@ export default function AdminDashboardPage() {
         <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-5">
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-[12px] font-semibold uppercase tracking-[0.14em] text-accent-300">Admin</span>
+              <span className="text-[12px] font-semibold tracking-[0.14em] text-accent-300">Admin</span>
               <span className="inline-flex items-center gap-1.5 text-xs text-brand-200">
                 <span className="relative flex h-2 w-2">
                                     <span className="relative inline-flex h-2 w-2 rounded-full bg-success-400" />
@@ -147,15 +147,15 @@ export default function AdminDashboardPage() {
       </div>
 
       {error && (
-        <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm flex items-start gap-3">
-          <AlertCircle className="w-5 h-5 shrink-0 mt-0.5 text-red-500" />
+        <div className="p-4 rounded-xl bg-danger-50 border border-danger-200 text-danger-700 text-sm flex items-start gap-3">
+          <AlertCircle className="w-5 h-5 shrink-0 mt-0.5 text-danger-500" />
           <div className="flex-1">
             <p className="font-semibold">Unable to fetch database metrics</p>
             <p className="text-xs mt-0.5">{error}</p>
           </div>
           <button
             onClick={fetchDashboard}
-            className="text-xs font-semibold underline hover:no-underline text-red-800"
+            className="text-xs font-semibold underline hover:no-underline text-danger-800"
           >
             Retry
           </button>
@@ -170,7 +170,7 @@ export default function AdminDashboardPage() {
             <span className="text-[13px]">Students</span>
           </div>
           <p className="mt-2 font-display text-[1.9rem] font-semibold leading-none text-brand-950 tabular-nums">
-            {loading ? <span className="inline-block w-12 h-6 bg-slate-100 animate-pulse rounded" /> : stats?.totalStudents ?? 0}
+            {loading ? <span className="inline-block w-12 h-6 bg-stone-100 animate-pulse rounded" /> : stats?.totalStudents ?? 0}
           </p>
           <p className="mt-2 text-xs text-muted-foreground">
             {stats ? `${stats.activeStudents} active accounts` : "—"}
@@ -183,7 +183,7 @@ export default function AdminDashboardPage() {
             <span className="text-[13px]">Mock Tests</span>
           </div>
           <p className="mt-2 font-display text-[1.9rem] font-semibold leading-none text-brand-950 tabular-nums">
-            {loading ? <span className="inline-block w-12 h-6 bg-slate-100 animate-pulse rounded" /> : stats?.publishedMockTests ?? 0}
+            {loading ? <span className="inline-block w-12 h-6 bg-stone-100 animate-pulse rounded" /> : stats?.publishedMockTests ?? 0}
           </p>
           <p className="mt-2 text-xs text-muted-foreground">
             {stats ? `${stats.draftMockTests} draft${stats.draftMockTests === 1 ? "" : "s"} in progress` : "—"}
@@ -196,7 +196,7 @@ export default function AdminDashboardPage() {
             <span className="text-[13px]">Total Attempts</span>
           </div>
           <p className="mt-2 font-display text-[1.9rem] font-semibold leading-none text-brand-950 tabular-nums">
-            {loading ? <span className="inline-block w-12 h-6 bg-slate-100 animate-pulse rounded" /> : stats?.totalAttempts ?? 0}
+            {loading ? <span className="inline-block w-12 h-6 bg-stone-100 animate-pulse rounded" /> : stats?.totalAttempts ?? 0}
           </p>
           <p className="mt-2 text-xs font-medium text-success-700">
             {stats ? `${stats.completedAttempts} completed (${completionRate}%)` : "—"}
@@ -209,7 +209,7 @@ export default function AdminDashboardPage() {
             <span className="text-[13px]">Active Plans</span>
           </div>
           <p className="mt-2 font-display text-[1.9rem] font-semibold leading-none text-brand-950 tabular-nums">
-            {loading ? <span className="inline-block w-12 h-6 bg-slate-100 animate-pulse rounded" /> : stats?.activeSubscriptions ?? 0}
+            {loading ? <span className="inline-block w-12 h-6 bg-stone-100 animate-pulse rounded" /> : stats?.activeSubscriptions ?? 0}
           </p>
           <p className="mt-2 text-xs text-muted-foreground">
             Verified student entitlements
@@ -222,7 +222,7 @@ export default function AdminDashboardPage() {
             <span className="text-[13px]">Captured Revenue</span>
           </div>
           <p className="mt-2 font-display text-[1.9rem] font-semibold leading-none text-brand-950 tabular-nums">
-            {loading ? <span className="inline-block w-16 h-6 bg-slate-100 animate-pulse rounded" /> : formatCurrency(netRevenuePaise)}
+            {loading ? <span className="inline-block w-16 h-6 bg-stone-100 animate-pulse rounded" /> : formatCurrency(netRevenuePaise)}
           </p>
           <p className="mt-2 text-xs text-muted-foreground">
             {stats && stats.refundedRevenuePaise > 0 
@@ -237,7 +237,7 @@ export default function AdminDashboardPage() {
             <span className="text-[13px]">Today&apos;s Revenue</span>
           </div>
           <p className="mt-2 font-display text-[1.9rem] font-semibold leading-none text-brand-950 tabular-nums">
-            {loading ? <span className="inline-block w-14 h-6 bg-slate-100 animate-pulse rounded" /> : formatCurrency(stats?.todayRevenuePaise ?? 0)}
+            {loading ? <span className="inline-block w-14 h-6 bg-stone-100 animate-pulse rounded" /> : formatCurrency(stats?.todayRevenuePaise ?? 0)}
           </p>
           <p className="mt-2 text-xs text-muted-foreground">
             Since midnight IST
@@ -287,7 +287,7 @@ export default function AdminDashboardPage() {
               </div>
             ) : data?.recentAttempts && data.recentAttempts.length > 0 ? (
               data.recentAttempts.map((attempt) => (
-                <div key={attempt.id} className="p-3.5 sm:px-5 flex items-center justify-between gap-3 hover:bg-slate-50/60 transition">
+                <div key={attempt.id} className="p-3.5 sm:px-5 flex items-center justify-between gap-3 hover:bg-stone-50/60 transition">
                   <div className="min-w-0 flex-1">
                     <p className="text-xs font-bold text-foreground truncate">{attempt.userName}</p>
                     <p className="text-[11px] text-muted-foreground truncate">{attempt.testTitle}</p>
@@ -300,7 +300,7 @@ export default function AdminDashboardPage() {
                           {attempt.score.toFixed(1)} <span className="text-[10px] text-muted-foreground font-normal">pts</span>
                         </span>
                         <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
-                          (attempt.percentage || 0) >= 40 ? "bg-emerald-50 text-emerald-700 border border-emerald-200" : "bg-red-50 text-red-700 border border-red-200"
+                          (attempt.percentage || 0) >= 40 ? "bg-success-50 text-success-700 border border-success-200" : "bg-danger-50 text-danger-700 border border-danger-200"
                         }`}>
                           {attempt.percentage ?? 0}%
                         </span>
@@ -317,7 +317,7 @@ export default function AdminDashboardPage() {
             ) : (
               <div className="p-8 text-center">
                 <p className="text-xs text-muted-foreground">No candidate examination attempts recorded yet.</p>
-                <p className="text-[11px] text-slate-400 mt-1">When students launch CBT tests, live attempt records appear here.</p>
+                <p className="text-[11px] text-stone-400 mt-1">When students launch CBT tests, live attempt records appear here.</p>
               </div>
             )}
           </div>
@@ -340,12 +340,12 @@ export default function AdminDashboardPage() {
           <div className="flex-1 divide-y divide-border/60">
             {loading ? (
               <div className="p-8 text-center text-xs text-muted-foreground space-y-2">
-                <div className="w-6 h-6 border-2 border-emerald-600 border-t-transparent rounded-full animate-spin mx-auto" />
+                <div className="w-6 h-6 border-2 border-success-600 border-t-transparent rounded-full animate-spin mx-auto" />
                 <p>Loading payments from PostgreSQL...</p>
               </div>
             ) : data?.recentPayments && data.recentPayments.length > 0 ? (
               data.recentPayments.map((p) => (
-                <div key={p.id} className="p-3.5 sm:px-5 flex items-center justify-between gap-3 hover:bg-slate-50/60 transition">
+                <div key={p.id} className="p-3.5 sm:px-5 flex items-center justify-between gap-3 hover:bg-stone-50/60 transition">
                   <div className="min-w-0 flex-1">
                     <p className="text-xs font-bold text-foreground truncate">{p.userName}</p>
                     <p className="text-[11px] text-muted-foreground font-mono truncate">{p.orderId}</p>
@@ -367,7 +367,7 @@ export default function AdminDashboardPage() {
             ) : (
               <div className="p-8 text-center">
                 <p className="text-xs text-muted-foreground">No payments recorded in database yet.</p>
-                <p className="text-[11px] text-slate-400 mt-1">Verified enrollments and gateway receipts will appear here.</p>
+                <p className="text-[11px] text-stone-400 mt-1">Verified enrollments and gateway receipts will appear here.</p>
               </div>
             )}
           </div>
@@ -393,12 +393,12 @@ export default function AdminDashboardPage() {
           <div className="flex-1 divide-y divide-border/60">
             {loading ? (
               <div className="p-8 text-center text-xs text-muted-foreground">
-                <div className="w-6 h-6 border-2 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-2" />
+                <div className="w-6 h-6 border-2 border-brand-600 border-t-transparent rounded-full animate-spin mx-auto mb-2" />
                 Loading registered students...
               </div>
             ) : data?.recentStudents && data.recentStudents.length > 0 ? (
               data.recentStudents.map((s) => (
-                <div key={s.id} className="p-3.5 sm:px-5 flex items-center justify-between gap-3 hover:bg-slate-50/60 transition">
+                <div key={s.id} className="p-3.5 sm:px-5 flex items-center justify-between gap-3 hover:bg-stone-50/60 transition">
                   <div className="min-w-0 flex-1">
                     <Link href={`/admin/users/${s.id}`} className="text-xs font-bold text-foreground hover:text-brand-700 hover:underline truncate block">{s.name}</Link>
                     <p className="text-[11px] text-muted-foreground truncate">{s.email}</p>
@@ -438,12 +438,12 @@ export default function AdminDashboardPage() {
           <div className="flex-1 divide-y divide-border/60">
             {loading ? (
               <div className="p-8 text-center text-xs text-muted-foreground">
-                <div className="w-6 h-6 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin mx-auto mb-2" />
+                <div className="w-6 h-6 border-2 border-brand-600 border-t-transparent rounded-full animate-spin mx-auto mb-2" />
                 Loading tests from database...
               </div>
             ) : data?.recentTests && data.recentTests.length > 0 ? (
               data.recentTests.map((t) => (
-                <div key={t.id} className="p-3.5 sm:px-5 flex items-center justify-between gap-3 hover:bg-slate-50/60 transition">
+                <div key={t.id} className="p-3.5 sm:px-5 flex items-center justify-between gap-3 hover:bg-stone-50/60 transition">
                   <div className="min-w-0 flex-1">
                     <Link href={`/admin/tests/${t.id}`} className="text-xs font-bold text-foreground hover:text-brand-700 hover:underline transition truncate block">
                       {t.title}
@@ -454,7 +454,7 @@ export default function AdminDashboardPage() {
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
                     <Badge variant={t.status.toLowerCase()}>{t.status}</Badge>
-                    <span className="text-[11px] text-slate-500 font-semibold tabular-nums">
+                    <span className="text-[11px] text-stone-500 font-semibold tabular-nums">
                       {t.attemptCount} attempt{t.attemptCount !== 1 ? "s" : ""}
                     </span>
                   </div>
@@ -466,7 +466,7 @@ export default function AdminDashboardPage() {
                 <div className="mt-3 flex justify-center gap-2">
                   <Link
                     href="/admin/tests/import"
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-border text-xs font-semibold hover:bg-slate-50 transition"
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-border text-xs font-semibold hover:bg-stone-50 transition"
                   >
                     Import PDF/DOCX
                   </Link>

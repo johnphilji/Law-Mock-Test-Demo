@@ -76,7 +76,7 @@ export default function SettingsPage() {
         <>
           <div className="grid gap-4 sm:grid-cols-3">
             <Card>
-              <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Readiness</p>
+              <p className="text-xs font-medium text-muted-foreground">Readiness</p>
               <p className="mt-1.5 text-2xl font-semibold tabular-nums text-foreground">
                 {ready} / {required.length}
               </p>
@@ -86,12 +86,12 @@ export default function SettingsPage() {
               <p className="mt-1.5 text-xs text-muted-foreground">Required integrations configured</p>
             </Card>
             <Card>
-              <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Environment</p>
+              <p className="text-xs font-medium text-muted-foreground">Environment</p>
               <p className="mt-1.5 text-2xl font-semibold capitalize text-foreground">{data.environment}</p>
               <p className="mt-1 truncate text-xs text-muted-foreground">{data.appUrl ?? "Public URL not set"}</p>
             </Card>
             <Card>
-              <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Student plan</p>
+              <p className="text-xs font-medium text-muted-foreground">Student plan</p>
               <p className="mt-1.5 text-2xl font-semibold tabular-nums text-foreground">₹{data.plan.pricePaise / 100}</p>
               <p className="mt-1 text-xs text-muted-foreground">{data.plan.durationDays} days of access to every published test</p>
             </Card>
