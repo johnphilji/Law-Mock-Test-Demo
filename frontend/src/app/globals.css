@@ -341,6 +341,73 @@
     mask-image: radial-gradient(circle at center, #000 0%, #000 40%, transparent 70%);
   }
 
+  /* ---- Hero textures (after the ai4life look, in a light key) ---------- */
+
+  /* Soft vertical light bands, fading out towards the edges and bottom. */
+  .texture-beams {
+    pointer-events: none;
+    background:
+      repeating-linear-gradient(90deg, transparent 0 46px, rgb(6 127 85 / 0.045) 46px 47px, transparent 47px 92px),
+      repeating-linear-gradient(90deg, rgb(9 198 130 / 0.035) 0 120px, transparent 120px 240px);
+    -webkit-mask-image: radial-gradient(ellipse 75% 70% at 50% 30%, #000 20%, transparent 75%);
+    mask-image: radial-gradient(ellipse 75% 70% at 50% 30%, #000 20%, transparent 75%);
+  }
+
+  /* Fine dot grid. */
+  .texture-dots {
+    pointer-events: none;
+    background-image: radial-gradient(rgb(6 127 85 / 0.22) 1px, transparent 1.2px);
+    background-size: 22px 22px;
+    -webkit-mask-image: radial-gradient(ellipse 60% 60% at 75% 45%, #000 10%, transparent 70%);
+    mask-image: radial-gradient(ellipse 60% 60% at 75% 45%, #000 10%, transparent 70%);
+  }
+
+  /* Film grain, kept very faint. */
+  .texture-grain {
+    pointer-events: none;
+    opacity: 0.35;
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.03 0 0 0 0 0.2 0 0 0 0 0.13 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* A bright emerald arc that sweeps around the radar rings. */
+  .radar-sweep {
+    pointer-events: none;
+    border-radius: 9999px;
+    background: conic-gradient(from 0deg, transparent 0deg, rgb(9 198 130 / 0.55) 40deg, transparent 80deg);
+    -webkit-mask: radial-gradient(circle, transparent calc(50% - 1.5px), #000 calc(50% - 1px), #000 50%, transparent calc(50% + 0.5px));
+    mask: radial-gradient(circle, transparent calc(50% - 1.5px), #000 calc(50% - 1px), #000 50%, transparent calc(50% + 0.5px));
+    animation: radar-spin 14s linear infinite;
+  }
+  .radar-orbit {
+    pointer-events: none;
+    animation: radar-spin 22s linear infinite;
+  }
+  .float-slow {
+    animation: float-y 7s ease-in-out infinite;
+  }
+  @keyframes radar-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @keyframes float-y {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-8px);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .radar-sweep,
+    .radar-orbit,
+    .float-slow {
+      animation: none;
+    }
+  }
+
   /* Soft emerald glow for primary calls to action. */
   .glow {
     box-shadow: 0 0 24px rgb(9 198 130 / 0.35);
