@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Textures } from "@/components/ui/textures";
 import { BrandLogo } from "@/components/ui/brand";
 import { LOWEST_PLAN_PRICE_PAISE } from "@/lib/constants";
 
@@ -25,7 +26,7 @@ export function AuthShowcase({ variant }: { variant: "login" | "register" }) {
   return (
     <aside className="hidden p-3 lg:flex lg:w-[500px] xl:w-[560px]">
       <div className="hero-navy flex w-full flex-col justify-between rounded-[32px] p-12 text-white">
-      <div aria-hidden className="radar-rings absolute -left-40 top-24 -z-10 h-[620px] w-[620px]" />
+      <Textures tone="dark" rings="left" ringSize={700} className="rounded-[32px]" />
       <div>
         <BrandLogo href="/" size={34} dark />
         <h1 className="mt-20 font-display text-[2.6rem] font-bold leading-[1.05] tracking-[-0.04em]">{copy.title}</h1>

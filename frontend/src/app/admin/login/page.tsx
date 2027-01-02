@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent, Suspense } from "react";
+import { Textures } from "@/components/ui/textures";
 import { BrandMark, Wordmark } from "@/components/ui/brand";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -68,7 +69,7 @@ function AdminLoginForm() {
 
   return (
     <div className="app-shell app-canvas relative isolate min-h-screen overflow-hidden flex items-center justify-center p-6">
-      <div aria-hidden className="radar-rings-light absolute left-1/2 top-1/2 -z-10 h-[980px] w-[980px] -translate-x-1/2 -translate-y-1/2" />
+      <Textures rings="center" ringSize={980} />
       <div className="w-full max-w-[400px]">
         <div className="text-center mb-8">
           <div className="flex items-center gap-2.5 justify-center mb-3">
