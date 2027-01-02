@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowRight, BarChart3, Check, ChevronDown, Clock, Flag, LayoutGrid, Menu, Timer, X } from "lucide-react";
 import { BrandLogo, BrandMark, Wordmark } from "@/components/ui/brand";
 import { PLANS } from "@/lib/constants";
+import { AmbientGlow, Ripples } from "@/components/ui/motion";
 
 const rupees = (paise: number) => `₹${paise / 100}`;
 const [SHORT_PLAN, LONG_PLAN] = PLANS;
@@ -91,7 +92,9 @@ export default function Home() {
     n === undefined ? "\u00a0" : n === 0 ? "Coming soon" : `${n} test${n === 1 ? "" : "s"} available`;
 
   return (
-    <div className="app-shell min-h-screen overflow-x-clip bg-[#f6f8f7] text-[#0f1915] antialiased">
+    <div className="app-shell relative isolate min-h-screen overflow-x-clip bg-[#f6f8f7] text-[#0f1915] antialiased">
+      {/* Emerald glows drifting slowly behind the whole page. */}
+      <AmbientGlow />
       {/* ------------------------------------------------------------------ NAV */}
       <header className="sticky top-0 z-50 px-3 pt-3 sm:px-5">
         <div className="mx-auto max-w-6xl rounded-[28px] border border-stone-200/80 bg-white/80 shadow-[0_8px_30px_-18px_rgb(7_20_14/0.35)] backdrop-blur-xl">
@@ -154,19 +157,19 @@ export default function Home() {
       {/* ----------------------------------------------------------------- HERO */}
       <section className="relative isolate -mt-[76px] overflow-hidden pt-[76px]">
         {/* Layered textures: glow, light bands, dot grid, radar rings with a sweeping arc, grain. */}
-        <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(900px_520px_at_18%_18%,rgb(9_198_130/0.16),transparent_70%),radial-gradient(760px_460px_at_88%_62%,rgb(9_198_130/0.1),transparent_70%),linear-gradient(180deg,#eef7f2_0%,#f6f8f7_70%)]" />
+        <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(900px_520px_at_18%_18%,rgb(9_198_130/0.1),transparent_70%)]" />
+        <div aria-hidden className="texture-grain absolute inset-0 -z-10" />
         <div aria-hidden className="texture-beams absolute inset-0 -z-10" />
         <div aria-hidden className="texture-dots absolute inset-0 -z-10 hidden sm:block" />
         <div aria-hidden className="absolute -left-52 -top-36 -z-10 h-[820px] w-[820px] sm:-left-32">
-          <div className="radar-rings-light absolute inset-0" />
+          <div className="radar-rings-light absolute inset-0 opacity-50" />
+          <Ripples count={5} duration={12} className="inset-0" />
           <div className="absolute inset-[30%] rounded-full border border-accent-500/25 bg-[radial-gradient(circle,rgb(9_198_130/0.12),transparent_65%)]" />
           <div className="radar-sweep absolute inset-[30%]" />
           <div className="radar-orbit absolute inset-[18%]">
             <span className="absolute left-1/2 top-0 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent-500 shadow-[0_0_12px_#09c682]" />
           </div>
         </div>
-        <div aria-hidden className="texture-grain absolute inset-0 -z-10" />
-        <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-40 bg-gradient-to-b from-transparent to-[#f6f8f7]" />
         <div className="mx-auto grid max-w-6xl items-center gap-14 px-5 py-16 sm:px-8 lg:grid-cols-[1fr_1.05fr] lg:py-24">
           <div>
             <p className="inline-flex items-center gap-2 rounded-full border border-accent-200 bg-white/80 px-3.5 py-1.5 font-display text-[12.5px] font-medium tracking-[-0.005em] text-accent-800 shadow-[0_0_18px_rgb(9_198_130/0.15)]">
@@ -209,7 +212,7 @@ export default function Home() {
           </div>
           <div className="relative">
             <div aria-hidden className="absolute -inset-10 -z-10 rounded-[48px] bg-[radial-gradient(closest-side,rgb(9_198_130/0.22),transparent)] blur-2xl" />
-            <div aria-hidden className="radar-rings-light absolute -right-24 -top-24 -z-10 hidden h-[420px] w-[420px] lg:block" />
+            <Ripples count={3} duration={10} core={false} className="-right-24 -top-24 -z-10 hidden h-[420px] w-[420px] lg:block" />
             <div className="float-slow">
               <ExamPreview />
             </div>
@@ -293,7 +296,9 @@ export default function Home() {
       {/* ------------------------------------------------------------ EXAM SCREEN */}
       <section id="exam" className="scroll-mt-24 px-3 py-14 sm:px-5 sm:py-20">
         <div className="hero-navy mx-auto grid max-w-6xl items-center gap-14 rounded-[36px] px-6 py-14 text-white sm:px-12 sm:py-20 lg:grid-cols-2">
-          <div aria-hidden className="radar-rings absolute -left-48 -top-48 -z-10 h-[640px] w-[640px]" />
+          <div aria-hidden className="radar-rings absolute -left-48 -top-48 -z-10 h-[640px] w-[640px] opacity-60" />
+          <Ripples tone="dark" count={4} duration={12} className="-left-48 -top-48 -z-10 h-[640px] w-[640px]" />
+          <div aria-hidden className="ambient-blob is-dark drift-b absolute -bottom-40 -right-24 -z-10 h-[520px] w-[520px]" />
           <div>
             <p className="inline-flex items-center gap-2 rounded-full border border-accent-400/30 bg-accent-500/10 px-3 py-1 font-display text-[12.5px] font-medium text-accent-200">
               <span className="h-1.5 w-1.5 rounded-full bg-accent-400 shadow-[0_0_8px_#09c682]" />
@@ -449,7 +454,8 @@ export default function Home() {
 
       {/* ---------------------------------------------------------------- FOOTER */}
       <footer className="relative isolate overflow-hidden text-stone-600">
-        <div aria-hidden className="radar-rings-light absolute bottom-[-420px] left-1/2 -z-10 h-[900px] w-[900px] -translate-x-1/2" />
+        <div aria-hidden className="radar-rings-light absolute bottom-[-420px] left-1/2 -z-10 h-[900px] w-[900px] -translate-x-1/2 opacity-50" />
+        <Ripples count={5} duration={15} core={false} className="bottom-[-420px] left-1/2 -z-10 h-[900px] w-[900px] -translate-x-1/2" />
         <div className="mx-auto grid max-w-6xl gap-10 px-5 pb-14 pt-16 sm:px-8 md:grid-cols-[1.5fr_1fr_1fr_1fr]">
           <div>
             <BrandLogo href="/" size={34} />

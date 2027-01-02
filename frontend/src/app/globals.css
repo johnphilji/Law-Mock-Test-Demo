@@ -365,8 +365,7 @@
   /* Film grain, kept very faint. */
   .texture-grain {
     pointer-events: none;
-    opacity: 0.35;
-    mix-blend-mode: multiply;
+    opacity: 0.3;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.03 0 0 0 0 0.2 0 0 0 0 0.13 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
 
@@ -388,9 +387,105 @@
   }
   .texture-grain-dark {
     pointer-events: none;
-    opacity: 0.5;
-    mix-blend-mode: screen;
+    opacity: 0.4;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.6 0 0 0 0 0.95 0 0 0 0 0.8 0 0 0 0.07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* ---- Ambient motion ---------------------------------------------------
+     Soft emerald glows that drift behind the page, and rings that ripple
+     outward like water. Only transform and opacity animate (no animated
+     blur), the blobs are plain radial gradients, and everything stops under
+     prefers-reduced-motion. */
+  .ambient {
+    pointer-events: none;
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    contain: strict;
+  }
+  .ambient-blob {
+    position: absolute;
+    border-radius: 9999px;
+    will-change: transform;
+    background: radial-gradient(closest-side, rgb(9 198 130 / 0.26), rgb(9 198 130 / 0.1) 45%, transparent 100%);
+  }
+  .ambient-blob.is-mint {
+    background: radial-gradient(closest-side, rgb(95 220 168 / 0.3), rgb(95 220 168 / 0.1) 45%, transparent 100%);
+  }
+  .ambient-blob.is-deep {
+    background: radial-gradient(closest-side, rgb(6 127 85 / 0.18), rgb(6 127 85 / 0.06) 45%, transparent 100%);
+  }
+  .ambient-blob.is-dark {
+    background: radial-gradient(closest-side, rgb(9 198 130 / 0.38), rgb(9 198 130 / 0.12) 45%, transparent 100%);
+  }
+  .drift-a { animation: drift-a 26s ease-in-out infinite alternate; }
+  .drift-b { animation: drift-b 32s ease-in-out infinite alternate; }
+  .drift-c { animation: drift-c 38s ease-in-out infinite alternate; }
+  .drift-d { animation: drift-d 29s ease-in-out infinite alternate; }
+  @keyframes drift-a {
+    0% { transform: translate3d(0, 0, 0) scale(1); }
+    50% { transform: translate3d(18vw, 10vh, 0) scale(1.15); }
+    100% { transform: translate3d(6vw, 26vh, 0) scale(0.95); }
+  }
+  @keyframes drift-b {
+    0% { transform: translate3d(0, 0, 0) scale(1.05); }
+    50% { transform: translate3d(-16vw, 14vh, 0) scale(0.9); }
+    100% { transform: translate3d(-6vw, -8vh, 0) scale(1.2); }
+  }
+  @keyframes drift-c {
+    0% { transform: translate3d(0, 0, 0) scale(0.95); }
+    50% { transform: translate3d(12vw, -14vh, 0) scale(1.18); }
+    100% { transform: translate3d(-10vw, -4vh, 0) scale(1); }
+  }
+  @keyframes drift-d {
+    0% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+    100% { transform: translate3d(-14vw, 12vh, 0) rotate(40deg) scale(1.12); }
+  }
+
+  /* Ripples: rings grow from the centre and fade, one after another.
+     Negative delays spread them out from the first frame. */
+  .ripple-field {
+    pointer-events: none;
+    position: absolute;
+    border-radius: 9999px;
+  }
+  .ripple-ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 9999px;
+    border: 1px solid rgb(6 127 85 / 0.34);
+    opacity: 0;
+    will-change: transform, opacity;
+    animation: ripple-out 12s linear infinite;
+  }
+  .ripple-field.is-dark .ripple-ring {
+    border-color: rgb(95 220 168 / 0.4);
+  }
+  .ripple-field.is-paused .ripple-ring,
+  .ripple-field.is-paused .ripple-core {
+    animation-play-state: paused;
+  }
+  @keyframes ripple-out {
+    0% { transform: scale(0.06); opacity: 0; }
+    8% { opacity: 1; }
+    70% { opacity: 0.45; }
+    100% { transform: scale(1); opacity: 0; }
+  }
+  .ripple-core {
+    position: absolute;
+    inset: 44%;
+    border-radius: 9999px;
+    background: radial-gradient(circle, rgb(9 198 130 / 0.35), transparent 70%);
+    animation: core-pulse 4s ease-in-out infinite;
+  }
+  @keyframes core-pulse {
+    0%, 100% { transform: scale(0.85); opacity: 0.6; }
+    50% { transform: scale(1.25); opacity: 1; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .drift-a, .drift-b, .drift-c, .drift-d, .ripple-core { animation: none; }
+    /* Still rings at fixed sizes instead of moving ones. */
+    .ripple-ring { animation: none; opacity: 0.5; transform: scale(var(--ripple-still, 0.5)); }
   }
 
   /* A bright emerald arc that sweeps around the radar rings. */
