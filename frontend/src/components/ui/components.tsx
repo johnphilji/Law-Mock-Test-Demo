@@ -21,16 +21,16 @@ const badgeVariants: Record<string, string> = {
   info: "bg-brand-50 text-brand-600",
   outline: "bg-white text-muted-foreground ring-border!",
   // Status-specific
-  draft: "bg-[#f3f0ec] text-[#6b6255]",
+  draft: "bg-[#eff3f1] text-[#5b6863]",
   published: "bg-success-100 text-success-700",
-  archived: "bg-[#f3f0ec] text-[#8c8273]",
+  archived: "bg-[#eff3f1] text-[#7f8b86]",
   active: "bg-success-100 text-success-700",
-  inactive: "bg-[#f3f0ec] text-[#8c8273]",
+  inactive: "bg-[#eff3f1] text-[#7f8b86]",
   pending: "bg-warning-100 text-warning-700",
   expired: "bg-danger-50 text-danger-600",
   captured: "bg-success-100 text-success-700",
   failed: "bg-danger-100 text-danger-600",
-  cancelled: "bg-[#f3f0ec] text-[#8c8273]",
+  cancelled: "bg-[#eff3f1] text-[#7f8b86]",
   refunded: "bg-warning-100 text-warning-600",
   open: "bg-brand-100 text-brand-700",
   "under-review": "bg-warning-100 text-warning-700",
@@ -642,12 +642,12 @@ export function DataTable<T extends { id?: string }>({
     <div className={cn("overflow-x-auto", className)}>
       <table className="w-full text-sm">
         <thead>
-          <tr className="border-b border-border bg-[#faf8f5]">
+          <tr className="border-b border-border bg-[#f7f9f8]">
             {columns.map((col) => (
               <th
                 key={col.key}
                 className={cn(
-                  "px-3 py-2.5 text-left text-[11px] font-semibold text-[#7d7363] uppercase tracking-[0.08em] first:pl-5 last:pr-5",
+                  "px-3 py-2.5 text-left text-[11px] font-semibold text-[#6f7c76] uppercase tracking-[0.08em] first:pl-5 last:pr-5",
                   col.className,
                 )}
               >
@@ -660,7 +660,7 @@ export function DataTable<T extends { id?: string }>({
           {data.map((row, i) => (
             <tr
               key={keyExtractor ? keyExtractor(row, i) : row.id ?? String(i)}
-              className="transition-colors hover:bg-[#faf8f5]"
+              className="transition-colors hover:bg-[#f7f9f8]"
             >
               {columns.map((col) => (
                 <td key={col.key} className={cn("px-3 py-3.5 first:pl-5 last:pr-5", col.className)}>

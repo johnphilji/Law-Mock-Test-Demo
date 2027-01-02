@@ -112,7 +112,7 @@ export default function PlanAndBillingPage() {
         description: `Mock test access — ${selected?.durationDays ?? 30} days`,
         order_id: data.orderId,
         prefill: { name: data.student?.name || "", email: data.student?.email || "" },
-        theme: { color: "#211b12" },
+        theme: { color: "#067f55" },
         modal: { ondismiss: () => setStage("idle") },
         handler: async (r: RazorpayResponse) => {
           setStage("verifying");

@@ -14,30 +14,31 @@ const buttonVariants = cva(
   // Base styles
   [
     "inline-flex items-center justify-center gap-2",
-    "font-medium whitespace-nowrap select-none",
+    "font-display font-medium tracking-[-0.01em] whitespace-nowrap select-none",
     "transition-[background-color,border-color,color,box-shadow,transform] duration-150 active:translate-y-px",
-    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-950",
+    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-600",
     "disabled:pointer-events-none disabled:opacity-50",
     "cursor-pointer",
   ].join(" "),
   {
     variants: {
       variant: {
-        primary: "bg-accent-400 text-brand-950 hover:bg-accent-300 active:bg-accent-500",
-        secondary: "bg-brand-100 text-brand-800 hover:bg-brand-200 active:bg-brand-300",
-        outline: "border border-stone-300 bg-white text-brand-950 hover:border-stone-400 hover:bg-stone-50 active:bg-stone-100",
+        primary:
+          "bg-accent-700 text-white shadow-[0_0_20px_rgb(9_198_130/0.28)] hover:bg-accent-600 hover:shadow-[0_0_26px_rgb(9_198_130/0.42)] active:bg-accent-800",
+        secondary: "bg-accent-50 text-accent-800 ring-1 ring-inset ring-accent-200 hover:bg-accent-100 active:bg-accent-200",
+        outline: "border border-stone-300 bg-white text-brand-950 hover:border-accent-500 hover:text-accent-800 active:bg-accent-50",
         ghost: "bg-transparent text-foreground hover:bg-muted active:bg-brand-50",
         danger: "bg-danger-600 text-white shadow-[0_1px_2px_rgb(138_4_26/0.25)] hover:bg-danger-700 active:bg-danger-800",
         "danger-outline": "border border-danger-300 bg-white text-danger-600 hover:bg-danger-50 active:bg-danger-100",
         link: "text-brand-700 underline-offset-4 hover:underline p-0 h-auto",
       },
       size: {
-        sm: "h-8 px-3 text-xs rounded-md",
-        md: "h-9 px-4 text-sm rounded-md",
-        lg: "h-11 px-5 text-[15px] rounded-md",
-        xl: "h-12 px-6 text-base rounded-md",
-        icon: "h-9 w-9 rounded-md",
-        "icon-sm": "h-8 w-8 rounded-md",
+        sm: "h-8 px-3.5 text-xs rounded-full",
+        md: "h-9 px-4.5 text-sm rounded-full",
+        lg: "h-11 px-6 text-[15px] rounded-full",
+        xl: "h-12 px-7 text-base rounded-full",
+        icon: "h-9 w-9 rounded-full",
+        "icon-sm": "h-8 w-8 rounded-full",
       },
     },
     defaultVariants: {

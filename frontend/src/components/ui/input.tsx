@@ -14,8 +14,8 @@ import { AlertCircle } from "lucide-react";
 /** Shared look of every text field, select and textarea. Also used by raw inputs. */
 export const fieldBase =
   "field-control block w-full rounded-md border bg-white text-[15px] text-brand-950 transition-[border-color,box-shadow] duration-150 placeholder:text-stone-400 hover:border-stone-400 focus:outline-none disabled:cursor-not-allowed disabled:bg-stone-50 disabled:text-stone-500 disabled:hover:border-stone-300";
-const fieldOk = "border-stone-300 focus:border-brand-950 focus:shadow-[0_0_0_1px_var(--color-brand-950)]";
-const fieldBad = "border-danger-500 hover:border-danger-600 focus:border-danger-600 focus:shadow-[0_0_0_1px_var(--color-danger-600)]";
+const fieldOk = "border-stone-300 focus:border-accent-600 focus:shadow-[0_0_0_3px_rgb(9_198_130/0.18)]";
+const fieldBad = "border-danger-500 hover:border-danger-600 focus:border-danger-600 focus:shadow-[0_0_0_3px_rgb(207_17_36/0.15)]";
 
 function FieldLabel({ htmlFor, children }: { htmlFor?: string; children: ReactNode }) {
   return (

@@ -108,7 +108,8 @@ export default function AdminDashboardPage() {
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-12 font-sans">
       {/* Header banner */}
-      <div className="hero-navy overflow-hidden rounded-2xl px-5 py-6 sm:px-7 sm:py-7 text-white">
+      <div className="hero-navy overflow-hidden rounded-[28px] px-5 py-6 sm:px-7 sm:py-7 text-white">
+        <div aria-hidden className="radar-rings absolute -right-32 -top-44 -z-10 h-[480px] w-[480px]" />
         <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-5">
           <div>
             <div className="flex items-center gap-2">

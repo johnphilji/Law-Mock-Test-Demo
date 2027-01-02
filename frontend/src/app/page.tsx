@@ -91,92 +91,106 @@ export default function Home() {
     n === undefined ? "\u00a0" : n === 0 ? "Coming soon" : `${n} test${n === 1 ? "" : "s"} available`;
 
   return (
-    <div className="min-h-screen bg-white text-[#1f1a14] antialiased">
+    <div className="app-shell min-h-screen overflow-x-clip bg-[#f6f8f7] text-[#0f1915] antialiased">
       {/* ------------------------------------------------------------------ NAV */}
-      <header className="sticky top-0 z-50 border-b border-[#ebe7e1] bg-white/95 backdrop-blur">
-        <div className="mx-auto flex h-[68px] max-w-6xl items-center justify-between gap-6 px-5 sm:px-8">
-          <BrandLogo href="/" size={32} />
-          <nav className="hidden items-center gap-7 lg:flex" aria-label="Main">
-            {NAV.map((n) => (
-              <a key={n.href} href={n.href} className="text-[14px] font-medium text-[#4a3d57] transition-colors hover:text-brand-900">
-                {n.label}
-              </a>
-            ))}
-          </nav>
-          <div className="hidden items-center gap-5 lg:flex">
-            <Link href="/login" className="text-[14px] font-semibold text-brand-900 hover:text-brand-700">
-              Log in
-            </Link>
-            <Link href="/register" className="btn-brand rounded-md px-4 py-2.5 text-[14px] font-semibold">
-              Create account
-            </Link>
-          </div>
-          <button
-            type="button"
-            aria-label={menuOpen ? "Close menu" : "Open menu"}
-            aria-expanded={menuOpen}
-            onClick={() => setMenuOpen((o) => !o)}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-md text-brand-900 hover:bg-brand-50 lg:hidden"
-          >
-            {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
-        </div>
-        {menuOpen && (
-          <div className="border-t border-[#ebe7e1] bg-white px-5 pb-5 pt-2 lg:hidden">
-            {NAV.map((n) => (
-              <a
-                key={n.href}
-                href={n.href}
-                onClick={() => setMenuOpen(false)}
-                className="block border-b border-[#f1eee9] py-3.5 text-[15px] font-medium text-brand-900"
-              >
-                {n.label}
-              </a>
-            ))}
-            <div className="mt-4 grid grid-cols-2 gap-2">
-              <Link href="/login" className="rounded-md border border-[#d9d3cb] px-4 py-2.5 text-center text-sm font-semibold text-brand-900">
+      <header className="sticky top-0 z-50 px-3 pt-3 sm:px-5">
+        <div className="mx-auto max-w-6xl rounded-[28px] border border-stone-200/80 bg-white/80 shadow-[0_8px_30px_-18px_rgb(7_20_14/0.35)] backdrop-blur-xl">
+          <div className="flex h-[60px] items-center justify-between gap-6 pl-5 pr-2.5">
+            <BrandLogo href="/" size={30} />
+            <nav className="hidden items-center gap-1 lg:flex" aria-label="Main">
+              {NAV.map((n) => (
+                <a
+                  key={n.href}
+                  href={n.href}
+                  className="rounded-full px-3.5 py-2 font-display text-[14px] font-medium tracking-[-0.01em] text-stone-600 transition-colors hover:bg-accent-50 hover:text-accent-800"
+                >
+                  {n.label}
+                </a>
+              ))}
+            </nav>
+            <div className="hidden items-center gap-2 lg:flex">
+              <Link href="/login" className="rounded-full px-4 py-2 font-display text-[14px] font-semibold text-brand-950 transition-colors hover:bg-stone-100">
                 Log in
               </Link>
-              <Link href="/register" className="btn-brand rounded-md px-4 py-2.5 text-center text-sm font-semibold">
+              <Link href="/register" className="btn-brand px-5 py-2.5 font-display text-[14px] font-semibold">
                 Create account
               </Link>
             </div>
+            <button
+              type="button"
+              aria-label={menuOpen ? "Close menu" : "Open menu"}
+              aria-expanded={menuOpen}
+              onClick={() => setMenuOpen((o) => !o)}
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full text-brand-950 hover:bg-stone-100 lg:hidden"
+            >
+              {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </button>
           </div>
-        )}
+          {menuOpen && (
+            <div className="border-t border-stone-200/80 px-5 pb-5 pt-2 lg:hidden">
+              {NAV.map((n) => (
+                <a
+                  key={n.href}
+                  href={n.href}
+                  onClick={() => setMenuOpen(false)}
+                  className="block border-b border-stone-100 py-3.5 font-display text-[15px] font-medium text-brand-950"
+                >
+                  {n.label}
+                </a>
+              ))}
+              <div className="mt-4 grid grid-cols-2 gap-2">
+                <Link href="/login" className="rounded-full border border-stone-300 px-4 py-2.5 text-center font-display text-sm font-semibold text-brand-950">
+                  Log in
+                </Link>
+                <Link href="/register" className="btn-brand px-4 py-2.5 text-center font-display text-sm font-semibold">
+                  Create account
+                </Link>
+              </div>
+            </div>
+          )}
+        </div>
       </header>
 
       {/* ----------------------------------------------------------------- HERO */}
-      <section className="bg-paper border-b border-[#ebe7e1]">
+      <section className="relative isolate -mt-[76px] overflow-hidden pt-[76px]">
+        <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(900px_480px_at_18%_20%,rgb(9_198_130/0.13),transparent_70%),radial-gradient(700px_420px_at_90%_70%,rgb(9_198_130/0.08),transparent_70%)]" />
+        <div aria-hidden className="radar-rings-light absolute -left-40 -top-24 -z-10 h-[760px] w-[760px] sm:-left-24" />
         <div className="mx-auto grid max-w-6xl items-center gap-14 px-5 py-16 sm:px-8 lg:grid-cols-[1fr_1.05fr] lg:py-24">
           <div>
-            <p className="text-[13px] font-semibold uppercase tracking-[0.14em] text-accent-600">All India Bar Examination</p>
-            <h1 className="mt-5 font-display text-[2.7rem] font-semibold leading-[1.06] tracking-[-0.02em] text-brand-950 sm:text-[3.6rem] lg:text-[4rem]">
-              Practise the AIBE the way you&apos;ll sit it.
+            <p className="inline-flex items-center gap-2 rounded-full border border-accent-200 bg-white/80 px-3.5 py-1.5 font-display text-[12.5px] font-medium tracking-[-0.005em] text-accent-800 shadow-[0_0_18px_rgb(9_198_130/0.15)]">
+              <span className="h-1.5 w-1.5 rounded-full bg-accent-500 shadow-[0_0_8px_#09c682]" />
+              All India Bar Examination
+            </p>
+            <h1 className="mt-6 font-display text-[2.75rem] font-bold leading-[1.02] tracking-[-0.04em] text-brand-950 sm:text-[3.7rem] lg:text-[4.2rem]">
+              Practise <span className="text-gradient-ink">the AIBE</span> the way you&apos;ll sit it.
             </h1>
-            <p className="mt-6 max-w-[34rem] text-[17px] leading-[1.7] text-[#4a3d57]">
+            <p className="mt-6 max-w-[34rem] text-[17px] leading-[1.7] text-[#4f5b56]">
               Full-length mock tests, subject-wise papers and topic drills across the whole syllabus, on a timed test screen modelled on the
               real computer-based exam.
             </p>
             <div className="mt-9 flex flex-col gap-4 sm:flex-row sm:items-center">
-              <Link href="/checkout" className="btn-brand inline-flex items-center justify-center gap-2 rounded-md px-6 py-3.5 text-[15px] font-semibold">
+              <Link href="/checkout" className="btn-brand inline-flex items-center justify-center gap-2 px-7 py-3.5 font-display text-[15px] font-semibold">
                 Get access · from {FROM_PRICE}
               </Link>
-              <a href="#library" className="group inline-flex items-center justify-center gap-1.5 px-2 py-3 text-[15px] font-semibold text-brand-900">
+              <a
+                href="#library"
+                className="group inline-flex items-center justify-center gap-1.5 rounded-full border border-stone-300 bg-white/70 px-6 py-3.5 font-display text-[15px] font-semibold text-brand-950 transition-colors hover:border-accent-500 hover:text-accent-800"
+              >
                 See the test series
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
               </a>
             </div>
-            <dl className="mt-12 grid grid-cols-2 border-t border-[#e2ddd5] sm:grid-cols-4">
+            <dl className="mt-12 grid grid-cols-2 gap-px overflow-hidden rounded-3xl border border-stone-200 bg-stone-200 shadow-card sm:grid-cols-4">
               {[
                 ["100", "questions per mock"],
                 ["3h 30m", "timed, like the exam"],
                 ["19", "subjects covered"],
                 [FROM_PRICE, `for ${SHORT_PLAN.durationDays} days`],
-              ].map(([v, k], i) => (
-                <div key={k} className={`pt-5 ${i % 2 ? "pl-5" : ""} ${i > 0 ? "sm:border-l sm:border-[#e2ddd5] sm:pl-5" : ""}`}>
+              ].map(([v, k]) => (
+                <div key={k} className="bg-white/90 px-5 py-4">
                   <dt className="sr-only">{k}</dt>
-                  <dd className="font-display text-2xl font-semibold text-brand-950">{v}</dd>
-                  <dd className="mt-1 text-[13px] text-[#6b6255]">{k}</dd>
+                  <dd className="whitespace-nowrap font-display text-[1.35rem] font-bold tracking-[-0.03em] text-brand-950 sm:text-2xl">{v}</dd>
+                  <dd className="mt-0.5 text-[13px] leading-snug text-[#5b6863]">{k}</dd>
                 </div>
               ))}
             </dl>
@@ -193,7 +207,7 @@ export default function Home() {
             title="Three formats, one exam pattern."
             text="Every question follows the AIBE's multiple-choice format, so the paper itself is familiar long before exam day."
           />
-          <div className="mt-14 grid border-t border-[#e2ddd5] md:grid-cols-3">
+          <div className="mt-14 grid gap-4 md:grid-cols-3">
             {[
               {
                 n: "01",
@@ -213,12 +227,17 @@ export default function Home() {
                 text: "Short sets on frequently tested topics such as bail, dying declarations and writ jurisdiction.",
                 count: available(counts?.TOPIC),
               },
-            ].map((f, i) => (
-              <div key={f.n} className={`py-9 md:px-9 ${i === 0 ? "md:pl-0" : "md:border-l md:border-[#e2ddd5]"} ${i < 2 ? "border-b border-[#e2ddd5] md:border-b-0" : ""}`}>
-                <div className="font-display text-[15px] font-semibold text-accent-600">{f.n}</div>
-                <h3 className="mt-3 font-display text-[1.6rem] font-semibold text-brand-950">{f.title}</h3>
-                <p className="mt-3 leading-[1.7] text-[#5a5145]">{f.text}</p>
-                <p className="mt-6 text-[13px] font-semibold text-brand-700">{f.count}</p>
+            ].map((f) => (
+              <div
+                key={f.n}
+                className="lift relative isolate overflow-hidden rounded-[28px] border border-stone-200 bg-white p-7 shadow-card sm:p-8"
+              >
+                <div aria-hidden className="radar-rings-light absolute -right-24 -top-24 -z-10 h-64 w-64" />
+                <span aria-hidden className="absolute right-8 top-8 h-2.5 w-2.5 rounded-full bg-accent-500 shadow-[0_0_12px_#09c682]" />
+                <span className="inline-flex rounded-full border border-accent-200 bg-accent-50 px-3 py-1 font-display text-[12px] font-semibold text-accent-800">{f.n}</span>
+                <h3 className="mt-6 font-display text-[1.6rem] font-bold tracking-[-0.03em] text-brand-950">{f.title}</h3>
+                <p className="mt-3 leading-[1.7] text-[#4f5b56]">{f.text}</p>
+                <p className="mt-6 text-[13px] font-semibold text-accent-800">{f.count}</p>
               </div>
             ))}
           </div>
@@ -226,8 +245,8 @@ export default function Home() {
       </section>
 
       {/* ------------------------------------------------------------- SYLLABUS */}
-      <section id="syllabus" className="bg-paper scroll-mt-20 border-y border-[#ebe7e1] py-20 sm:py-28">
-        <div className="mx-auto grid max-w-6xl gap-12 px-5 sm:px-8 lg:grid-cols-[0.8fr_1.6fr]">
+      <section id="syllabus" className="scroll-mt-24 py-6 sm:py-10">
+        <div className="mx-auto grid max-w-6xl gap-12 rounded-[32px] border border-stone-200 bg-white px-6 py-12 shadow-card sm:px-10 sm:py-16 lg:grid-cols-[0.8fr_1.6fr]">
           <div>
             <SectionHead
               label="Syllabus"
@@ -237,7 +256,7 @@ export default function Home() {
           </div>
           <ol className="grid gap-x-10 sm:grid-cols-2">
             {SUBJECTS.map((s, i) => (
-              <li key={s} className="flex items-baseline gap-4 border-b border-[#e2ddd5] py-3.5">
+              <li key={s} className="flex items-baseline gap-4 border-b border-stone-100 py-3.5">
                 <span className="w-6 shrink-0 font-display text-sm font-semibold tabular-nums text-accent-600">{String(i + 1).padStart(2, "0")}</span>
                 <span className="text-[15px] text-brand-950">{s}</span>
               </li>
@@ -247,12 +266,16 @@ export default function Home() {
       </section>
 
       {/* ------------------------------------------------------------ EXAM SCREEN */}
-      <section id="exam" className="scroll-mt-20 bg-[#1f1912] py-20 text-white sm:py-28">
-        <div className="mx-auto grid max-w-6xl items-center gap-16 px-5 sm:px-8 lg:grid-cols-2">
+      <section id="exam" className="scroll-mt-24 px-3 py-14 sm:px-5 sm:py-20">
+        <div className="hero-navy mx-auto grid max-w-6xl items-center gap-14 rounded-[36px] px-6 py-14 text-white sm:px-12 sm:py-20 lg:grid-cols-2">
+          <div aria-hidden className="radar-rings absolute -left-48 -top-48 -z-10 h-[640px] w-[640px]" />
           <div>
-            <p className="text-[13px] font-semibold uppercase tracking-[0.14em] text-accent-300">The exam screen</p>
-            <h2 className="mt-4 font-display text-4xl font-semibold leading-[1.12] tracking-[-0.015em] sm:text-[2.9rem]">
-              Nothing on exam day should be new.
+            <p className="inline-flex items-center gap-2 rounded-full border border-accent-400/30 bg-accent-500/10 px-3 py-1 font-display text-[12.5px] font-medium text-accent-200">
+              <span className="h-1.5 w-1.5 rounded-full bg-accent-400 shadow-[0_0_8px_#09c682]" />
+              The exam screen
+            </p>
+            <h2 className="mt-4 font-display text-4xl font-bold leading-[1.08] tracking-[-0.035em] sm:text-[2.9rem]">
+              Nothing on exam day should be <span className="text-gradient-brand">new.</span>
             </h2>
             <p className="mt-5 max-w-lg text-[17px] leading-[1.7] text-brand-100/80">
               The timer, the question palette and the buttons follow the conventions of computer-based exams, so you can spend your attention
@@ -265,7 +288,7 @@ export default function Home() {
                 { icon: Flag, title: "Mark for review", text: "Flag questions and return before you submit." },
                 { icon: BarChart3, title: "Detailed results", text: "Score, accuracy and every answer explained." },
               ].map((f) => (
-                <div key={f.title} className="border-t border-white/15 pt-5">
+                <div key={f.title} className="rounded-2xl border border-white/10 bg-white/[0.04] p-5 backdrop-blur-sm">
                   <dt className="flex items-center gap-2.5 font-semibold">
                     <f.icon className="h-[18px] w-[18px] text-accent-300" />
                     {f.title}
@@ -288,7 +311,7 @@ export default function Home() {
               title={`Two simple plans, from ${FROM_PRICE}.`}
               text="Pay once and the entire library opens for the period you choose. When it ends, it simply ends: no card is stored and nothing renews."
             />
-            <ul className="mt-9 space-y-3 text-[15px] text-[#4a3d57]">
+            <ul className="mt-9 space-y-3 text-[15px] text-[#4f5b56]">
               {["One full mock test free when you create an account", "Secure payment by Razorpay: UPI, cards and net banking", "Instant access once payment is confirmed", "Buy again any time to add more days"].map((t) => (
                 <li key={t} className="flex gap-3">
                   <Check className="mt-0.5 h-[18px] w-[18px] shrink-0 text-accent-600" strokeWidth={2.5} />
@@ -297,23 +320,35 @@ export default function Home() {
               ))}
             </ul>
           </div>
-          <div className="rounded-xl border border-[#e2ddd5] bg-white p-8 shadow-[0_1px_0_#e2ddd5,0_24px_48px_-32px_rgb(42_1_64/0.35)] sm:p-10">
+          <div className="relative isolate overflow-hidden rounded-[32px] border border-stone-200 bg-white p-8 shadow-[0_30px_60px_-34px_rgb(6_127_85/0.45)] sm:p-10">
+            <div aria-hidden className="radar-rings-light absolute -right-32 -top-32 -z-10 h-80 w-80" />
             <div className="flex items-center justify-between gap-4">
-              <div className="text-[13px] font-semibold uppercase tracking-[0.14em] text-accent-600">Full access</div>
-              <span className="rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-800">One-time</span>
+              <div className="font-display text-[15px] font-semibold tracking-[-0.01em] text-brand-950">Full access</div>
+              <span className="rounded-full border border-stone-200 bg-stone-50 px-3 py-1 text-xs font-semibold text-stone-700">One-time</span>
             </div>
-            <div className="mt-5 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-[#e2ddd5] bg-[#e2ddd5]">
+            <div className="mt-5 grid grid-cols-2 gap-3">
               {PLANS.map((p) => (
-                <div key={p.id} className="relative bg-white px-5 py-5">
+                <div
+                  key={p.id}
+                  className={`relative rounded-2xl px-5 py-5 ${
+                    p.id === LONG_PLAN.id
+                      ? "hero-navy text-white shadow-[0_0_30px_rgb(9_198_130/0.25)]"
+                      : "border border-stone-200 bg-stone-50"
+                  }`}
+                >
                   {p.id === LONG_PLAN.id && (
-                    <span className="absolute right-3 top-3 rounded bg-accent-100 px-1.5 py-0.5 text-[11px] font-semibold text-accent-900">Best value</span>
+                    <span className="absolute right-3 top-3 rounded-full bg-accent-500/20 px-2 py-0.5 text-[11px] font-semibold text-accent-200 ring-1 ring-inset ring-accent-400/40">
+                      Best value
+                    </span>
                   )}
-                  <div className="text-[13px] text-[#6b6255]">{p.durationDays} days</div>
-                  <div className="mt-2 font-display text-[2.6rem] font-semibold leading-none text-brand-950">{rupees(p.pricePaise)}</div>
+                  <div className={`text-[13px] ${p.id === LONG_PLAN.id ? "text-brand-100/80" : "text-[#5b6863]"}`}>{p.durationDays} days</div>
+                  <div className={`mt-2 font-display text-[2.6rem] font-bold leading-none tracking-[-0.04em] ${p.id === LONG_PLAN.id ? "text-white" : "text-brand-950"}`}>
+                    {rupees(p.pricePaise)}
+                  </div>
                 </div>
               ))}
             </div>
-            <div className="border-b border-[#ebe7e1] pb-7" />
+            <div className="border-b border-[#e6ecea] pb-7" />
             <ul className="mt-7 space-y-3.5">
               {[
                 "Every full mock test, with unlimited attempts",
@@ -327,10 +362,10 @@ export default function Home() {
                 </li>
               ))}
             </ul>
-            <Link href="/checkout" className="btn-brand mt-9 flex w-full items-center justify-center gap-2 rounded-md py-3.5 text-[15px] font-semibold">
+            <Link href="/checkout" className="btn-brand mt-9 flex w-full items-center justify-center gap-2 py-3.5 font-display text-[15px] font-semibold">
               Get access <ArrowRight className="h-4 w-4" />
             </Link>
-            <p className="mt-4 text-center text-[13px] text-[#6b6255]">
+            <p className="mt-4 text-center text-[13px] text-[#5b6863]">
               New here?{" "}
               <Link href="/register" className="font-semibold text-brand-800 underline-offset-2 hover:underline">
                 Create a free account and take one mock free
@@ -341,11 +376,11 @@ export default function Home() {
       </section>
 
       {/* ------------------------------------------------------------------- FAQ */}
-      <section id="faq" className="bg-paper scroll-mt-20 border-t border-[#ebe7e1] py-20 sm:py-28">
+      <section id="faq" className="scroll-mt-24 py-20 sm:py-24">
         <div className="mx-auto grid max-w-6xl gap-12 px-5 sm:px-8 lg:grid-cols-[0.8fr_1.6fr]">
           <div>
             <SectionHead label="FAQ" title="Questions, answered." />
-            <p className="mt-5 text-[15px] leading-relaxed text-[#5a5145]">
+            <p className="mt-5 text-[15px] leading-relaxed text-[#4f5b56]">
               Something else? Write to{" "}
               <a href="mailto:support@educhase.com" className="font-semibold text-brand-800 underline underline-offset-2">
                 support@educhase.com
@@ -353,25 +388,46 @@ export default function Home() {
               .
             </p>
           </div>
-          <div className="border-t border-[#e2ddd5]">
+          <div className="space-y-3">
             {FAQS.map((f) => (
-              <details key={f.q} className="group border-b border-[#e2ddd5]">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-left text-[17px] font-semibold text-brand-950 [&::-webkit-details-marker]:hidden">
+              <details
+                key={f.q}
+                className="group rounded-2xl border border-stone-200 bg-white px-6 shadow-card transition-colors open:border-accent-300 open:shadow-[0_0_24px_rgb(9_198_130/0.12)]"
+              >
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-left font-display text-[16.5px] font-semibold tracking-[-0.015em] text-brand-950 [&::-webkit-details-marker]:hidden">
                   {f.q}
-                  <ChevronDown className="h-5 w-5 shrink-0 text-[#8c8273] transition-transform duration-200 group-open:rotate-180" />
+                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-stone-200 bg-stone-50 transition-colors group-open:border-accent-300 group-open:bg-accent-50">
+                    <ChevronDown className="h-4 w-4 text-stone-500 transition-transform duration-200 group-open:rotate-180 group-open:text-accent-700" />
+                  </span>
                 </summary>
-                <p className="max-w-2xl pb-6 text-[15px] leading-[1.75] text-[#5a5145]">{f.a}</p>
+                <p className="max-w-2xl pb-6 text-[15px] leading-[1.75] text-[#4f5b56]">{f.a}</p>
               </details>
             ))}
           </div>
         </div>
       </section>
 
+      {/* ------------------------------------------------------------------- CTA */}
+      <section className="px-3 pb-6 sm:px-5">
+        <div className="hero-navy mx-auto flex max-w-6xl flex-col items-start gap-6 rounded-[40px] px-7 py-9 text-white shadow-[0_0_60px_-10px_rgb(9_198_130/0.45)] sm:flex-row sm:items-center sm:justify-between sm:rounded-full sm:px-12">
+          <p className="max-w-xl font-display text-[19px] font-medium leading-snug tracking-[-0.015em]">
+            Create a free account and take one full mock free. Plans from {FROM_PRICE} when you&apos;re ready.
+          </p>
+          <Link
+            href="/register"
+            className="inline-flex shrink-0 items-center gap-2 rounded-full bg-white px-6 py-3 font-display text-[15px] font-semibold text-brand-950 shadow-[0_0_24px_rgb(255_255_255/0.35)] transition hover:bg-accent-50"
+          >
+            Create free account <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+      </section>
+
       {/* ---------------------------------------------------------------- FOOTER */}
-      <footer className="bg-[#15110b] text-brand-100/80">
-        <div className="mx-auto grid max-w-6xl gap-10 px-5 py-16 sm:px-8 md:grid-cols-[1.5fr_1fr_1fr_1fr]">
+      <footer className="relative isolate overflow-hidden text-stone-600">
+        <div aria-hidden className="radar-rings-light absolute bottom-[-420px] left-1/2 -z-10 h-[900px] w-[900px] -translate-x-1/2" />
+        <div className="mx-auto grid max-w-6xl gap-10 px-5 pb-14 pt-16 sm:px-8 md:grid-cols-[1.5fr_1fr_1fr_1fr]">
           <div>
-            <BrandLogo href="/" size={34} dark />
+            <BrandLogo href="/" size={34} />
             <p className="mt-5 max-w-xs text-sm leading-relaxed">Mock tests for the All India Bar Examination. Prepare. Analyze. Achieve.</p>
           </div>
           <FooterCol
@@ -399,9 +455,9 @@ export default function Home() {
             ]}
           />
         </div>
-        <div className="border-t border-white/10">
-          <div className="mx-auto max-w-6xl px-5 py-6 text-xs text-brand-200/70 sm:px-8">
-            © {new Date().getFullYear()} <Wordmark dark className="not-italic" />. An independent platform, not affiliated with the Bar Council of India.
+        <div className="border-t border-stone-200">
+          <div className="mx-auto max-w-6xl px-5 py-6 text-xs text-stone-500 sm:px-8">
+            © {new Date().getFullYear()} <Wordmark className="not-italic" />. An independent platform, not affiliated with the Bar Council of India.
           </div>
         </div>
       </footer>
@@ -412,9 +468,12 @@ export default function Home() {
 function SectionHead({ label, title, text }: { label: string; title: string; text?: string }) {
   return (
     <div className="max-w-2xl">
-      <p className="text-[13px] font-semibold uppercase tracking-[0.14em] text-accent-600">{label}</p>
-      <h2 className="mt-4 text-balance font-display text-4xl font-semibold leading-[1.12] tracking-[-0.015em] text-brand-950 sm:text-[2.9rem]">{title}</h2>
-      {text && <p className="mt-5 text-[17px] leading-[1.7] text-[#5a5145]">{text}</p>}
+      <p className="inline-flex items-center gap-2 rounded-full border border-accent-200 bg-accent-50 px-3 py-1 font-display text-[12.5px] font-medium text-accent-800">
+        <span className="h-1.5 w-1.5 rounded-full bg-accent-500" />
+        {label}
+      </p>
+      <h2 className="mt-5 text-balance font-display text-4xl font-bold leading-[1.08] tracking-[-0.035em] text-brand-950 sm:text-[2.9rem]">{title}</h2>
+      {text && <p className="mt-5 text-[17px] leading-[1.7] text-[#4f5b56]">{text}</p>}
     </div>
   );
 }
@@ -422,11 +481,11 @@ function SectionHead({ label, title, text }: { label: string; title: string; tex
 function FooterCol({ title, links }: { title: string; links: { href: string; label: string }[] }) {
   return (
     <div>
-      <div className="text-[13px] font-semibold text-white">{title}</div>
+      <div className="font-display text-[13px] font-semibold text-brand-950">{title}</div>
       <ul className="mt-4 space-y-2.5 text-sm">
         {links.map((l) => (
           <li key={l.label}>
-            <a href={l.href} className="transition-colors hover:text-white">
+            <a href={l.href} className="transition-colors hover:text-accent-700">
               {l.label}
             </a>
           </li>
@@ -443,12 +502,12 @@ function ExamPreview() {
     a: "bg-success-500 text-white",
     n: "bg-danger-500 text-white",
     m: "bg-status-marked text-white rounded-full",
-    v: "bg-white text-[#4a3d57] ring-1 ring-[#d9d3cb]",
+    v: "bg-white text-[#4f5b56] ring-1 ring-[#ccd5d1]",
     c: "bg-white text-brand-950 ring-2 ring-brand-800",
   };
   return (
     <div aria-hidden className="mx-auto w-full max-w-[580px] lg:mx-0">
-      <div className="overflow-hidden rounded-lg border border-[#d9d3cb] bg-white shadow-[0_30px_60px_-30px_rgb(42_1_64/0.4)]">
+      <div className="overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-[0_0_0_6px_rgb(255_255_255/0.6),0_40px_80px_-40px_rgb(6_127_85/0.55)]">
         <div className="flex items-center justify-between bg-brand-950 px-4 py-2.5 text-white">
           <div className="flex items-center gap-2">
             <BrandMark size={16} tone="white" />
@@ -459,8 +518,8 @@ function ExamPreview() {
           </div>
         </div>
         <div className="grid grid-cols-[1fr_140px] sm:grid-cols-[1fr_168px]">
-          <div className="border-r border-[#ebe7e1] p-4 sm:p-5">
-            <div className="flex items-center justify-between gap-2 text-[11px] text-[#6b6255]">
+          <div className="border-r border-[#e6ecea] p-4 sm:p-5">
+            <div className="flex items-center justify-between gap-2 text-[11px] text-[#5b6863]">
               <span className="font-semibold text-brand-800">Constitutional Law</span>
               <span>Question 15 of 100</span>
             </div>
@@ -472,10 +531,10 @@ function ExamPreview() {
                 <div
                   key={o}
                   className={`flex items-center gap-2.5 rounded border px-3 py-2 text-[12.5px] ${
-                    i === 1 ? "border-brand-800 bg-brand-50 font-semibold text-brand-950" : "border-[#e2ddd5] text-[#4a3d57]"
+                    i === 1 ? "border-brand-800 bg-brand-50 font-semibold text-brand-950" : "border-[#e1e7e4] text-[#4f5b56]"
                   }`}
                 >
-                  <span className={`flex h-4 w-4 items-center justify-center rounded-full border ${i === 1 ? "border-brand-800" : "border-[#c9c2b8]"}`}>
+                  <span className={`flex h-4 w-4 items-center justify-center rounded-full border ${i === 1 ? "border-brand-800" : "border-[#c5cfca]"}`}>
                     {i === 1 && <span className="h-2 w-2 rounded-full bg-brand-800" />}
                   </span>
                   {o}
@@ -483,12 +542,12 @@ function ExamPreview() {
               ))}
             </div>
             <div className="mt-4 flex gap-2">
-              <span className="rounded border border-[#e2ddd5] px-2.5 py-1.5 text-[11px] font-semibold text-[#4a3d57]">Mark for review</span>
+              <span className="rounded border border-[#e1e7e4] px-2.5 py-1.5 text-[11px] font-semibold text-[#4f5b56]">Mark for review</span>
               <span className="ml-auto rounded bg-brand-900 px-3 py-1.5 text-[11px] font-semibold text-white">Save &amp; next</span>
             </div>
           </div>
-          <div className="bg-[#faf9f7] p-3 sm:p-4">
-            <div className="text-[10px] font-semibold uppercase tracking-wider text-[#6b6255]">Questions</div>
+          <div className="bg-[#f7f9f8] p-3 sm:p-4">
+            <div className="text-[10px] font-semibold uppercase tracking-wider text-[#5b6863]">Questions</div>
             <div className="mt-2.5 grid grid-cols-5 gap-1.5">
               {palette.map((p, i) => (
                 <span key={i} className={`flex aspect-square items-center justify-center rounded-sm text-[10px] font-bold ${cls[p]}`}>
@@ -496,7 +555,7 @@ function ExamPreview() {
                 </span>
               ))}
             </div>
-            <div className="mt-3 space-y-1 text-[9.5px] text-[#6b6255]">
+            <div className="mt-3 space-y-1 text-[9.5px] text-[#5b6863]">
               <div className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-sm bg-success-500" />Answered</div>
               <div className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-sm bg-danger-500" />Not answered</div>
               <div className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-status-marked" />Marked for review</div>
@@ -518,10 +577,10 @@ function ResultPreview() {
     { s: "Law of Contract", v: 58 },
   ];
   return (
-    <div aria-hidden className="mx-auto w-full max-w-[500px] rounded-lg bg-white p-7 text-brand-950 shadow-[0_40px_80px_-40px_rgb(0_0_0/0.6)] sm:p-8">
-      <div className="flex items-start justify-between gap-4 border-b border-[#ebe7e1] pb-6">
+    <div aria-hidden className="mx-auto w-full max-w-[500px] rounded-3xl bg-white p-7 text-brand-950 shadow-[0_0_40px_rgb(9_198_130/0.25)] sm:p-8">
+      <div className="flex items-start justify-between gap-4 border-b border-[#e6ecea] pb-6">
         <div>
-          <div className="text-[12px] font-semibold uppercase tracking-[0.12em] text-[#6b6255]">Result</div>
+          <div className="text-[12px] font-semibold uppercase tracking-[0.12em] text-[#5b6863]">Result</div>
           <div className="mt-1 font-display text-xl font-semibold">AIBE Full Mock · Paper 3</div>
         </div>
         <span className="rounded-full bg-success-50 px-2.5 py-1 text-xs font-semibold text-success-700">Pass</span>
@@ -534,18 +593,18 @@ function ResultPreview() {
         ].map(([v, k]) => (
           <div key={k}>
             <div className="whitespace-nowrap font-display text-[1.45rem] font-semibold leading-none sm:text-[1.9rem]">{v}</div>
-            <div className="mt-1.5 text-xs text-[#6b6255]">{k}</div>
+            <div className="mt-1.5 text-xs text-[#5b6863]">{k}</div>
           </div>
         ))}
       </div>
-      <div className="space-y-3.5 border-t border-[#ebe7e1] pt-6">
+      <div className="space-y-3.5 border-t border-[#e6ecea] pt-6">
         {subjects.map((x) => (
           <div key={x.s}>
             <div className="flex justify-between text-[13px]">
-              <span className="text-[#4a3d57]">{x.s}</span>
+              <span className="text-[#4f5b56]">{x.s}</span>
               <span className="font-semibold tabular-nums">{x.v}%</span>
             </div>
-            <div className="mt-1.5 h-1.5 rounded-full bg-[#efece7]">
+            <div className="mt-1.5 h-1.5 rounded-full bg-[#ebf0ed]">
               <div className="h-full rounded-full bg-accent-500" style={{ width: `${x.v}%` }} />
             </div>
           </div>

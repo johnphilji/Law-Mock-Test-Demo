@@ -1,10 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Plus_Jakarta_Sans, Source_Serif_4 } from "next/font/google";
+import { Inter, Plus_Jakarta_Sans, Poppins } from "next/font/google";
 import "./globals.css";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
-// Headlines: a book-style serif that suits a law brand. Wordmark: the logo's bold italic sans.
-const display = Source_Serif_4({ subsets: ["latin"], weight: ["500", "600", "700"], variable: "--font-display" });
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
+// Headlines, navigation and buttons: Poppins with tight tracking. Body text stays Inter. Wordmark: the logo's bold italic sans.
+const display = Poppins({ subsets: ["latin"], weight: ["500", "600", "700"], variable: "--font-display" });
 const brand = Plus_Jakarta_Sans({ subsets: ["latin"], weight: ["700", "800"], style: ["italic", "normal"], variable: "--font-brand" });
 
 const siteUrl = process.env.NEXT_PUBLIC_APP_URL || "https://www.educhase.com";
@@ -27,7 +27,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#211b12",
+  themeColor: "#07140e",
 };
 
 export default function RootLayout({

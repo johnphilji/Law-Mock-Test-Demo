@@ -158,8 +158,8 @@ export function EmailCodeStep({
             }}
             className={`${fieldBase} h-12 px-3.5 font-mono text-lg tracking-[0.4em] placeholder:font-sans placeholder:text-[15px] placeholder:tracking-normal ${
               error
-                ? "border-danger-500 focus:border-danger-600 focus:shadow-[0_0_0_1px_var(--color-danger-600)]"
-                : "border-stone-300 focus:border-brand-950 focus:shadow-[0_0_0_1px_var(--color-brand-950)]"
+                ? "border-danger-500 focus:border-danger-600 focus:shadow-[0_0_0_3px_rgb(207_17_36/0.15)]"
+                : "border-stone-300 focus:border-accent-600 focus:shadow-[0_0_0_3px_rgb(9_198_130/0.18)]"
             }`}
           />
         </div>
