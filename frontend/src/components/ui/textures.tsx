@@ -1,4 +1,5 @@
 import { cn } from "@/utils/cn";
+import { Ripples } from "@/components/ui/motion";
 
 /**
  * Decorative background textures (light bands, dot grid, radar rings with a
@@ -31,11 +32,14 @@ export function Textures({
       {!dark && (
         <div className="absolute inset-0 bg-[radial-gradient(900px_520px_at_18%_18%,rgb(9_198_130/0.14),transparent_70%),radial-gradient(760px_460px_at_88%_70%,rgb(9_198_130/0.08),transparent_70%)]" />
       )}
+      {dark && <div className="ambient-blob is-dark drift-b absolute -bottom-1/2 -right-1/4 aspect-square w-[70%]" />}
+      <div className={cn("absolute inset-0", dark ? "texture-grain-dark" : "texture-grain")} />
       <div className={cn("absolute inset-0", dark ? "texture-beams-dark" : "texture-beams")} />
       {dots && <div className={cn("absolute inset-0 hidden sm:block", dark ? "texture-dots-dark" : "texture-dots")} />}
       {rings !== "none" && (
         <div className={cn("absolute", ringPos)} style={{ width: ringSize, height: ringSize }}>
-          <div className={cn("absolute inset-0", dark ? "radar-rings" : "radar-rings-light")} />
+          <div className={cn("absolute inset-0 opacity-50", dark ? "radar-rings" : "radar-rings-light")} />
+          <Ripples tone={dark ? "dark" : "light"} count={5} duration={12} className="inset-0" />
           <div
             className={cn(
               "absolute inset-[30%] rounded-full border bg-[radial-gradient(circle,rgb(9_198_130/0.12),transparent_65%)]",
@@ -48,7 +52,6 @@ export function Textures({
           </div>
         </div>
       )}
-      <div className={cn("absolute inset-0", dark ? "texture-grain-dark" : "texture-grain")} />
     </div>
   );
 }
