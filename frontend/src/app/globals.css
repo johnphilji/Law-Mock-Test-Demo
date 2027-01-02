@@ -6,30 +6,51 @@
    ============================================================================= */
 
 @theme {
-  /* Brand — Educhase deep purple (logo #211b12) */
-  --color-brand-50: #faf7f0;
-  --color-brand-100: #f3ecdd;
-  --color-brand-200: #e6dbc4;
-  --color-brand-300: #cfbf9e;
-  --color-brand-400: #a99572;
-  --color-brand-500: #7f6c4c;
-  --color-brand-600: #5f4f36;
-  --color-brand-700: #473b29;
-  --color-brand-800: #30281c;
-  --color-brand-900: #211b12;
-  --color-brand-950: #15110b;
+  /* Brand — deep green-black "ink" used for text, dark panels and the admin sidebar */
+  --color-brand-50: #f2f7f4;
+  --color-brand-100: #e3eee8;
+  --color-brand-200: #c8dcd2;
+  --color-brand-300: #9dbfae;
+  --color-brand-400: #6b9583;
+  --color-brand-500: #4a7362;
+  --color-brand-600: #345848;
+  --color-brand-700: #244234;
+  --color-brand-800: #163024;
+  --color-brand-900: #0d1f17;
+  --color-brand-950: #07140e;
 
-  /* Accent — Educhase teal (logo #e6a40c) */
-  --color-accent-50: #fffaeb;
-  --color-accent-100: #fef0c3;
-  --color-accent-200: #fde28c;
-  --color-accent-300: #fbcf52;
-  --color-accent-400: #f6bb26;
-  --color-accent-500: #e6a40c;
-  --color-accent-600: #c48507;
-  --color-accent-700: #9a650a;
-  --color-accent-800: #7c4f0f;
-  --color-accent-900: #664112;
+  /* Accent — emerald */
+  --color-accent-50: #ebfbf3;
+  --color-accent-100: #cdf5e2;
+  --color-accent-200: #9cebc8;
+  --color-accent-300: #5fdca8;
+  --color-accent-400: #22cf8e;
+  --color-accent-500: #09c682;
+  --color-accent-600: #06a36b;
+  --color-accent-700: #067f55;
+  --color-accent-800: #076545;
+  --color-accent-900: #07523a;
+  --color-accent-950: #032e20;
+
+  /* Neutrals — cool greys with a hint of green (replaces Tailwind's stone) */
+  --color-stone-50: #f6f8f7;
+  --color-stone-100: #eef2f0;
+  --color-stone-200: #e1e7e4;
+  --color-stone-300: #ccd5d1;
+  --color-stone-400: #98a5a0;
+  --color-stone-500: #6a7771;
+  --color-stone-600: #4f5b56;
+  --color-stone-700: #3a4440;
+  --color-stone-800: #252d2a;
+  --color-stone-900: #151b19;
+  --color-stone-950: #0b0f0e;
+
+  /* Rounder shapes */
+  --radius-md: 0.625rem;
+  --radius-lg: 0.875rem;
+  --radius-xl: 1.125rem;
+  --radius-2xl: 1.5rem;
+  --radius-3xl: 2rem;
 
   /* Success */
   --color-success-50: #e3f9e5;
@@ -74,7 +95,7 @@
   --color-status-marked: #6b46c1;
 
   /* Typography */
-  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-sans: var(--font-inter), "Inter", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", "Fira Code", monospace;
 
   /* Subtle animation */
@@ -108,25 +129,26 @@
 @layer base {
   :root {
     --background: #ffffff;
-    --foreground: #1f1a14;
-    --muted: #f5f2ee;
-    --muted-foreground: #6b6255;
-    --border: #e8e3dc;
-    --border-strong: #d6cdc2;
+    --foreground: #0f1915;
+    --muted: #f1f5f3;
+    --muted-foreground: #5b6863;
+    --border: #e1e7e4;
+    --border-strong: #ccd5d1;
     --input-bg: #ffffff;
     --card-bg: #ffffff;
-    --sidebar-bg: #19140d;
-    --sidebar-text: #ece4d6;
+    --sidebar-bg: #07140e;
+    --sidebar-text: #d6e4dd;
     --sidebar-text-active: #ffffff;
-    --sidebar-accent: #f6bb26;
-    --sidebar-hover: #2b2319;
-    --radius-sm: 4px;
-    --radius: 6px;
-    --radius-lg: 8px;
-    --shadow-sm: 0 1px 2px rgba(33, 27, 18, 0.06);
-    --shadow: 0 1px 3px rgba(33, 27, 18, 0.08), 0 1px 2px rgba(33, 27, 18, 0.06);
-    --shadow-md: 0 4px 6px rgba(33, 27, 18, 0.07), 0 2px 4px rgba(33, 27, 18, 0.06);
-    --shadow-lg: 0 10px 15px rgba(33, 27, 18, 0.06), 0 4px 6px rgba(33, 27, 18, 0.05);
+    --sidebar-accent: #22cf8e;
+    --sidebar-hover: #10251b;
+    --radius-sm: 6px;
+    --radius: 10px;
+    --radius-lg: 14px;
+    --shadow-sm: 0 1px 2px rgba(7, 20, 14, 0.05);
+    --shadow: 0 1px 3px rgba(7, 20, 14, 0.07), 0 1px 2px rgba(7, 20, 14, 0.05);
+    --shadow-md: 0 6px 16px -6px rgba(7, 20, 14, 0.12), 0 2px 4px rgba(7, 20, 14, 0.05);
+    --shadow-lg: 0 18px 40px -18px rgba(7, 20, 14, 0.22), 0 4px 8px rgba(7, 20, 14, 0.05);
+    --glow: 0 0 24px rgba(9, 198, 130, 0.35);
     --transition-fast: 150ms ease;
     --transition: 200ms ease;
   }
@@ -146,25 +168,25 @@
   }
 
   ::selection {
-    background-color: var(--color-brand-200);
-    color: var(--color-brand-900);
+    background-color: var(--color-accent-200);
+    color: var(--color-brand-950);
   }
 
   /* Headings in the app shells use the display face; the exam room keeps the
      plain sans-serif so it stays close to the real CBT screen. */
-  .app-shell h1 {
-    font-family: var(--font-display), Georgia, "Times New Roman", serif;
-    letter-spacing: -0.015em;
+  .app-shell h1, .app-shell h2, .app-shell h3 {
+    font-family: var(--font-display), var(--font-sans), system-ui, sans-serif;
+    letter-spacing: -0.025em;
   }
 
   /* Focus visible for keyboard users */
   :focus-visible {
-    outline: 2px solid var(--color-brand-950);
+    outline: 2px solid var(--color-accent-600);
     outline-offset: 2px;
   }
 
   input[type="checkbox"], input[type="radio"] {
-    accent-color: var(--color-brand-950);
+    accent-color: var(--color-accent-600);
   }
 }
 
@@ -228,7 +250,7 @@
     display: block;
     width: 100%;
     height: 2.75rem;
-    border-radius: 6px;
+    border-radius: var(--radius-md);
     border: 1px solid var(--color-stone-300);
     background: #fff;
     padding: 0 0.875rem;
@@ -239,8 +261,8 @@
   .input:hover { border-color: var(--color-stone-400); }
   .input:focus {
     outline: none;
-    border-color: var(--color-brand-950);
-    box-shadow: 0 0 0 1px var(--color-brand-950);
+    border-color: var(--color-accent-600);
+    box-shadow: 0 0 0 3px rgb(9 198 130 / 0.18);
   }
   .input:disabled { background: var(--color-stone-50); color: var(--color-stone-500); cursor: not-allowed; }
   .input::placeholder {
@@ -249,7 +271,7 @@
   select.input, .field-select {
     appearance: none;
     padding-right: 2.5rem;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23211b12' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2307140e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
     background-position: right 0.75rem center;
     background-size: 16px;
@@ -262,20 +284,20 @@
     flex-shrink: 0;
     width: 1rem;
     height: 1rem;
-    border-radius: 3px;
+    border-radius: 5px;
     border: 1px solid var(--color-stone-400);
     background: #fff;
     cursor: pointer;
     transition: background-color 120ms ease, border-color 120ms ease;
   }
-  .field-check:hover { border-color: var(--color-brand-950); }
+  .field-check:hover { border-color: var(--color-accent-600); }
   .field-check:checked {
-    border-color: var(--color-brand-950);
-    background-color: var(--color-brand-950);
+    border-color: var(--color-accent-600);
+    background-color: var(--color-accent-600);
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3.5 8.5 3 3 6-7'/%3E%3C/svg%3E");
     background-size: 100%;
   }
-  .field-check:focus-visible { outline: 2px solid var(--color-brand-950); outline-offset: 2px; }
+  .field-check:focus-visible { outline: 2px solid var(--color-accent-600); outline-offset: 2px; }
   .field-check:disabled { opacity: 0.5; cursor: not-allowed; }
 }
 
@@ -284,21 +306,49 @@
    ============================================================================= */
 
 @layer components {
-  /* Page canvas behind cards: a warm paper tone. */
+  /* Page canvas behind cards: near-white with a faint emerald glow at the top. */
   .app-canvas {
-    background-color: #f8f7f4;
+    background-color: #f6f8f7;
+    background-image: radial-gradient(1100px 420px at 50% -120px, rgb(9 198 130 / 0.09), transparent 70%);
+    background-repeat: no-repeat;
   }
 
-  /* Deep-purple brand panels (class name kept for compatibility). Solid colour, no effects. */
+  /* Feature panels: deep green gradient with a thin emerald edge (class name kept for compatibility). */
   .hero-navy {
     position: relative;
     isolation: isolate;
-    background-color: #1f1912;
+    overflow: hidden;
+    background-color: #07140e;
+    background-image:
+      radial-gradient(700px 320px at 100% 100%, rgb(9 198 130 / 0.32), transparent 70%),
+      linear-gradient(120deg, #07140e 0%, #0a231a 55%, #0b3a29 100%);
+    box-shadow: inset 0 0 0 1px rgb(9 198 130 / 0.22);
   }
 
-  /* Teal hairline (class name kept for compatibility). */
+  /* Concentric "radar" rings. Put on an absolutely positioned, aria-hidden element. */
+  .radar-rings {
+    pointer-events: none;
+    border-radius: 9999px;
+    background: repeating-radial-gradient(circle at center, transparent 0 38px, rgb(9 198 130 / 0.16) 38px 39px);
+    -webkit-mask-image: radial-gradient(circle at center, #000 0%, #000 45%, transparent 72%);
+    mask-image: radial-gradient(circle at center, #000 0%, #000 45%, transparent 72%);
+  }
+  .radar-rings-light {
+    pointer-events: none;
+    border-radius: 9999px;
+    background: repeating-radial-gradient(circle at center, transparent 0 38px, rgb(6 127 85 / 0.13) 38px 39px);
+    -webkit-mask-image: radial-gradient(circle at center, #000 0%, #000 40%, transparent 70%);
+    mask-image: radial-gradient(circle at center, #000 0%, #000 40%, transparent 70%);
+  }
+
+  /* Soft emerald glow for primary calls to action. */
+  .glow {
+    box-shadow: 0 0 24px rgb(9 198 130 / 0.35);
+  }
+
+  /* Emerald hairline (class name kept for compatibility). */
   .gold-rule {
-    background-color: #e6a40c;
+    background-color: #09c682;
   }
 
   /* Gentle lift for interactive cards. */
@@ -306,12 +356,12 @@
     transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
   }
   .lift:hover {
-    border-color: var(--border-strong);
-    box-shadow: 0 8px 20px -14px rgb(33 27 18 / 0.3);
+    border-color: rgb(9 198 130 / 0.45);
+    box-shadow: 0 14px 34px -18px rgb(6 127 85 / 0.35);
   }
 
   .shadow-card {
-    box-shadow: 0 1px 2px rgb(21 17 11 / 0.04);
+    box-shadow: 0 1px 2px rgb(7 20 14 / 0.04), 0 8px 24px -20px rgb(7 20 14 / 0.25);
   }
 
   .animate-in-up {
@@ -329,32 +379,40 @@
    ============================================================================= */
 
 @utility font-display {
-  font-family: var(--font-display), Georgia, "Times New Roman", serif;
+  font-family: var(--font-display), var(--font-sans), system-ui, sans-serif;
+  letter-spacing: -0.025em;
 }
 @utility font-brand {
   font-family: var(--font-brand), var(--font-sans), system-ui, sans-serif;
 }
 
 @layer components {
-  /* Highlighted headline words: plain teal, no gradients. */
-  .text-gradient-brand { color: #5adbcf; }
-  .text-gradient-ink { color: #e6a40c; }
-
-  .bg-paper { background-color: #f8f7f4; }
-
-  /* Primary button: solid brand purple. */
-  .btn-brand {
-    background-color: #f6bb26;
-    color: #15110b;
-    transition: background-color 150ms ease;
+  /* Highlighted headline words. */
+  .text-gradient-brand {
+    background-image: linear-gradient(180deg, #ffffff 20%, #5fdca8 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
   }
-  .btn-brand:hover { background-color: #fbcf52; }
-
-  /* Accent button: solid teal. */
-  .btn-teal {
-    background-color: #f6bb26;
-    color: #15110b !important;
-    transition: background-color 150ms ease;
+  .text-gradient-ink {
+    background-image: linear-gradient(180deg, #09c682 0%, #067f55 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
   }
-  .btn-teal:hover { background-color: #fbcf52; }
+
+  .bg-paper { background-color: #f6f8f7; }
+
+  /* Primary pill buttons: deep emerald, white text, soft glow. */
+  .btn-brand, .btn-teal {
+    background-color: #067f55;
+    color: #ffffff !important;
+    border-radius: 9999px !important;
+    box-shadow: 0 0 22px rgb(9 198 130 / 0.3);
+    transition: background-color 150ms ease, box-shadow 150ms ease;
+  }
+  .btn-brand:hover, .btn-teal:hover {
+    background-color: #06a36b;
+    box-shadow: 0 0 28px rgb(9 198 130 / 0.45);
+  }
 }

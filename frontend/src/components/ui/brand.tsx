@@ -35,7 +35,7 @@ export function Wordmark({ dark = false, className }: { dark?: boolean; classNam
   return (
     <span className={cn("font-brand font-extrabold italic tracking-tight", className)}>
       <span className={dark ? "text-white" : "text-brand-900"}>Edu</span>
-      <span className={dark ? "text-accent-300" : "text-accent-500"}>chase</span>
+      <span className={dark ? "text-[#fbcf52]" : "text-[#e6a40c]"}>chase</span>
     </span>
   );
 }

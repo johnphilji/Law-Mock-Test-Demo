@@ -12,7 +12,7 @@ function AdminContent({ children }: { children: React.ReactNode }) {
       className={cn(
         "app-shell app-canvas min-h-screen transition-[margin] duration-200 ease-out",
         "pt-14 lg:pt-0", // Account for mobile header
-        collapsed ? "lg:ml-[60px]" : "lg:ml-[240px]",
+        collapsed ? "lg:ml-[72px]" : "lg:ml-[252px]",
       )}
     >
       <main className="min-w-0 p-4 sm:p-6 lg:p-8">

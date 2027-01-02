@@ -161,7 +161,7 @@ function NavItemComponent({ item, collapsed }: { item: NavItem; collapsed: boole
         <button
           onClick={() => setOpen((v) => !v)}
           className={cn(
-            "flex items-center gap-3 w-full px-3 py-[7px] rounded-md text-[13.5px] transition-colors",
+            "flex items-center gap-3 w-full px-3 py-[7px] rounded-full text-[13.5px] transition-colors",
             isActive
               ? "text-white"
               : "text-sidebar-text hover:text-sidebar-text-active hover:bg-sidebar-hover",
@@ -187,7 +187,7 @@ function NavItemComponent({ item, collapsed }: { item: NavItem; collapsed: boole
                   href={child.href}
                   onClick={closeMobile}
                   className={cn(
-                    "relative block px-2.5 py-1.5 rounded-md text-[13px] transition-colors",
+                    "relative block px-2.5 py-1.5 rounded-full text-[13px] transition-colors",
                     childActive
                       ? "text-white font-medium before:absolute before:-left-[13px] before:top-1 before:bottom-1 before:w-0.5 before:rounded-full before:bg-accent-400"
                       : "text-white/55 hover:text-white",
@@ -208,9 +208,9 @@ function NavItemComponent({ item, collapsed }: { item: NavItem; collapsed: boole
       href={item.href!}
       onClick={closeMobile}
       className={cn(
-        "relative flex items-center gap-3 px-3 py-[7px] rounded-md text-[13.5px] transition-colors",
+        "relative flex items-center gap-3 px-3 py-[7px] rounded-full text-[13.5px] transition-colors",
         isActive
-          ? "text-white bg-white/[0.07] font-medium before:absolute before:-left-2 before:top-1.5 before:bottom-1.5 before:w-[3px] before:rounded-r-full before:bg-accent-400"
+          ? "text-white bg-accent-500/15 font-medium ring-1 ring-inset ring-accent-400/30 shadow-[0_0_18px_rgb(9_198_130/0.18)]"
           : "text-sidebar-text hover:text-sidebar-text-active hover:bg-sidebar-hover",
         collapsed && "justify-center px-2",
       )}
@@ -353,7 +353,7 @@ export function AdminSidebar() {
       {/* Mobile sidebar (drawer) */}
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-50 w-[260px] bg-sidebar-bg lg:hidden",
+          "fixed inset-y-2 left-2 z-50 w-[260px] overflow-hidden rounded-[24px] bg-sidebar-bg lg:hidden",
           "transform transition-transform duration-200 ease-out",
           mobileOpen ? "translate-x-0" : "-translate-x-full",
         )}
@@ -369,7 +369,7 @@ export function AdminSidebar() {
       {/* Desktop sidebar */}
       <aside
         className={cn(
-          "hidden lg:block fixed inset-y-0 left-0 z-30 bg-sidebar-bg",
+          "hidden lg:block fixed inset-y-3 left-3 z-30 overflow-hidden rounded-[24px] bg-sidebar-bg shadow-[0_20px_50px_-24px_rgb(7_20_14/0.6)] ring-1 ring-accent-500/15",
           "transition-[width] duration-200 ease-out",
           collapsed ? "w-[60px]" : "w-[240px]",
         )}
@@ -388,7 +388,7 @@ export function AdminMobileHeader() {
   const { toggleMobileOpen } = useSidebar();
 
   return (
-    <header className="lg:hidden fixed top-0 left-0 right-0 z-30 bg-white border-b border-border h-14 flex items-center px-4 gap-3">
+    <header className="lg:hidden fixed top-2 left-2 right-2 z-30 rounded-full border border-stone-200/80 bg-white/85 backdrop-blur-xl shadow-[0_8px_30px_-18px_rgb(7_20_14/0.35)] h-12 flex items-center px-4 gap-3">
       <button onClick={toggleMobileOpen} className="text-foreground" aria-label="Open menu">
         <Menu className="w-5 h-5" />
       </button>

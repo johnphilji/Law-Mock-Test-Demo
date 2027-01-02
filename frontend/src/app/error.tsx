@@ -15,7 +15,7 @@ export default function Error({ error, retry }: { error: Error & { digest?: stri
         <h1 className="mt-4 max-w-xl font-display text-4xl font-semibold leading-[1.1] tracking-[-0.015em] text-brand-950 sm:text-5xl">
           We couldn&apos;t load this page.
         </h1>
-        <p className="mt-5 max-w-lg text-[17px] leading-[1.7] text-[#5a5145]">
+        <p className="mt-5 max-w-lg text-[17px] leading-[1.7] text-[#4f5b56]">
           This is usually temporary. Try again; if it keeps happening, email support@educhase.com
           {error.digest ? ` and quote reference ${error.digest}` : ""}.
         </p>
@@ -23,7 +23,7 @@ export default function Error({ error, retry }: { error: Error & { digest?: stri
           <button type="button" onClick={() => retry()} className="btn-brand rounded-md px-5 py-3 text-[15px] font-semibold">
             Try again
           </button>
-          <Link href="/" className="rounded-md border border-[#d9d3cb] bg-white px-5 py-3 text-[15px] font-semibold text-brand-900 hover:border-brand-300">
+          <Link href="/" className="rounded-md border border-[#ccd5d1] bg-white px-5 py-3 text-[15px] font-semibold text-brand-900 hover:border-brand-300">
             Go to home page
           </Link>
         </div>

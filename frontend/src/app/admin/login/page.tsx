@@ -67,17 +67,21 @@ function AdminLoginForm() {
   };
 
   return (
-    <div className="hero-navy app-shell min-h-screen flex items-center justify-center p-6">
+    <div className="app-shell app-canvas relative isolate min-h-screen overflow-hidden flex items-center justify-center p-6">
+      <div aria-hidden className="radar-rings-light absolute left-1/2 top-1/2 -z-10 h-[980px] w-[980px] -translate-x-1/2 -translate-y-1/2" />
       <div className="w-full max-w-[400px]">
         <div className="text-center mb-8">
           <div className="flex items-center gap-2.5 justify-center mb-3">
-            <BrandMark size={36} tone="gold" />
+            <BrandMark size={36} />
           </div>
-          <h1 className="text-2xl leading-none"><Wordmark dark /></h1>
-          <p className="text-sm text-brand-300 mt-0.5">Administration Portal</p>
+          <h1 className="text-2xl leading-none"><Wordmark /></h1>
+          <p className="mt-2 inline-flex items-center gap-2 rounded-full border border-accent-200 bg-white/80 px-3 py-1 font-display text-[12px] font-medium text-accent-800">
+            <span className="h-1.5 w-1.5 rounded-full bg-accent-500 shadow-[0_0_8px_#09c682]" />
+            Administration Portal
+          </p>
         </div>
 
-        <div className="rounded-lg bg-white p-6 sm:p-8">
+        <div className="rounded-[28px] border border-stone-200 bg-white p-6 shadow-[0_30px_60px_-34px_rgb(6_127_85/0.45)] sm:p-8">
           <div className="mb-6">
             <h2 className="font-display text-2xl font-semibold tracking-tight text-brand-950">Admin sign in</h2>
             <p className="mt-1 text-sm text-muted-foreground">
@@ -143,9 +147,9 @@ function AdminLoginForm() {
           </div>
         </div>
 
-        <p className="text-xs text-brand-500 text-center mt-6">
+        <p className="text-xs text-stone-500 text-center mt-6">
           Not an administrator?{" "}
-          <a href="/login" className="text-brand-300 hover:text-white transition-colors">
+          <a href="/login" className="font-medium text-accent-800 hover:text-accent-700 transition-colors">
             Student sign in
           </a>
         </p>
@@ -156,7 +160,7 @@ function AdminLoginForm() {
 
 export default function AdminLoginPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen flex items-center justify-center bg-brand-900 text-white text-sm">Loading admin portal...</div>}>
+    <Suspense fallback={<div className="min-h-screen flex items-center justify-center bg-stone-50 text-stone-500 text-sm">Loading admin portal...</div>}>
       <AdminLoginForm />
     </Suspense>
   );

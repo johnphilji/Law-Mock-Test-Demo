@@ -108,7 +108,8 @@ export default function StudentDashboard() {
     <div className="space-y-6">
 
       {/* Hero */}
-      <section className="hero-navy relative overflow-hidden rounded-2xl px-6 py-7 text-white sm:px-8">
+      <section className="hero-navy relative overflow-hidden rounded-[28px] px-6 py-7 text-white sm:px-8">
+        <div aria-hidden className="radar-rings absolute -left-36 -top-40 -z-10 h-[520px] w-[520px]" />
         <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="max-w-xl">
             <p className="text-sm text-brand-200">{greeting()},</p>
@@ -188,7 +189,7 @@ export default function StudentDashboard() {
       </section>
 
       {/* Stats */}
-      <div className="grid grid-cols-2 overflow-hidden rounded-xl border border-[#e7e2db] bg-white lg:grid-cols-4 [&>*]:border-[#ebe7e1] [&>*:nth-child(odd)]:border-r [&>*:nth-child(-n+2)]:border-b lg:[&>*]:border-b-0 lg:[&>*:not(:last-child)]:border-r">
+      <div className="grid grid-cols-2 overflow-hidden rounded-xl border border-[#e3e9e6] bg-white lg:grid-cols-4 [&>*]:border-[#e6ecea] [&>*:nth-child(odd)]:border-r [&>*:nth-child(-n+2)]:border-b lg:[&>*]:border-b-0 lg:[&>*:not(:last-child)]:border-r">
         <Stat icon={FileCheck2} label="Tests completed" value={`${stats.testsCompleted}`} hint={`of ${stats.publishedTests} available`} />
         <Stat icon={BarChart3} label="Average score" value={stats.averagePercentage === null ? "—" : `${stats.averagePercentage}%`} hint={`${stats.attemptsCompleted} attempt${stats.attemptsCompleted === 1 ? "" : "s"}`} />
         <Stat icon={Award} label="Best score" value={stats.bestPercentage === null ? "—" : `${stats.bestPercentage}%`} hint="Highest percentage" />
@@ -305,12 +306,12 @@ export default function StudentDashboard() {
                     </div>
                     <Link
                       href={locked ? "/checkout" : `/test/${t.id}`}
-                      className={`shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                      className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
                         locked
-                          ? "border border-brand-200 text-brand-800 hover:bg-brand-50"
+                          ? "border border-accent-200 text-accent-800 hover:bg-accent-50"
                           : t.status === "completed"
                             ? "border border-stone-200 text-stone-700 hover:bg-stone-50"
-                            : "bg-brand-800 text-white hover:bg-brand-900"
+                            : "bg-accent-700 text-white shadow-[0_0_14px_rgb(9_198_130/0.25)] hover:bg-accent-600"
                       }`}
                     >
                       {label}
@@ -329,9 +330,9 @@ export default function StudentDashboard() {
 function Stat({ label, value, hint }: { icon?: typeof Award; label: string; value: string; hint: string }) {
   return (
     <div className="px-5 py-5">
-      <p className="text-[13px] text-[#6b6255]">{label}</p>
+      <p className="text-[13px] text-[#5b6863]">{label}</p>
       <p className="mt-2 font-display text-[2rem] font-semibold leading-none tabular-nums text-brand-950">{value}</p>
-      <p className="mt-2 text-xs text-[#8c8273]">{hint}</p>
+      <p className="mt-2 text-xs text-[#7f8b86]">{hint}</p>
     </div>
   );
 }
