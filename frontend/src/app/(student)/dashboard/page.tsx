@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Textures } from "@/components/ui/textures";
 import Link from "next/link";
 import { ArrowRight, Award, BarChart3, CalendarClock, ChevronRight, Clock, FileCheck2, PlayCircle, Sparkles, Target, TrendingUp } from "lucide-react";
 import { LOWEST_PLAN_PRICE_PAISE } from "@/lib/constants";
@@ -109,7 +110,7 @@ export default function StudentDashboard() {
 
       {/* Hero */}
       <section className="hero-navy relative overflow-hidden rounded-[28px] px-6 py-7 text-white sm:px-8">
-        <div aria-hidden className="radar-rings absolute -left-36 -top-40 -z-10 h-[520px] w-[520px]" />
+        <Textures tone="dark" rings="left" ringSize={560} />
         <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="max-w-xl">
             <p className="text-sm text-brand-200">{greeting()},</p>

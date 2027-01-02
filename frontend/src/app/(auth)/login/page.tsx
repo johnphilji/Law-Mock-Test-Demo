@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent, Suspense } from "react";
+import { Textures } from "@/components/ui/textures";
 import { BrandMark, Wordmark } from "@/components/ui/brand";
 import { AuthShowcase } from "@/components/auth/AuthShowcase";
 import Link from "next/link";
@@ -107,7 +108,8 @@ function LoginForm() {
       <AuthShowcase variant="login" />
 
       {/* Right panel — Login form */}
-      <div className="flex-1 flex items-center justify-center bg-white px-6 py-10 sm:px-10">
+      <div className="relative isolate flex-1 flex items-center justify-center overflow-hidden bg-[#f7f9f8] px-6 py-10 sm:px-10">
+        <Textures rings="right" ringSize={760} dots={false} />
         <div className="w-full max-w-[380px]">
           {/* Back to Home Navigation (the code step has its own back link) */}
           <div className={`mb-4 flex items-center justify-between ${codeStep ? "hidden" : ""}`}>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import { Textures } from "@/components/ui/textures";
 import { BrandMark, Wordmark } from "@/components/ui/brand";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -88,7 +89,8 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <div className="app-shell app-canvas min-h-screen flex items-center justify-center p-6">
+    <div className="app-shell app-canvas relative isolate min-h-screen overflow-hidden flex items-center justify-center p-6">
+        <Textures rings="center" ringSize={980} />
       <div className="w-full max-w-[420px]">
         <div className="flex items-center gap-2.5 mb-8 justify-center">
           <BrandMark size={32} tone="navy" />

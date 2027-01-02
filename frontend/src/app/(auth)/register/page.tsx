@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useMemo, Suspense, type FormEvent } from "react";
+import { Textures } from "@/components/ui/textures";
 import { BrandMark, Wordmark } from "@/components/ui/brand";
 import { AuthShowcase } from "@/components/auth/AuthShowcase";
 import Link from "next/link";
@@ -206,7 +207,8 @@ function RegisterForm() {
 
   if (success) {
     return (
-      <div className="app-shell app-canvas min-h-screen flex items-center justify-center p-6">
+      <div className="app-shell app-canvas relative isolate min-h-screen overflow-hidden flex items-center justify-center p-6">
+        <Textures rings="center" ringSize={980} />
         <div className="w-full max-w-[420px] rounded-lg border border-stone-200 bg-white p-8 text-center">
           <div className="w-12 h-12 bg-success-100 rounded-full flex items-center justify-center mx-auto mb-4">
             <svg className="w-6 h-6 text-success-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -239,7 +241,8 @@ function RegisterForm() {
       <AuthShowcase variant="register" />
 
       {/* Right panel — Registration form */}
-      <div className="flex-1 flex items-center justify-center bg-white px-6 py-10 sm:px-10">
+      <div className="relative isolate flex-1 flex items-center justify-center overflow-hidden bg-[#f7f9f8] px-6 py-10 sm:px-10">
+        <Textures rings="right" ringSize={760} dots={false} />
         <div className="w-full max-w-[440px]">
           {/* Back to Home Navigation (the code step has its own back link) */}
           <div className={`mb-4 flex items-center justify-between ${codeStep ? "hidden" : ""}`}>
